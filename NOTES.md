@@ -40,12 +40,16 @@ Ez a fájl viszi a fonalat: mi van kész, mit döntöttünk, mi jön ezután.
 
 Kész tervek: bejelentkezés, regisztráció, főmenü, karakterkészítés (telefonon két lépésben), fekvő és álló változatban. Stílus: viharos, kék-villámos sárkányos fantasy, a cím Tempest Wyrm.
 
-Eltérések a jelenlegi kódtól (ezekről döntés kell):
+Döntések a tervekkel kapcsolatban:
 
-- Karakterkészítés: a terv 6 fajt (Lupine, Minotaur, Demon, Fungal, Crystal, Dragonkin), 4 kasztot (Warrior, Hunter, Necromancer, Druid) és testreszabást (szín, szemfény, jegyek, szarv/fül) mutat. A kód most 3 osztályt ismer, faj nélkül.
-- Belépés: a terv "e-mail vagy felhasználónév" mezőt, regisztrációnál külön felhasználónevet mutat. A kód csak e-mailt használ.
-- Főmenü: a "Quit" gomb weben nem értelmezhető (helyette Kijelentkezés javasolt). A "Character Select" több karaktert feltételez egy fiókon, a kód most egyet tárol.
-- A terveken a feliratok angolul vannak, a játék szövegei magyarok lesznek, és a kódból jönnek.
+- Fajok (Lupine, Minotaur, Demon, Fungal, Crystal, Dragonkin): csak külsők, nincs fajbónusz. A karakterkészítő menüben nem jelennek meg statok, azok csak a játékban látszanak.
+- Kasztok: Warrior, Hunter, Necromancer, Druid. A 10. szinten mindegyiknél 2 specializáció közül lehet választani (4x2 = 8 variáció). A kódban lévő 3 osztály (Harcos, Orvlövész, Mágus) ideiglenes tervezet, ezt le kell cserélni.
+- Belépés: egyelőre csak e-mail és jelszó, külön felhasználónév nincs.
+- Egy fiókon több karakter lehet (karakterválasztó). Ehhez a tárolást át kell építeni (jelenleg egy fiók = egy karakter).
+- Kijelentkezés: weben gomb a főmenüben, mobilon is kell valami hasonló (pl. menügomb a sarokban). A "Quit" helyett ez kerül a menübe.
+- Nyelv: a játék alapnyelve angol, minden szöveg a kódból jön (nyelvi fájlból), így később fordítható.
+- Képek: jönnek a 6 faj portréja és a 4 kaszt ikonja.
+- Nyitott: a 8 specializáció és a balance rendszer közös kitalálása (javaslat: harcszimulátor, ami a 8 variáció egymás elleni győzelmi arányát méri).
 
 Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem vághatók ki tisztán):
 
