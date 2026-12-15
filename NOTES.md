@@ -36,6 +36,26 @@ Ez a fájl viszi a fonalat: mi van kész, mit döntöttünk, mi jön ezután.
 - A szövegek és a gombok kódból készülnek, nem a képbe égetve, hogy kattinthatók és reszponzívak legyenek.
 - Csak saját készítésű vagy szabadon felhasználható anyag kerül a repóba. A játék önálló: saját név, saját osztályok, saját grafika.
 
+## UI tervek (`design/`)
+
+Kész tervek: bejelentkezés, regisztráció, főmenü, karakterkészítés (telefonon két lépésben), fekvő és álló változatban. Stílus: viharos, kék-villámos sárkányos fantasy, a cím Tempest Wyrm.
+
+Eltérések a jelenlegi kódtól (ezekről döntés kell):
+
+- Karakterkészítés: a terv 6 fajt (Lupine, Minotaur, Demon, Fungal, Crystal, Dragonkin), 4 kasztot (Warrior, Hunter, Necromancer, Druid) és testreszabást (szín, szemfény, jegyek, szarv/fül) mutat. A kód most 3 osztályt ismer, faj nélkül.
+- Belépés: a terv "e-mail vagy felhasználónév" mezőt, regisztrációnál külön felhasználónevet mutat. A kód csak e-mailt használ.
+- Főmenü: a "Quit" gomb weben nem értelmezhető (helyette Kijelentkezés javasolt). A "Character Select" több karaktert feltételez egy fiókon, a kód most egyet tárol.
+- A terveken a feliratok angolul vannak, a játék szövegei magyarok lesznek, és a kódból jönnek.
+
+Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem vághatók ki tisztán):
+
+- háttér álló (1080x1920) és fekvő (1920x1080) változatban, UI nélkül
+- logó átlátszó háttérrel
+- panelkeret (nyújtható) és címszalag
+- gombok: elsődleges, másodlagos, lenyomott, szöveg nélkül
+- 6 faj portréja (átlátszó, 512x512), 4 kaszt ikonja (128x128)
+- a karakterportré kerete
+
 ## Nyitott kérdések
 
 - Mi legyen a Városőr (aranyért végzett munka, őrjárat, más)?
