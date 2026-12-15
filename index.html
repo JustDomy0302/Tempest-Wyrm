@@ -62,11 +62,39 @@
       </form>
     </section>
 
+    <section id="view-create" class="card" hidden>
+      <h2>Új karakter</h2>
+      <form id="form-create" novalidate>
+        <label for="char-name">Karakter neve</label>
+        <input id="char-name" name="name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" required>
+
+        <fieldset class="classes">
+          <legend>Osztály</legend>
+          <div id="class-list"></div>
+        </fieldset>
+
+        <div id="class-preview" class="preview" aria-live="polite"></div>
+
+        <p class="msg" role="alert" aria-live="polite"></p>
+        <button type="submit" class="primary">Karakter létrehozása</button>
+      </form>
+      <button type="button" class="link" data-action="logout">Kijelentkezés</button>
+    </section>
+
     <section id="view-home" class="card" hidden>
-      <h2>Üdv újra!</h2>
-      <p>Belépve: <strong id="user-email"></strong></p>
-      <p class="hint">A karakterkészítés a következő lépés.</p>
-      <button type="button" id="btn-logout" class="primary">Kijelentkezés</button>
+      <h2 id="char-title"></h2>
+      <p class="hint" id="char-sub"></p>
+      <dl class="stats" id="stat-list"></dl>
+      <p class="hint">Szintenként 5 pontot kapsz, amit a Támadásra vagy a Kitartásra költhetsz.</p>
+      <p class="hint">Belépve: <span id="user-email"></span></p>
+      <button type="button" class="primary" data-action="logout">Kijelentkezés</button>
+    </section>
+
+    <section id="view-error" class="card" hidden>
+      <h2>Valami nem sikerült</h2>
+      <p id="error-text"></p>
+      <button type="button" id="btn-retry" class="primary">Újrapróbálom</button>
+      <button type="button" class="link" data-action="logout">Kijelentkezés</button>
     </section>
   </main>
 

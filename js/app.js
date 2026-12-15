@@ -1,4 +1,8 @@
 import { createAuth, errorText } from "./auth.js";
+import { createStorage } from "./storage.js";
+import { CLASSES, getClass } from "./classes.js";
+import { computeStats } from "./stats.js";
+import { createCharacter, validateName } from "./character.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -11,6 +15,11 @@ const forms = {
   reset: $("#form-reset")
 };
 const tabs = { login: $("#tab-login"), register: $("#tab-register") };
+const views = ["auth", "create", "home", "error"];
+
+function showView(name) {
+  for (const v of views) $(`#view-${v}`).hidden = v !== name;
+}
 
 function showForm(name) {
   for (const [key, form] of Object.entries(forms)) form.hidden = key !== name;
@@ -34,29 +43,149 @@ function normalizeEmail(value) {
   return value.trim().toLowerCase();
 }
 
-function showAuthView() {
-  $("#view-home").hidden = true;
-  $("#view-auth").hidden = false;
-  $(".brand p").textContent = "Lépj be, vagy hozd létre a fiókodat.";
+function setSubtitle(text) {
+  $(".brand p").textContent = text;
 }
 
-function showHomeView(user) {
-  $("#view-auth").hidden = true;
-  $("#view-home").hidden = false;
+// ---------- Statlista megjelenítése (textContent, így a névből sem lehet HTML) ----------
+const nf = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 2 });
+
+function statRows(stats) {
+  const rows = [
+    ["Támadás", nf.format(stats.attack)],
+    ["Kitartás", nf.format(stats.endurance)],
+    ["Életerő", nf.format(stats.hp)],
+    ["Sebzés", nf.format(stats.damage)],
+    ["Krit esély", `${nf.format(stats.critPct)}%`],
+    ["Krit sebzés", `+${nf.format(stats.critDmgPct)}% (×${nf.format(stats.critMultiplier)})`],
+    ["Védelem", `${nf.format(stats.defensePct)}%`]
+  ];
+  if (stats.ignoreDefensePct) {
+    rows.push(["Átütés", `${nf.format(stats.ignoreDefensePct)}% védelmet figyelmen kívül hagy`]);
+  }
+  return rows;
+}
+
+function renderStats(dl, stats) {
+  dl.replaceChildren();
+  for (const [label, value] of statRows(stats)) {
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    dl.append(dt, dd);
+  }
+}
+
+// ---------- Karakterkészítés ----------
+function buildClassList() {
+  const list = $("#class-list");
+  list.replaceChildren();
+  for (const cls of CLASSES) {
+    const label = document.createElement("label");
+    label.className = "class-card";
+
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "classId";
+    input.value = cls.id;
+
+    const box = document.createElement("div");
+    box.className = "box";
+    const title = document.createElement("strong");
+    title.textContent = cls.name;
+    const desc = document.createElement("span");
+    desc.textContent = cls.description;
+    box.append(title, desc);
+
+    label.append(input, box);
+    list.append(label);
+  }
+}
+
+function previewClass(classId) {
+  const preview = $("#class-preview");
+  const cls = getClass(classId);
+  if (!cls) {
+    preview.replaceChildren();
+    return;
+  }
+  const sample = {
+    level: 1,
+    attack: cls.start.attack,
+    endurance: cls.start.endurance,
+    bonuses: {}
+  };
+  const heading = document.createElement("h3");
+  heading.textContent = `${cls.name} kezdőértékei`;
+  const dl = document.createElement("dl");
+  dl.className = "stats";
+  renderStats(dl, computeStats(sample, cls));
+  preview.replaceChildren(heading, dl);
+}
+
+function showCreate() {
+  setSubtitle("Hozd létre a karaktered.");
+  const form = $("#form-create");
+  form.reset();
+  setMessage(form, "");
+  buildClassList();
+  previewClass("");
+  showView("create");
+}
+
+function showSheet(character, user) {
+  const cls = getClass(character.classId);
+  setSubtitle("");
+  $("#char-title").textContent = character.name;
+  $("#char-sub").textContent = `${cls ? cls.name : "Ismeretlen osztály"}, ${character.level}. szint`;
+  if (cls) renderStats($("#stat-list"), computeStats(character, cls));
   $("#user-email").textContent = user.email;
-  $(".brand p").textContent = "";
-  for (const form of Object.values(forms)) form.reset();
-  showForm("login");
+  showView("home");
+}
+
+function showAuth() {
+  setSubtitle("Lépj be, vagy hozd létre a fiókodat.");
+  showView("auth");
+}
+
+function showError(text) {
+  setSubtitle("");
+  $("#error-text").textContent = text;
+  showView("error");
 }
 
 async function init() {
   const auth = await createAuth();
+  const storage = await createStorage(auth);
   $("#demo-banner").hidden = auth.mode !== "demo";
+
+  let currentUser = null;
+  let loadToken = 0;
+
+  async function enterGame(user) {
+    const token = ++loadToken;
+    currentUser = user;
+    setSubtitle("Betöltés...");
+    for (const v of views) $(`#view-${v}`).hidden = true;
+    try {
+      const character = await storage.loadCharacter(user.uid);
+      if (token !== loadToken) return; // közben másik belépés/kilépés történt
+      if (character) showSheet(character, user);
+      else showCreate();
+    } catch (err) {
+      if (token !== loadToken) return;
+      console.error(err);
+      showError("A karaktert most nem sikerült betölteni. Ellenőrizd a kapcsolatot, és próbáld újra.");
+    }
+  }
 
   // Fülek és "link" gombok váltása
   document.addEventListener("click", (event) => {
-    const target = event.target.closest("[data-view]");
-    if (target) showForm(target.dataset.view);
+    const viewBtn = event.target.closest("[data-view]");
+    if (viewBtn) showForm(viewBtn.dataset.view);
+    const actionBtn = event.target.closest("[data-action]");
+    if (actionBtn && actionBtn.dataset.action === "logout") auth.logout();
   });
 
   forms.login.addEventListener("submit", async (event) => {
@@ -120,9 +249,52 @@ async function init() {
     setBusy(forms.reset, false);
   });
 
-  $("#btn-logout").addEventListener("click", () => auth.logout());
+  // Karakterkészítés
+  const createForm = $("#form-create");
+  createForm.addEventListener("change", (event) => {
+    if (event.target.name === "classId") {
+      previewClass(event.target.value);
+      setMessage(createForm, "");
+    }
+  });
 
-  auth.onChange((user) => (user ? showHomeView(user) : showAuthView()));
+  createForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentUser) return;
+    const name = createForm.name.value;
+    const selected = createForm.querySelector("input[name=classId]:checked");
+
+    const nameError = validateName(name);
+    if (nameError) return setMessage(createForm, nameError);
+    if (!selected) return setMessage(createForm, "Válassz egy osztályt.");
+
+    setBusy(createForm, true);
+    setMessage(createForm, "");
+    try {
+      const character = createCharacter(name, selected.value);
+      await storage.saveCharacter(currentUser.uid, character);
+      showSheet(character, currentUser);
+    } catch (err) {
+      console.error(err);
+      setMessage(createForm, "A karaktert nem sikerült elmenteni. Próbáld újra.");
+    } finally {
+      setBusy(createForm, false);
+    }
+  });
+
+  $("#btn-retry").addEventListener("click", () => {
+    if (currentUser) enterGame(currentUser);
+  });
+
+  auth.onChange((user) => {
+    if (user) {
+      enterGame(user);
+    } else {
+      loadToken++;
+      currentUser = null;
+      showAuth();
+    }
+  });
 }
 
 init().catch((err) => {

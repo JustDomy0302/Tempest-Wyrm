@@ -125,5 +125,41 @@ button.link {
 .hint { color: var(--muted); font-size: 0.92rem; margin: 0 0 4px; }
 
 h2 { margin-top: 0; color: var(--gold); }
+h3 { margin: 0 0 8px; font-size: 1rem; color: var(--gold); }
+
+fieldset.classes { border: 0; padding: 0; margin: 18px 0 0; }
+fieldset.classes legend { padding: 0; margin-bottom: 6px; font-size: 0.95rem; }
+
+.class-card { position: relative; display: block; margin: 8px 0; }
+.class-card input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.class-card .box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #130f0c;
+}
+.class-card .box span { color: var(--muted); font-size: 0.9rem; }
+.class-card input:checked + .box { border-color: var(--gold); background: #2a2119; }
+.class-card input:focus-visible + .box { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.preview:not(:empty) {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+dl.stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+}
+dl.stats dt { color: var(--muted); }
+dl.stats dd { margin: 0; text-align: right; }
 
 [hidden] { display: none !important; }

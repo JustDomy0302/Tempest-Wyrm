@@ -42,13 +42,33 @@ Ez a fájl viszi a fonalat: mi van kész, mit döntöttünk, mi jön ezután.
 ## Döntések
 
 - Belépés: e-mail és jelszó (Google-belépés nincs).
+- Statok: Támadás, Kitartás (alap statok), Krit %, Krit Dmg %, Védelem %.
+- Az Életerő és a Sebzés származtatott érték: részben a Kitartásból / Támadásból, a többi felszerelésből, hátasból, főzetekből (lesznek főzetek).
+- Szintenként 5 pont, ezt csak a Támadásra és a Kitartásra lehet költeni (az 5 egy hangolható szám: `RULES.pointsPerLevel` a `js/stats.js`-ben).
+- A Krit %, Krit Dmg % és Védelem % a felszerelésből, a legyőzött kazamatákból és a céhportálokból jön.
+- Korlátok: Krit % és Védelem % legfeljebb 50%, Krit Dmg legfeljebb +200% (az alap +100%, vagyis kétszeres sebzés; a legerősebb krit háromszoros).
+- Minden osztály fix kezdőértékekkel indul, és másképp is működik.
+
+## Képletek (tervezet, `js/stats.js`)
+
+- Életerő = Kitartás x 10 + szint x 5 + bónusz
+- Sebzés = fegyver sebzése (fegyver nélkül 2) + Támadás + bónusz
+- A bónuszok a karakter `bonuses` mezőjében gyűlnek: `hp`, `damage`, `critPct`, `critDmgPct`, `defensePct`.
+
+## Osztályok (tervezet, `js/classes.js`)
+
+- Harcos: Támadás 8, Kitartás 12, Krit 5%, Krit Dmg +100%, Védelem 15%
+- Orvlövész: Támadás 12, Kitartás 8, Krit 15%, Krit Dmg +120%, Védelem 5%
+- Mágus: Támadás 14, Kitartás 7, Krit 8%, Krit Dmg +100%, Védelem 0%, a Védelem 25%-át átüti
+- Az osztályok különleges működése még nincs kidolgozva, csak a Mágus átütése van adatként felvéve.
 
 ## Állapot
 
-- Kész: login felület (belépés, regisztráció, jelszó-visszaállítás). Fájlok: `index.html`, `css/style.css`, `js/app.js`, `js/auth.js`, `js/config.js`.
-- Két működési mód: amíg a `js/config.js` üres, DEMÓ módban fut (fiókok csak az adott böngészőben, tesztelésre). Kitöltött Firebase adatokkal éles fiókokat használ.
-- Tesztelve demó módban telefon-méretű nézeten: regisztráció, belépés, kilépés, hibás jelszó, dupla regisztráció, jelszó-visszaállítás, munkamenet megtartása frissítés után.
-- Még nincs kipróbálva Firebase-szel (a Firebase projekt még nincs létrehozva).
+- Kész: login felület (belépés, regisztráció, jelszó-visszaállítás) és karakterkészítés (név, osztály, előnézet), karakterlap. Mentés a fiókhoz.
+- Két működési mód: amíg a `js/config.js` üres, DEMÓ módban fut (fiókok és karakterek csak az adott böngészőben, tesztelésre). Kitöltött Firebase adatokkal éles fiókokat és Firestore mentést használ.
+- Tesztelve demó módban telefon-méretű nézeten: regisztráció, belépés, kilépés, karakterkészítés, névellenőrzés, mentés és betöltés, fiókonként külön karakter, a statképletek és a korlátok.
+- Még nincs kipróbálva Firebase-szel és Firestore-ral (a projekt még nincs létrehozva). A Firestore szabályok a `firestore.rules` fájlban vannak, ezeket a Firebase konzolon kell beállítani.
+- Ismert hiányosság: a karakternevek egyedisége még nincs ellenőrizve (ez szerveroldali ellenőrzést kér a Dicsőségcsarnok előtt), és a statok kliensoldalon számolódnak.
 
 ## Firebase beállítás (teendő, amikor éles fiókok kellenek)
 
@@ -60,5 +80,6 @@ Ez a fájl viszi a fonalat: mi van kész, mit döntöttünk, mi jön ezután.
 
 ## Következő lépések
 
-1. Karakterkészítés (név, osztály, alap statok, mentés a fiókhoz)
-2. Főmenü / város képernyő a helyszínekkel
+1. Főmenü / város képernyő a helyszínekkel
+2. Harcrendszer (Aréna, Kazamata) a fenti képletekkel
+3. Szintlépés és a pontok elköltése (Támadás, Kitartás)

@@ -1,7 +1,7 @@
 import { firebaseConfig } from "./config.js";
 
 const FIREBASE_VERSION = "10.14.1";
-const FIREBASE_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+export const FIREBASE_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
 
 const ERROR_TEXTS = {
   "auth/email-already-in-use": "Ezzel az e-mail címmel már van fiók.",
@@ -40,6 +40,7 @@ async function createFirebaseAuth() {
 
   return {
     mode: "firebase",
+    app,
     onChange(cb) {
       fb.onAuthStateChanged(auth, (u) => cb(u ? { email: u.email, uid: u.uid } : null));
     },
