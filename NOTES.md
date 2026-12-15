@@ -30,8 +30,11 @@ Ez a fájl viszi a fonalat: mi van kész, mit döntöttünk, mi jön ezután.
 
 ## Grafika
 
-- A képek külön fájlként kerülnek az `assets/` mappába, beszédes nevekkel (pl. `warrior_idle.png`).
+- Mappák (mindegyikben `README.md` írja le, mi kerül oda, milyen formátumban és néven):
+  - `design/`: UI tervek, referenciaképek (a játék nem tölti be)
+  - `assets/backgrounds/`, `assets/characters/`, `assets/enemies/`, `assets/items/`, `assets/ui/`, `assets/sounds/`
 - A szövegek és a gombok kódból készülnek, nem a képbe égetve, hogy kattinthatók és reszponzívak legyenek.
+- Csak saját készítésű vagy szabadon felhasználható anyag kerül a repóba. A játék önálló: saját név, saját osztályok, saját grafika.
 
 ## Nyitott kérdések
 
