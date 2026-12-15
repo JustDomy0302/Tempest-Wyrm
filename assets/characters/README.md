@@ -11,3 +11,6 @@ A játékos osztályai és a városi szereplők (kovács, boszorkány, városőr
   - Osztályok: `class_harcos.png`, `class_orvlovesz.png`, `class_magus.png`
   - Állapotok: `class_harcos_idle.png`, `class_harcos_attack.png`
   - Szereplők: `npc_kovacs.png`, `npc_boszorkany.png`, `npc_varosor.png`
+  - Fajok (a karakterkészítőhöz): `race_<név>.webp` (768 px) és `race_<név>_thumb.webp` (256 px).
+    Fajok: werewolf, minotaur, demonlord, fungal, crystal, dragonkin.
+    Az eredeti képek a `design/source/` mappában vannak.

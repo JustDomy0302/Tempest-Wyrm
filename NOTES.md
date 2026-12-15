@@ -42,13 +42,17 @@ Kész tervek: bejelentkezés, regisztráció, főmenü, karakterkészítés (tel
 
 Döntések a tervekkel kapcsolatban:
 
-- Fajok (Lupine, Minotaur, Demon, Fungal, Crystal, Dragonkin): csak külsők, nincs fajbónusz. A karakterkészítő menüben nem jelennek meg statok, azok csak a játékban látszanak.
+- Fajok (Werewolf, Minotaur, Demonlord, Fungal, Crystal, Dragonkin): csak külsők, nincs fajbónusz. (A terveken még Lupine és Demon szerepel, a végleges nevek Werewolf és Demonlord.) A karakterkészítő menüben nem jelennek meg statok, azok csak a játékban látszanak.
 - Kasztok: Warrior, Hunter, Necromancer, Druid. A 10. szinten mindegyiknél 2 specializáció közül lehet választani (4x2 = 8 variáció). A kódban lévő 3 osztály (Harcos, Orvlövész, Mágus) ideiglenes tervezet, ezt le kell cserélni.
 - Belépés: egyelőre csak e-mail és jelszó, külön felhasználónév nincs.
 - Egy fiókon több karakter lehet (karakterválasztó). Ehhez a tárolást át kell építeni (jelenleg egy fiók = egy karakter).
 - Kijelentkezés: weben gomb a főmenüben, mobilon is kell valami hasonló (pl. menügomb a sarokban). A "Quit" helyett ez kerül a menübe.
 - Nyelv: a játék alapnyelve angol, minden szöveg a kódból jön (nyelvi fájlból), így később fordítható.
-- Képek: jönnek a 6 faj portréja és a 4 kaszt ikonja.
+- Képek: megvannak a 6 faj portréja, a 4 kaszt ikonja és a logó. Az eredetik (fekete vagy szürke háttérrel) a `design/source/` mappában vannak, a játékban használható, átlátszó hátterű WebP változatok itt:
+  - Fajok: `assets/characters/race_<név>.webp` (768 px) és `race_<név>_thumb.webp` (256 px), név: werewolf, minotaur, demonlord, fungal, crystal, dragonkin
+  - Kasztok: `assets/ui/class_<név>.webp` (256 px), név: warrior, hunter, necromancer, druid
+  - Logó: `assets/ui/logo_tempest_wyrm.webp` (1024 px széles, kivágva)
+  - Még hiányzik: háttér (álló és fekvő, UI nélkül), panelkeret, címszalag, gombok.
 - Nyitott: a 8 specializáció és a balance rendszer közös kitalálása (javaslat: harcszimulátor, ami a 8 variáció egymás elleni győzelmi arányát méri).
 
 Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem vághatók ki tisztán):
