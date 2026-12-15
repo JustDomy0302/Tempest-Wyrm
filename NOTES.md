@@ -114,3 +114,16 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 1. Főmenü / város képernyő a helyszínekkel
 2. Harcrendszer (Aréna, Kazamata) a fenti képletekkel
 3. Szintlépés és a pontok elköltése (Támadás, Kitartás)
+
+## Specializációk (tervezet, a 10. szinten választható; számok a szimulátorral hangolandók)
+
+Általános: a kitérés (dodge) beépített mechanika. Cél: specializációnként 1 passzív + 2 aktív képesség (az aktívak várakozási idővel).
+
+- Warrior / tank (pajzs): 30% kitérés, sok életerő, kevés sebzés.
+- Warrior / Berserker: 50% életerő alatt sokat üt.
+- Hunter / kitérős: 50% kitérés.
+- Hunter / sebző: kisebb kitérési esély, több sebzés, DoT (2 kör).
+- Necromancer / életszívó: sok életerő, kevesebb sebzés, életszívás.
+- Necromancer / idéző: 50% eséllyel idéz egy lényt, ami 2 körig üti az ellenfelet a saját sebzés felével.
+- Druid / tank: sok életerő, kevés sebzés; találatnál 3 körös vérzés, ami sebez és gyógyít is.
+- Druid / balance: sebez, DoT-ot rak fel, ami szintén sebez.
