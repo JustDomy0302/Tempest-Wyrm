@@ -112,7 +112,7 @@ body::before { /* slight darkening so text stays readable on any background */
   border-image: url("../assets/ui/btn_normal.webp") 0 90 fill / 0 34px 0 stretch;
   transition: filter 0.15s, transform 0.05s;
 }
-.btn.primary { border-image: url("../assets/ui/btn_active.webp") 0 90 fill / 0 34px 0 stretch; border-image-outset: 3px 11px; filter: drop-shadow(0 0 7px rgba(80, 200, 255, 0.75)); }
+.btn.primary { border-image: url("../assets/ui/btn_active.webp") 0 90 fill / 0 34px 0 stretch; border-image-outset: 2px 0; filter: drop-shadow(0 0 7px rgba(80, 200, 255, 0.75)); }
 .btn.small { width: auto; min-width: 180px; min-height: 46px; font-size: 0.9rem; align-self: center; }
 .btn:hover:not(:disabled) { filter: brightness(1.2); }
 .btn.primary:hover:not(:disabled) { filter: brightness(1.2) drop-shadow(0 0 9px rgba(80, 200, 255, 0.9)); }
