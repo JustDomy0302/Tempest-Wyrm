@@ -112,7 +112,7 @@ body::before { /* slight darkening so text stays readable on any background */
   border-image: url("../assets/ui/btn_normal.webp") 0 90 fill / 0 34px 0 stretch;
   transition: filter 0.15s, transform 0.05s;
 }
-.btn.primary { border-image: url("../assets/ui/btn_active.webp") 0 90 fill / 0 34px 0 stretch; filter: drop-shadow(0 0 7px rgba(80, 200, 255, 0.75)); }
+.btn.primary { border-image: url("../assets/ui/btn_active.webp") 0 90 fill / 0 34px 0 stretch; border-image-outset: 3px 11px; filter: drop-shadow(0 0 7px rgba(80, 200, 255, 0.75)); }
 .btn.small { width: auto; min-width: 180px; min-height: 46px; font-size: 0.9rem; align-self: center; }
 .btn:hover:not(:disabled) { filter: brightness(1.2); }
 .btn.primary:hover:not(:disabled) { filter: brightness(1.2) drop-shadow(0 0 9px rgba(80, 200, 255, 0.9)); }
@@ -168,6 +168,8 @@ form .btn { margin-top: 14px; }
 .char-card strong { display: block; font-size: 1.1rem; }
 .char-card span { color: var(--muted); font-size: 0.88rem; }
 
+#btn-new { margin-top: 24px; }
+
 /* ---------- Creation ---------- */
 .create-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
 .stage { display: flex; flex-direction: column; align-items: center; gap: 8px; order: -1; }
@@ -215,8 +217,8 @@ form .btn { margin-top: 14px; }
 
 .name-row { max-width: 460px; margin: 16px auto 0; }
 .name-row .msg { text-align: center; }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 14px auto 0; }
-.actions .btn { margin-top: 0; font-size: 0.88rem; letter-spacing: 0.03em; }
+.actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px; max-width: 520px; margin: 14px auto 0; }
+.actions .btn { margin-top: 0; font-size: 0.85rem; letter-spacing: 0.02em; white-space: nowrap; border-width: 0 28px; border-image-width: 0 28px; padding-left: 0; padding-right: 0; }
 
 @media (min-width: 780px) and (orientation: landscape) {
   .create-grid { grid-template-columns: 1.4fr 0.9fr 1.1fr; align-items: start; }
