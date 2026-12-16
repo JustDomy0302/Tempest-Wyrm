@@ -12,7 +12,7 @@ export const RULES = {
   hpPerLevel: 5,
   damagePerAttack: 1,
   baseWeaponDamage: 2, // amíg nincs fegyver, ökölharc
-  caps: { critPct: 50, defensePct: 50, critDmgPct: 200 }
+  caps: { critPct: 50, defensePct: 50, critDmgPct: 200, dodgePct: 50 }
 };
 
 export const EMPTY_BONUSES = Object.freeze({
@@ -43,7 +43,6 @@ export function computeStats(character, cls) {
     critPct: clamp(cls.start.critPct + bonuses.critPct, 0, RULES.caps.critPct),
     critDmgPct,
     critMultiplier: 1 + critDmgPct / 100,
-    defensePct: clamp(cls.start.defensePct + bonuses.defensePct, 0, RULES.caps.defensePct),
-    ignoreDefensePct: cls.special ? cls.special.ignoreDefensePct || 0 : 0
+    defensePct: clamp(cls.start.defensePct + bonuses.defensePct, 0, RULES.caps.defensePct)
   };
 }

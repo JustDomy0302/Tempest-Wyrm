@@ -33,7 +33,6 @@ export function createCharacter(rawName, raceId, classId) {
     name: rawName.trim(),
     raceId,
     classId: cls.id,
-    specId: null, // chosen at level 10
     level: 1,
     xp: 0,
     attack: cls.start.attack,

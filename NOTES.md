@@ -114,25 +114,21 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 3. Harcrendszer (Aréna, Kazamata): a `js/combat.js` bekötése
 4. Karakter törlése, testreszabás a tervek csúszkáival
 
-## Specializációk (tervezet, a 10. szinten választható; számok a szimulátorral hangolandók)
+## Kasztok és passzívok (nincsenek spellek, nincsenek specializációk)
 
-Általános: a kitérés (dodge) beépített mechanika. Nincsenek aktív képességek (spellek): specializációnként csak 1 passzív, a könnyebb játékmenetért. A csavart később más részben vezetjük be.
+Döntés: a specializációk kikerültek (nincs 10. szinti választás). Minden kaszt egyetlen fix passzívot kap, a 4 kaszt 4 féleképpen működik. A kitérés csak a kaszt passzívjából jön.
 
-- Warrior / tank (pajzs): 30% kitérés, sok életerő, kevés sebzés.
-- Warrior / Berserker: 50% életerő alatt sokat üt.
-- Hunter / kitérős: 50% kitérés.
-- Hunter / sebző: kisebb kitérési esély, több sebzés, DoT (2 kör).
-- Necromancer / életszívó: sok életerő, kevesebb sebzés, életszívás.
-- Necromancer / idéző: 50% eséllyel idéz egy lényt, ami 2 körig üti az ellenfelet a saját sebzés felével.
-- Druid / tank: sok életerő, kevés sebzés; találatnál 3 körös vérzés, ami sebez és gyógyít is.
-- Druid / balance: sebez, DoT-ot rak fel, ami szintén sebez.
-- Döntés: nincsenek aktív képességek, csak specializációnként egy passzív. A kitérés csak a specializációkból jön, fix %-kal (felszerelésből nem).
-- Megjegyzés: a Druid / tank a sima támadásával is sebez, a vérzés a találatán fut, így van sebzése.
+- Warrior: 50% életerő alatt 50%-kal nagyobbat üt.
+- Hunter: kitérési esély (hangolt érték: 11%).
+- Necromancer: életlopás az okozott sebzés alapján (hangolt érték: 30%).
+- Druid: a sima sebzése mellé minden találat DoT-ot rak az ellenfélre (a találat alapsebzésének 30%-a körönként, 3 körig, új találat frissíti).
+- Fajok: kozmetikaiak, fajonként 3 recolor (a felhasználó készíti), nincs testreszabás. Ezekből lehet választani a karakterkészítésnél.
+- Terv: kasztfüggő páncél a karakterkészítéstől (lásd lent a kérdést: rétegként vagy külön képként).
 
 ## Harcmotor és balance szimulátor
 
 - `js/combat.js`: tiszta harcmotor (kitérés, krit, védelem, DoT, vérzés, életszívás, idézés). A felek felváltva ütnek, a kezdőt sorsolás dönti el, a kör végén a hatások tickelnek, 50 kör után döntetlen.
-- `js/specs.js`: a 4 osztály kezdőértékei és a 8 specializáció számai (hpMult, damageMult, dodgePct, passzív). Még nincs bekötve a UI-ba és a karakterkészítésbe.
-- `node tools/simulate.mjs [szint] [harcok] [támadás-arány]`: 8x8 nyerési arány mátrix (alapból 3 statelosztással: 20/50/80% a pontokból Támadásra).
+- `js/classes.js`: a 4 osztály kezdőértékei és passzívja (egy forrás a játéknak és a szimulátornak).
+- `node tools/simulate.mjs [szint] [harcok] [támadás-arány]`: 4x4 nyerési arány mátrix (alapból 3 statelosztással: 20/50/80% a pontokból Támadásra).
 - `node tools/tune.mjs [iteráció]`: automata hangoló, a számokat a 50%-os nyerési arány felé tolja (a kitérés és a passzív típusa fix).
-- Állapot (10. szint, 50-50 statelosztás): a specek átlagos nyerési aránya 37-63%, 15 párosítás van a 40-60% sávon kívül. Támadás-nehéz építésnél (80%) a Berserker és a Guardian erősödik, a Sharpshooter gyengül. Ez részben szerkezeti: a sok sebzést adó specek jobban profitálnak az extra Támadásból. A számok első körös tervezetek, a felszerelés és a %-statok bevezetése után újra kell hangolni.
+- Állapot (10. szint): ha a pontok 20%-a megy Támadásra, mind a 4 kaszt 47-55% átlagot hoz, egy párosítás van 40-60% kívül. 50% és 80% Támadás-arány mellett a Warrior túl erős (70-78% átlag), mert a fix +50% sebzés 50% életerő alatt a sok Támadáshoz jobban skálázódik. Ezen a Warrior kezdőstatjaival vagy a +50%-kal lehet finomítani. A számok a felszerelés és a %-statok bevezetése után újra hangolandók (`node tools/tune.mjs`).

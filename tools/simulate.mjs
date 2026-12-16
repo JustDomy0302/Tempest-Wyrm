@@ -1,7 +1,7 @@
-// Balance szimulátor: minden specializáció minden másik ellen, azonos szinten.
+// Balance szimulátor: minden osztály minden másik ellen, azonos szinten.
 // Használat: node tools/simulate.mjs [szint] [harcok száma] [támadás-arány]
 // Példa:     node tools/simulate.mjs 10 4000 0.5
-import { SPECS } from '../js/specs.js';
+import { CLASS_IDS } from '../js/classes.js';
 import { buildFighter, fight } from '../js/combat.js';
 
 // Kis, gyors, ismételhető véletlenszám-generátor (mulberry32).
@@ -17,7 +17,7 @@ function makeRng(seed) {
 }
 
 export function matrix(level, fights, share) {
-  const ids = Object.keys(SPECS);
+  const ids = CLASS_IDS;
   const rng = makeRng(12345);
   const win = {};
   const rounds = {};
@@ -41,8 +41,8 @@ export function matrix(level, fights, share) {
 
 export function printMatrix({ ids, win }, title) {
   console.log(`\n${title}`);
-  const w = 13;
-  console.log(''.padEnd(w) + ids.map((i) => i.slice(0, 11).padStart(w - 1)).join('') + '  | átlag');
+  const w = 14;
+  console.log(''.padEnd(w) + ids.map((i) => i.slice(0, 12).padStart(w - 1)).join('') + '  | átlag');
   for (const x of ids) {
     const row = ids.map((y) => (x === y ? '-' : (win[x][y] * 100).toFixed(0) + '%').padStart(w - 1)).join('');
     const others = ids.filter((y) => y !== x);
