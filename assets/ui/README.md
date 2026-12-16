@@ -12,3 +12,4 @@ A felület elemei: gombok, keretek, panelek, logó, kis ikonok (pénz, életerő
   `icon_gold.png`, `icon_hp.png`, `frame_rarity_rare.png`
 - **Már itt van:** a logó (`logo_tempest_wyrm.webp`) és a kaszt-ikonok (`class_warrior.webp`,
   `class_hunter.webp`, `class_necromancer.webp`, `class_druid.webp`). Az eredetik a `design/source/` mappában vannak.
+- **UI keretek (használatban):** `frame_panel.webp` (9-slice panel, CSS `border-image`), `frame_portrait.webp` (karakterkeret, belül átlátszó), `ribbon_title.webp` (címszalag), `btn_normal.webp` és `btn_active.webp` (gombok, felirat nélkül). Eredeti képek: a csevegésben küldött fájlok feldolgozva; a kivágó szkript nem része a repónak.

@@ -1,21 +1,28 @@
 import { FIREBASE_BASE } from "./auth.js";
 
-// Karakter mentése és betöltése a fiókhoz kötve (egy fiók = egy karakter, egyelőre).
-// Két háttér: Firestore (éles) és localStorage (demó).
+// Characters are stored per account, several per account.
+// Two backends: Firestore (live) and localStorage (demo).
+// Which character was used last is remembered per device (not important data).
 
 function createDemoStorage() {
-  const keyFor = (uid) => `tw_demo_char_${uid}`;
+  const keyFor = (uid) => `tw_demo_chars_${uid}`;
+  const read = (uid) => {
+    try {
+      const raw = localStorage.getItem(keyFor(uid));
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  };
   return {
-    async loadCharacter(uid) {
-      try {
-        const raw = localStorage.getItem(keyFor(uid));
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
+    async listCharacters(uid) {
+      return read(uid).sort((a, b) => a.createdAt - b.createdAt);
     },
     async saveCharacter(uid, character) {
-      localStorage.setItem(keyFor(uid), JSON.stringify(character));
+      const list = read(uid).filter((c) => c.id !== character.id);
+      list.push(character);
+      localStorage.setItem(keyFor(uid), JSON.stringify(list));
     }
   };
 }
@@ -24,17 +31,26 @@ async function createFirestoreStorage(app) {
   const fs = await import(`${FIREBASE_BASE}/firebase-firestore.js`);
   const db = fs.getFirestore(app);
   return {
-    async loadCharacter(uid) {
-      const snap = await fs.getDoc(fs.doc(db, "characters", uid));
-      return snap.exists() ? snap.data() : null;
+    async listCharacters(uid) {
+      const snap = await fs.getDocs(fs.collection(db, "users", uid, "characters"));
+      return snap.docs.map((d) => d.data()).sort((a, b) => a.createdAt - b.createdAt);
     },
     async saveCharacter(uid, character) {
-      await fs.setDoc(fs.doc(db, "characters", uid), character);
+      await fs.setDoc(fs.doc(db, "users", uid, "characters", character.id), character);
     }
   };
 }
 
 export async function createStorage(auth) {
-  if (auth.mode === "firebase") return createFirestoreStorage(auth.app);
-  return createDemoStorage();
+  const backend = auth.mode === "firebase" ? await createFirestoreStorage(auth.app) : createDemoStorage();
+  const lastKey = (uid) => `tw_last_char_${uid}`;
+  return {
+    ...backend,
+    getLastCharacterId(uid) {
+      try { return localStorage.getItem(lastKey(uid)); } catch { return null; }
+    },
+    setLastCharacterId(uid, id) {
+      try { localStorage.setItem(lastKey(uid), id); } catch { /* nothing to do */ }
+    }
+  };
 }

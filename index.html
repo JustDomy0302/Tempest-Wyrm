@@ -1,100 +1,157 @@
 <!doctype html>
-<html lang="hu">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14110f">
+  <meta name="theme-color" content="#0a1426">
   <title>Tempest Wyrm</title>
+  <link rel="preload" as="image" href="assets/ui/logo_tempest_wyrm.webp">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Menu button: available on every screen after login (also gives logout on mobile) -->
+  <div id="topbar" hidden>
+    <button type="button" id="menu-toggle" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop" data-i18n-label="menu.toggle">&#9776;</button>
+    <nav id="menu-pop" class="panel pop" hidden>
+      <p class="hint" id="menu-user"></p>
+      <button type="button" class="btn small" data-go="menu" data-i18n="menu.main"></button>
+      <button type="button" class="btn small" data-go="select" data-i18n="menu.select"></button>
+      <button type="button" class="btn small" data-action="logout" data-i18n="menu.logout"></button>
+    </nav>
+  </div>
+
   <main id="app">
-    <header class="brand">
-      <h1>Tempest Wyrm</h1>
-      <p>Lépj be, vagy hozd létre a fiókodat.</p>
-    </header>
+    <p id="demo-banner" class="banner" hidden data-i18n="demo.banner"></p>
 
-    <p id="demo-banner" class="banner" hidden>
-      Demó mód: a fiókok csak ezen az eszközön élnek. Az éles belépéshez a
-      <code>js/config.js</code> fájlba be kell írni a Firebase adatait.
-    </p>
+    <!-- Loading -->
+    <section id="screen-loading" class="screen" hidden>
+      <img class="logo" src="assets/ui/logo_tempest_wyrm.webp" alt="Tempest Wyrm">
+      <p class="hint" data-i18n="common.loading"></p>
+    </section>
 
-    <section id="view-auth" class="card" hidden>
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tab-login" data-view="login" aria-selected="true">Belépés</button>
-        <button type="button" role="tab" id="tab-register" data-view="register" aria-selected="false">Regisztráció</button>
+    <!-- Login / register / reset -->
+    <section id="screen-auth" class="screen" hidden>
+      <img class="logo" src="assets/ui/logo_tempest_wyrm.webp" alt="Tempest Wyrm">
+      <div class="panel narrow">
+        <h2 class="heading" id="auth-title"></h2>
+
+        <form id="form-login" novalidate>
+          <label for="login-email" data-i18n="auth.email"></label>
+          <input id="login-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" required>
+          <label for="login-password" data-i18n="auth.password"></label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <p class="msg" role="alert" aria-live="polite"></p>
+          <button type="submit" class="btn primary" data-i18n="auth.loginButton"></button>
+          <button type="button" class="btn small" data-form="register" data-i18n="auth.createButton"></button>
+          <button type="button" class="link" data-form="reset" data-i18n="auth.forgot"></button>
+        </form>
+
+        <form id="form-register" novalidate hidden>
+          <label for="reg-email" data-i18n="auth.email"></label>
+          <input id="reg-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" required>
+          <label for="reg-password"><span data-i18n="auth.password"></span> <small data-i18n="auth.passwordHint" data-i18n-vars='{"min":8}'></small></label>
+          <input id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          <label for="reg-password2" data-i18n="auth.password2"></label>
+          <input id="reg-password2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
+          <p class="msg" role="alert" aria-live="polite"></p>
+          <button type="submit" class="btn primary" data-i18n="auth.createButton"></button>
+          <button type="button" class="link" data-form="login" data-i18n="auth.backToLogin"></button>
+        </form>
+
+        <form id="form-reset" novalidate hidden>
+          <p class="hint" data-i18n="auth.resetHint"></p>
+          <label for="reset-email" data-i18n="auth.email"></label>
+          <input id="reset-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" required>
+          <p class="msg" role="alert" aria-live="polite"></p>
+          <button type="submit" class="btn primary" data-i18n="auth.sendLink"></button>
+          <button type="button" class="link" data-form="login" data-i18n="auth.backToLogin"></button>
+        </form>
       </div>
-
-      <form id="form-login" novalidate>
-        <label for="login-email">E-mail cím</label>
-        <input id="login-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" required>
-
-        <label for="login-password">Jelszó</label>
-        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-
-        <p class="msg" role="alert" aria-live="polite"></p>
-        <button type="submit" class="primary">Belépés</button>
-        <button type="button" class="link" data-view="reset">Elfelejtett jelszó?</button>
-      </form>
-
-      <form id="form-register" novalidate hidden>
-        <label for="reg-email">E-mail cím</label>
-        <input id="reg-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" required>
-
-        <label for="reg-password">Jelszó <small>(legalább 8 karakter)</small></label>
-        <input id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
-
-        <label for="reg-password2">Jelszó mégegyszer</label>
-        <input id="reg-password2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
-
-        <p class="msg" role="alert" aria-live="polite"></p>
-        <button type="submit" class="primary">Fiók létrehozása</button>
-      </form>
-
-      <form id="form-reset" novalidate hidden>
-        <p class="hint">Add meg az e-mail címedet, és küldünk egy linket az új jelszó beállításához.</p>
-        <label for="reset-email">E-mail cím</label>
-        <input id="reset-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" required>
-
-        <p class="msg" role="alert" aria-live="polite"></p>
-        <button type="submit" class="primary">Link küldése</button>
-        <button type="button" class="link" data-view="login">Vissza a belépéshez</button>
-      </form>
     </section>
 
-    <section id="view-create" class="card" hidden>
-      <h2>Új karakter</h2>
+    <!-- Main menu -->
+    <section id="screen-menu" class="screen" hidden>
+      <img class="logo" src="assets/ui/logo_tempest_wyrm.webp" alt="Tempest Wyrm">
+      <div class="panel narrow menu-panel">
+        <button type="button" class="btn primary" id="btn-start" data-i18n="main.start"></button>
+        <button type="button" class="btn" data-go="select" data-i18n="main.select"></button>
+        <button type="button" class="btn" data-action="logout" data-i18n="main.logout"></button>
+      </div>
+    </section>
+
+    <!-- Character select -->
+    <section id="screen-select" class="screen" hidden>
+      <h2 class="ribbon" data-i18n="select.title"></h2>
+      <div class="panel narrow">
+        <ul id="char-list" class="char-list"></ul>
+        <p id="select-note" class="hint"></p>
+        <button type="button" id="btn-new" class="btn primary" data-i18n="select.new"></button>
+      </div>
+      <button type="button" class="btn small" data-go="menu" data-i18n="common.back"></button>
+    </section>
+
+    <!-- Character creation -->
+    <section id="screen-create" class="screen wide" hidden>
+      <h2 class="ribbon" data-i18n="create.title"></h2>
       <form id="form-create" novalidate>
-        <label for="char-name">Karakter neve</label>
-        <input id="char-name" name="name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" required>
+        <div class="create-grid">
+          <div class="panel side race-panel">
+            <h3 class="heading small" data-i18n="create.race"></h3>
+            <div id="race-list" class="pick-grid race-grid"></div>
+          </div>
 
-        <fieldset class="classes">
-          <legend>Osztály</legend>
-          <div id="class-list"></div>
-        </fieldset>
+          <div class="stage">
+            <div class="portrait">
+              <img id="portrait-img" alt="">
+            </div>
+            <p id="portrait-caption" class="caption"></p>
+          </div>
 
-        <div id="class-preview" class="preview" aria-live="polite"></div>
+          <div class="panel side class-panel">
+            <h3 class="heading small" data-i18n="create.class"></h3>
+            <div id="class-list" class="pick-grid class-grid"></div>
+            <p id="class-desc" class="hint"></p>
+          </div>
+        </div>
 
-        <p class="msg" role="alert" aria-live="polite"></p>
-        <button type="submit" class="primary">Karakter létrehozása</button>
+        <div class="name-row">
+          <label for="char-name" data-i18n="create.name"></label>
+          <input id="char-name" name="name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" required>
+          <p class="msg" role="alert" aria-live="polite"></p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="btn-create-back" data-i18n="common.back"></button>
+          <button type="submit" class="btn primary" data-i18n="create.button"></button>
+        </div>
       </form>
-      <button type="button" class="link" data-action="logout">Kijelentkezés</button>
     </section>
 
-    <section id="view-home" class="card" hidden>
-      <h2 id="char-title"></h2>
-      <p class="hint" id="char-sub"></p>
-      <dl class="stats" id="stat-list"></dl>
-      <p class="hint">Szintenként 5 pontot kapsz, amit a Támadásra vagy a Kitartásra költhetsz.</p>
-      <p class="hint">Belépve: <span id="user-email"></span></p>
-      <button type="button" class="primary" data-action="logout">Kijelentkezés</button>
+    <!-- Game (character sheet for now) -->
+    <section id="screen-game" class="screen" hidden>
+      <h2 class="ribbon" id="game-name"></h2>
+      <div class="game-grid">
+        <div class="stage">
+          <div class="portrait"><img id="game-portrait" alt=""></div>
+          <p id="game-sub" class="caption"></p>
+        </div>
+        <div class="panel">
+          <dl class="stats" id="stat-list"></dl>
+          <p class="hint" id="game-hint"></p>
+          <p class="hint" data-i18n="game.placeholder"></p>
+        </div>
+      </div>
+      <button type="button" class="btn small" data-go="menu" data-i18n="menu.main"></button>
     </section>
 
-    <section id="view-error" class="card" hidden>
-      <h2>Valami nem sikerült</h2>
-      <p id="error-text"></p>
-      <button type="button" id="btn-retry" class="primary">Újrapróbálom</button>
-      <button type="button" class="link" data-action="logout">Kijelentkezés</button>
+    <!-- Error -->
+    <section id="screen-error" class="screen" hidden>
+      <div class="panel narrow">
+        <h2 class="heading" data-i18n="error.title"></h2>
+        <p id="error-text"></p>
+        <button type="button" id="btn-retry" class="btn primary" data-i18n="common.retry"></button>
+        <button type="button" class="btn small" data-action="logout" data-i18n="menu.logout"></button>
+      </div>
     </section>
   </main>
 

@@ -1,33 +1,39 @@
 import { getClass } from "./classes.js";
+import { getRace } from "./races.js";
 import { EMPTY_BONUSES } from "./stats.js";
 
 export const NAME_MIN = 3;
 export const NAME_MAX = 16;
+export const MAX_CHARACTERS = 6; // per account
 
-// Betűk (bármely nyelv), számok, szóköz, kötőjel, alsó vonal; betűvel vagy számmal kezdődik és végződik.
+// Letters (any language), numbers, space, hyphen, underscore; starts and ends with a letter or number.
 const NAME_RE = /^[\p{L}\p{N}][\p{L}\p{N} _-]*[\p{L}\p{N}]$/u;
 
-// Üres szöveget ad vissza, ha a név rendben van, különben a hibaüzenetet.
+// Returns "" if the name is fine, otherwise the language key of the error message.
 export function validateName(rawName) {
   const name = rawName.trim();
-  if (name.length < NAME_MIN || name.length > NAME_MAX) {
-    return `A név ${NAME_MIN}-${NAME_MAX} karakter hosszú legyen.`;
-  }
-  if (!NAME_RE.test(name)) {
-    return "A név csak betűt, számot, szóközt, kötőjelet és alsó vonalat tartalmazhat, és betűvel vagy számmal kezdődjön és végződjön.";
-  }
+  if (name.length < NAME_MIN || name.length > NAME_MAX) return "validate.nameLength";
+  if (!NAME_RE.test(name)) return "validate.nameChars";
   return "";
 }
 
-export function createCharacter(rawName, classId) {
+function newId() {
+  if (globalThis.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function createCharacter(rawName, raceId, classId) {
   const cls = getClass(classId);
-  if (!cls) throw new Error("Ismeretlen osztály");
-  const nameError = validateName(rawName);
-  if (nameError) throw new Error(nameError);
+  if (!cls) throw new Error("Unknown class");
+  if (!getRace(raceId)) throw new Error("Unknown race");
+  if (validateName(rawName)) throw new Error("Invalid name");
 
   return {
+    id: newId(),
     name: rawName.trim(),
+    raceId,
     classId: cls.id,
+    specId: null, // chosen at level 10
     level: 1,
     xp: 0,
     attack: cls.start.attack,

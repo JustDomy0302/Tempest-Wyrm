@@ -1,20 +1,22 @@
 rules_version = '2';
 
-// Firebase konzol: Build -> Firestore Database -> Rules. Ezt a tartalmat kell oda bemásolni.
-// A karaktert csak a tulajdonosa olvashatja és írhatja. Törölni nem lehet.
-// FIGYELEM: a harcszámolás egyelőre a kliensben történik, ezért ezek a szabályok még nem
-// akadályozzák meg, hogy a játékos átírja a saját statjait. Ezt később szerveroldali
-// ellenőrzéssel kell megoldani (a Dicsőségcsarnok előtt).
+// Firebase console: Build -> Firestore Database -> Rules. Paste this content there.
+// Characters live at users/{uid}/characters/{characterId}. Only the owner can read or write them.
+// Max 6 characters per account is enforced in the client for now (MAX_CHARACTERS in js/character.js).
+// WARNING: combat and stat calculation run in the client for now, so these rules do not stop a
+// player from editing their own stats. This needs server-side checks before the Hall of Fame.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /characters/{uid} {
+    match /users/{uid}/characters/{characterId} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null
         && request.auth.uid == uid
+        && request.resource.data.id == characterId
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 3
         && request.resource.data.name.size() <= 16
-        && request.resource.data.classId in ['harcos', 'orvlovesz', 'magus']
+        && request.resource.data.raceId in ['werewolf', 'minotaur', 'demonlord', 'fungal', 'crystal', 'dragonkin']
+        && request.resource.data.classId in ['warrior', 'hunter', 'necromancer', 'druid']
         && request.resource.data.level == 1;
       allow update: if request.auth != null && request.auth.uid == uid;
       allow delete: if false;

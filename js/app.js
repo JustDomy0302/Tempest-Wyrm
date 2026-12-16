@@ -1,74 +1,79 @@
-import { createAuth, errorText } from "./auth.js";
+import { createAuth, errorKey } from "./auth.js";
 import { createStorage } from "./storage.js";
 import { CLASSES, getClass } from "./classes.js";
-import { computeStats } from "./stats.js";
-import { createCharacter, validateName } from "./character.js";
+import { RACES, getRace } from "./races.js";
+import { computeStats, RULES } from "./stats.js";
+import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js";
+import { t, has, setLanguage, applyStatic } from "./i18n.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
-const forms = {
-  login: $("#form-login"),
-  register: $("#form-register"),
-  reset: $("#form-reset")
-};
-const tabs = { login: $("#tab-login"), register: $("#tab-register") };
-const views = ["auth", "create", "home", "error"];
+const SCREENS = ["loading", "auth", "menu", "select", "create", "game", "error"];
+const NO_TOPBAR = new Set(["loading", "auth"]);
 
-function showView(name) {
-  for (const v of views) $(`#view-${v}`).hidden = v !== name;
+const forms = { login: $("#form-login"), register: $("#form-register"), reset: $("#form-reset") };
+const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "auth.reset" };
+
+function showScreen(name) {
+  for (const s of SCREENS) $(`#screen-${s}`).hidden = s !== name;
+  $("#topbar").hidden = NO_TOPBAR.has(name);
+  closePop();
+  window.scrollTo(0, 0);
 }
 
 function showForm(name) {
   for (const [key, form] of Object.entries(forms)) form.hidden = key !== name;
-  for (const [key, tab] of Object.entries(tabs)) {
-    tab.setAttribute("aria-selected", String(key === name));
-  }
+  $("#auth-title").textContent = t(FORM_TITLES[name]);
   setMessage(forms[name], "");
 }
 
-function setMessage(form, text, ok = false) {
-  const el = $(".msg", form);
+function setMessage(container, text, ok = false) {
+  const el = $(".msg", container);
   el.textContent = text;
   el.classList.toggle("ok", ok);
 }
 
-function setBusy(form, busy) {
-  for (const btn of form.querySelectorAll("button")) btn.disabled = busy;
+function setBusy(container, busy) {
+  for (const btn of container.querySelectorAll("button")) btn.disabled = busy;
 }
 
-function normalizeEmail(value) {
-  return value.trim().toLowerCase();
+function errorMessage(err) {
+  const key = errorKey(err);
+  return has(key) ? t(key) : t("error.generic");
 }
 
-function setSubtitle(text) {
-  $(".brand p").textContent = text;
+const normalizeEmail = (value) => value.trim().toLowerCase();
+
+// ---------- Top menu (works on mobile too) ----------
+function closePop() {
+  $("#menu-pop").hidden = true;
+  $("#menu-toggle").setAttribute("aria-expanded", "false");
 }
 
-// ---------- Statlista megjelenítése (textContent, így a névből sem lehet HTML) ----------
-const nf = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 2 });
-
-function statRows(stats) {
-  const rows = [
-    ["Támadás", nf.format(stats.attack)],
-    ["Kitartás", nf.format(stats.endurance)],
-    ["Életerő", nf.format(stats.hp)],
-    ["Sebzés", nf.format(stats.damage)],
-    ["Krit esély", `${nf.format(stats.critPct)}%`],
-    ["Krit sebzés", `+${nf.format(stats.critDmgPct)}% (×${nf.format(stats.critMultiplier)})`],
-    ["Védelem", `${nf.format(stats.defensePct)}%`]
-  ];
-  if (stats.ignoreDefensePct) {
-    rows.push(["Átütés", `${nf.format(stats.ignoreDefensePct)}% védelmet figyelmen kívül hagy`]);
-  }
-  return rows;
+function togglePop() {
+  const pop = $("#menu-pop");
+  pop.hidden = !pop.hidden;
+  $("#menu-toggle").setAttribute("aria-expanded", String(!pop.hidden));
 }
+
+// ---------- Stats (textContent only, so a name can never inject HTML) ----------
+const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
 function renderStats(dl, stats) {
+  const rows = [
+    [t("stat.attack"), nf.format(stats.attack)],
+    [t("stat.endurance"), nf.format(stats.endurance)],
+    [t("stat.hp"), nf.format(stats.hp)],
+    [t("stat.damage"), nf.format(stats.damage)],
+    [t("stat.crit"), `${nf.format(stats.critPct)}%`],
+    [t("stat.critDmg"), `+${nf.format(stats.critDmgPct)}% (×${nf.format(stats.critMultiplier)})`],
+    [t("stat.defense"), `${nf.format(stats.defensePct)}%`]
+  ];
   dl.replaceChildren();
-  for (const [label, value] of statRows(stats)) {
+  for (const [label, value] of rows) {
     const dt = document.createElement("dt");
     dt.textContent = label;
     const dd = document.createElement("dd");
@@ -77,130 +82,202 @@ function renderStats(dl, stats) {
   }
 }
 
-// ---------- Karakterkészítés ----------
-function buildClassList() {
-  const list = $("#class-list");
-  list.replaceChildren();
-  for (const cls of CLASSES) {
+// ---------- Creation screen ----------
+function buildPicker(container, items, name, imageKey) {
+  container.replaceChildren();
+  for (const item of items) {
     const label = document.createElement("label");
-    label.className = "class-card";
-
+    label.className = "pick";
     const input = document.createElement("input");
     input.type = "radio";
-    input.name = "classId";
-    input.value = cls.id;
-
-    const box = document.createElement("div");
-    box.className = "box";
-    const title = document.createElement("strong");
-    title.textContent = cls.name;
-    const desc = document.createElement("span");
-    desc.textContent = cls.description;
-    box.append(title, desc);
-
-    label.append(input, box);
-    list.append(label);
+    input.name = name;
+    input.value = item.id;
+    const tile = document.createElement("span");
+    tile.className = "tile";
+    const img = document.createElement("img");
+    img.src = item[imageKey];
+    img.alt = "";
+    img.loading = "lazy";
+    tile.append(img);
+    const text = document.createElement("span");
+    text.className = "name";
+    text.textContent = t(item.nameKey);
+    label.append(input, tile, text);
+    container.append(label);
   }
 }
 
-function previewClass(classId) {
-  const preview = $("#class-preview");
+function setPortrait(img, raceId) {
+  const race = getRace(raceId);
+  img.src = race ? race.image : "";
+  img.alt = race ? t(race.nameKey) : "";
+}
+
+function updateCreatePreview(form) {
+  const raceId = form.raceId.value;
+  const classId = form.classId.value;
+  setPortrait($("#portrait-img"), raceId);
+  const race = getRace(raceId);
   const cls = getClass(classId);
-  if (!cls) {
-    preview.replaceChildren();
-    return;
-  }
-  const sample = {
-    level: 1,
-    attack: cls.start.attack,
-    endurance: cls.start.endurance,
-    bonuses: {}
-  };
-  const heading = document.createElement("h3");
-  heading.textContent = `${cls.name} kezdőértékei`;
-  const dl = document.createElement("dl");
-  dl.className = "stats";
-  renderStats(dl, computeStats(sample, cls));
-  preview.replaceChildren(heading, dl);
+  $("#portrait-caption").textContent = race && cls ? `${t(race.nameKey)} ${t(cls.nameKey)}` : "";
+  $("#class-desc").textContent = cls ? t(cls.descKey) : "";
 }
 
-function showCreate() {
-  setSubtitle("Hozd létre a karaktered.");
+function resetCreate() {
   const form = $("#form-create");
   form.reset();
+  form.querySelector("input[name=raceId]").checked = true;
+  form.querySelector("input[name=classId]").checked = true;
   setMessage(form, "");
-  buildClassList();
-  previewClass("");
-  showView("create");
+  updateCreatePreview(form);
 }
 
-function showSheet(character, user) {
-  const cls = getClass(character.classId);
-  setSubtitle("");
-  $("#char-title").textContent = character.name;
-  $("#char-sub").textContent = `${cls ? cls.name : "Ismeretlen osztály"}, ${character.level}. szint`;
-  if (cls) renderStats($("#stat-list"), computeStats(character, cls));
-  $("#user-email").textContent = user.email;
-  showView("home");
-}
-
-function showAuth() {
-  setSubtitle("Lépj be, vagy hozd létre a fiókodat.");
-  showView("auth");
-}
-
-function showError(text) {
-  setSubtitle("");
-  $("#error-text").textContent = text;
-  showView("error");
-}
-
+// ---------- Main ----------
 async function init() {
+  setLanguage("en");
+  applyStatic();
+  document.title = t("app.title");
+  showScreen("loading");
+  showForm("login");
+
+  buildPicker($("#race-list"), RACES, "raceId", "thumb");
+  buildPicker($("#class-list"), CLASSES, "classId", "icon");
+
   const auth = await createAuth();
   const storage = await createStorage(auth);
   $("#demo-banner").hidden = auth.mode !== "demo";
 
   let currentUser = null;
+  let characters = [];
+  let active = null;
   let loadToken = 0;
+
+  function activeCharacter() {
+    if (!characters.length) return null;
+    const lastId = storage.getLastCharacterId(currentUser.uid);
+    return characters.find((c) => c.id === lastId) || characters[0];
+  }
+
+  function showMenu() {
+    $("#menu-user").textContent = t("menu.signedInAs", { email: currentUser.email });
+    showScreen("menu");
+  }
+
+  function showGame(character) {
+    active = character;
+    storage.setLastCharacterId(currentUser.uid, character.id);
+    const cls = getClass(character.classId);
+    const race = getRace(character.raceId);
+    $("#game-name").textContent = character.name;
+    setPortrait($("#game-portrait"), character.raceId);
+    $("#game-sub").textContent = [
+      t("game.level", { level: character.level }),
+      cls ? t(cls.nameKey) : "",
+      race ? t(race.nameKey) : ""
+    ].filter(Boolean).join(" · ");
+    if (cls) renderStats($("#stat-list"), computeStats(character, cls));
+    $("#game-hint").textContent = t("game.hint", { points: RULES.pointsPerLevel });
+    showScreen("game");
+  }
+
+  function showSelect() {
+    const list = $("#char-list");
+    list.replaceChildren();
+    for (const c of characters) {
+      const cls = getClass(c.classId);
+      const race = getRace(c.raceId);
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "char-card";
+      const img = document.createElement("img");
+      img.src = race ? race.thumb : "";
+      img.alt = "";
+      const box = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = c.name;
+      const info = document.createElement("span");
+      info.textContent = t("select.card", {
+        level: c.level,
+        class: cls ? t(cls.nameKey) : "?",
+        race: race ? t(race.nameKey) : "?"
+      });
+      box.append(name, info);
+      btn.append(img, box);
+      btn.addEventListener("click", () => showGame(c));
+      li.append(btn);
+      list.append(li);
+    }
+    const full = characters.length >= MAX_CHARACTERS;
+    $("#btn-new").disabled = full;
+    $("#select-note").textContent = full
+      ? t("select.full", { max: MAX_CHARACTERS })
+      : characters.length ? "" : t("select.empty");
+    showScreen("select");
+  }
+
+  function showCreate() {
+    resetCreate();
+    showScreen("create");
+  }
 
   async function enterGame(user) {
     const token = ++loadToken;
     currentUser = user;
-    setSubtitle("Betöltés...");
-    for (const v of views) $(`#view-${v}`).hidden = true;
+    showScreen("loading");
     try {
-      const character = await storage.loadCharacter(user.uid);
-      if (token !== loadToken) return; // közben másik belépés/kilépés történt
-      if (character) showSheet(character, user);
-      else showCreate();
+      const list = await storage.listCharacters(user.uid);
+      if (token !== loadToken) return; // someone logged in or out meanwhile
+      characters = list;
+      showMenu();
     } catch (err) {
       if (token !== loadToken) return;
       console.error(err);
-      showError("A karaktert most nem sikerült betölteni. Ellenőrizd a kapcsolatot, és próbáld újra.");
+      $("#error-text").textContent = t("error.load");
+      showScreen("error");
     }
   }
 
-  // Fülek és "link" gombok váltása
+  // Navigation buttons everywhere
   document.addEventListener("click", (event) => {
-    const viewBtn = event.target.closest("[data-view]");
-    if (viewBtn) showForm(viewBtn.dataset.view);
-    const actionBtn = event.target.closest("[data-action]");
-    if (actionBtn && actionBtn.dataset.action === "logout") auth.logout();
+    const go = event.target.closest("[data-go]");
+    if (go && currentUser) {
+      if (go.dataset.go === "menu") showMenu();
+      if (go.dataset.go === "select") showSelect();
+    }
+    const formBtn = event.target.closest("[data-form]");
+    if (formBtn) showForm(formBtn.dataset.form);
+    if (event.target.closest("[data-action=logout]")) auth.logout();
+    if (!event.target.closest("#topbar")) closePop();
   });
+  $("#menu-toggle").addEventListener("click", togglePop);
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closePop(); });
 
+  $("#btn-start").addEventListener("click", () => {
+    const c = activeCharacter();
+    if (c) showGame(c);
+    else showCreate();
+  });
+  $("#btn-new").addEventListener("click", () => {
+    if (characters.length < MAX_CHARACTERS) showCreate();
+  });
+  $("#btn-create-back").addEventListener("click", showMenu);
+  $("#btn-retry").addEventListener("click", () => { if (currentUser) enterGame(currentUser); });
+
+  // ----- Login / register / reset -----
   forms.login.addEventListener("submit", async (event) => {
     event.preventDefault();
     const email = normalizeEmail(forms.login.email.value);
     const password = forms.login.password.value;
-    if (!EMAIL_RE.test(email)) return setMessage(forms.login, "Adj meg egy érvényes e-mail címet.");
-    if (!password) return setMessage(forms.login, "Add meg a jelszavadat.");
+    if (!EMAIL_RE.test(email)) return setMessage(forms.login, t("validate.email"));
+    if (!password) return setMessage(forms.login, t("validate.passwordEmpty"));
 
     setBusy(forms.login, true);
     setMessage(forms.login, "");
     try {
       await auth.login(email, password);
     } catch (err) {
-      setMessage(forms.login, errorText(err));
+      setMessage(forms.login, errorMessage(err));
     } finally {
       setBusy(forms.login, false);
     }
@@ -211,18 +288,16 @@ async function init() {
     const email = normalizeEmail(forms.register.email.value);
     const password = forms.register.password.value;
     const password2 = forms.register.password2.value;
-    if (!EMAIL_RE.test(email)) return setMessage(forms.register, "Adj meg egy érvényes e-mail címet.");
-    if (password.length < MIN_PASSWORD) {
-      return setMessage(forms.register, `A jelszó legalább ${MIN_PASSWORD} karakter legyen.`);
-    }
-    if (password !== password2) return setMessage(forms.register, "A két jelszó nem egyezik.");
+    if (!EMAIL_RE.test(email)) return setMessage(forms.register, t("validate.email"));
+    if (password.length < MIN_PASSWORD) return setMessage(forms.register, t("validate.passwordShort", { min: MIN_PASSWORD }));
+    if (password !== password2) return setMessage(forms.register, t("validate.passwordMismatch"));
 
     setBusy(forms.register, true);
     setMessage(forms.register, "");
     try {
       await auth.register(email, password);
     } catch (err) {
-      setMessage(forms.register, errorText(err));
+      setMessage(forms.register, errorMessage(err));
     } finally {
       setBusy(forms.register, false);
     }
@@ -231,29 +306,29 @@ async function init() {
   forms.reset.addEventListener("submit", async (event) => {
     event.preventDefault();
     const email = normalizeEmail(forms.reset.email.value);
-    if (!EMAIL_RE.test(email)) return setMessage(forms.reset, "Adj meg egy érvényes e-mail címet.");
+    if (!EMAIL_RE.test(email)) return setMessage(forms.reset, t("validate.email"));
 
     setBusy(forms.reset, true);
     setMessage(forms.reset, "");
     try {
       await auth.resetPassword(email);
     } catch (err) {
-      // Nem áruljuk el, hogy létezik-e a fiók: hálózati hibán kívül ugyanazt mutatjuk.
+      // We do not reveal whether the account exists: except for network errors, show the same text.
       if (err && err.code === "auth/network-request-failed") {
-        setMessage(forms.reset, errorText(err));
+        setMessage(forms.reset, errorMessage(err));
         setBusy(forms.reset, false);
         return;
       }
     }
-    setMessage(forms.reset, "Ha létezik ilyen fiók, elküldtük a linket.", true);
+    setMessage(forms.reset, t("auth.resetSent"), true);
     setBusy(forms.reset, false);
   });
 
-  // Karakterkészítés
+  // ----- Character creation -----
   const createForm = $("#form-create");
   createForm.addEventListener("change", (event) => {
-    if (event.target.name === "classId") {
-      previewClass(event.target.value);
+    if (event.target.name === "raceId" || event.target.name === "classId") {
+      updateCreatePreview(createForm);
       setMessage(createForm, "");
     }
   });
@@ -262,28 +337,28 @@ async function init() {
     event.preventDefault();
     if (!currentUser) return;
     const name = createForm.name.value;
-    const selected = createForm.querySelector("input[name=classId]:checked");
+    const raceInput = createForm.querySelector("input[name=raceId]:checked");
+    const classInput = createForm.querySelector("input[name=classId]:checked");
 
     const nameError = validateName(name);
-    if (nameError) return setMessage(createForm, nameError);
-    if (!selected) return setMessage(createForm, "Válassz egy osztályt.");
+    if (nameError) return setMessage(createForm, t(nameError, { min: NAME_MIN, max: NAME_MAX }));
+    if (!raceInput) return setMessage(createForm, t("validate.race"));
+    if (!classInput) return setMessage(createForm, t("validate.class"));
+    if (characters.length >= MAX_CHARACTERS) return setMessage(createForm, t("select.full", { max: MAX_CHARACTERS }));
 
     setBusy(createForm, true);
     setMessage(createForm, "");
     try {
-      const character = createCharacter(name, selected.value);
+      const character = createCharacter(name, raceInput.value, classInput.value);
       await storage.saveCharacter(currentUser.uid, character);
-      showSheet(character, currentUser);
+      characters.push(character);
+      showGame(character);
     } catch (err) {
       console.error(err);
-      setMessage(createForm, "A karaktert nem sikerült elmenteni. Próbáld újra.");
+      setMessage(createForm, t("error.save"));
     } finally {
       setBusy(createForm, false);
     }
-  });
-
-  $("#btn-retry").addEventListener("click", () => {
-    if (currentUser) enterGame(currentUser);
   });
 
   auth.onChange((user) => {
@@ -292,13 +367,17 @@ async function init() {
     } else {
       loadToken++;
       currentUser = null;
-      showAuth();
+      characters = [];
+      active = null;
+      showForm("login");
+      showScreen("auth");
     }
   });
 }
 
 init().catch((err) => {
   console.error(err);
-  $("#view-auth").hidden = false;
-  setMessage(forms.login, "A belépés most nem érhető el. Frissítsd az oldalt.");
+  $("#screen-loading").hidden = true;
+  $("#screen-auth").hidden = false;
+  setMessage(forms.login, t("error.authUnavailable"));
 });

@@ -3,23 +3,10 @@ import { firebaseConfig } from "./config.js";
 const FIREBASE_VERSION = "10.14.1";
 export const FIREBASE_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
 
-const ERROR_TEXTS = {
-  "auth/email-already-in-use": "Ezzel az e-mail címmel már van fiók.",
-  "auth/invalid-email": "Az e-mail cím formátuma nem megfelelő.",
-  "auth/weak-password": "A jelszó túl gyenge, legalább 8 karakter kell.",
-  "auth/invalid-credential": "Hibás e-mail cím vagy jelszó.",
-  "auth/user-not-found": "Hibás e-mail cím vagy jelszó.",
-  "auth/wrong-password": "Hibás e-mail cím vagy jelszó.",
-  "auth/too-many-requests": "Túl sok próbálkozás. Várj egy kicsit, és próbáld újra.",
-  "auth/network-request-failed": "Nincs hálózati kapcsolat. Ellenőrizd az internetet.",
-  "auth/user-disabled": "Ez a fiók le van tiltva.",
-  "demo/email-taken": "Ezzel az e-mail címmel már van fiók.",
-  "demo/bad-credentials": "Hibás e-mail cím vagy jelszó."
-};
-
-export function errorText(err) {
+// Returns the language key of the error message (see js/lang/en.js).
+export function errorKey(err) {
   const code = err && err.code;
-  return ERROR_TEXTS[code] || "Valami hiba történt. Próbáld újra később.";
+  return code && code.includes("/") && !code.startsWith("auth/internal") ? code : "error.generic";
 }
 
 function demoError(code) {
@@ -36,7 +23,7 @@ async function createFirebaseAuth() {
   ]);
   const app = initializeApp(firebaseConfig);
   const auth = fb.getAuth(app);
-  auth.languageCode = "hu";
+  auth.languageCode = "en";
 
   return {
     mode: "firebase",

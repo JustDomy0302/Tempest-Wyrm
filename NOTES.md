@@ -86,20 +86,18 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 - Sebzés = fegyver sebzése (fegyver nélkül 2) + Támadás + bónusz
 - A bónuszok a karakter `bonuses` mezőjében gyűlnek: `hp`, `damage`, `critPct`, `critDmgPct`, `defensePct`.
 
-## Osztályok (tervezet, `js/classes.js`)
+## Osztályok
 
-- Harcos: Támadás 8, Kitartás 12, Krit 5%, Krit Dmg +100%, Védelem 15%
-- Orvlövész: Támadás 12, Kitartás 8, Krit 15%, Krit Dmg +120%, Védelem 5%
-- Mágus: Támadás 14, Kitartás 7, Krit 8%, Krit Dmg +100%, Védelem 0%, a Védelem 25%-át átüti
-- Az osztályok különleges működése még nincs kidolgozva, csak a Mágus átütése van adatként felvéve.
+- A 4 osztály kezdőértékei a `js/specs.js`-ben vannak (a `js/classes.js` onnan veszi): Warrior, Hunter, Necromancer, Druid.
+- A 8 specializáció a 10. szinten választható, a számaik szintén a `js/specs.js`-ben (a karakterben a `specId` mező erre vár, egyelőre `null`).
 
 ## Állapot
 
-- Kész: login felület (belépés, regisztráció, jelszó-visszaállítás) és karakterkészítés (név, osztály, előnézet), karakterlap. Mentés a fiókhoz.
-- Két működési mód: amíg a `js/config.js` üres, DEMÓ módban fut (fiókok és karakterek csak az adott böngészőben, tesztelésre). Kitöltött Firebase adatokkal éles fiókokat és Firestore mentést használ.
-- Tesztelve demó módban telefon-méretű nézeten: regisztráció, belépés, kilépés, karakterkészítés, névellenőrzés, mentés és betöltés, fiókonként külön karakter, a statképletek és a korlátok.
-- Még nincs kipróbálva Firebase-szel és Firestore-ral (a projekt még nincs létrehozva). A Firestore szabályok a `firestore.rules` fájlban vannak, ezeket a Firebase konzolon kell beállítani.
-- Ismert hiányosság: a karakternevek egyedisége még nincs ellenőrizve (ez szerveroldali ellenőrzést kér a Dicsőségcsarnok előtt), és a statok kliensoldalon számolódnak.
+- Kész: belépés/regisztráció/jelszó-visszaállítás, főmenü, karakterválasztó (max 6 karakter/fiók), karakterkészítés (6 faj, 4 kaszt, név, nincs statkiírás), karakterlap, kijelentkezés a ☰ menüből (mobilon is). A felület angol, a szövegek a `js/lang/en.js`-ben vannak (új nyelv: másold le a fájlt, és vedd fel a `js/i18n.js`-ben).
+- Kék viharos téma a feltöltött háttérrel, keretekkel, szalaggal, gombokkal (`assets/ui/`, `assets/backgrounds/`). Álló és fekvő kijelzőn is működik.
+- Két működési mód: amíg a `js/config.js` üres, DEMÓ módban fut (fiókok és karakterek csak az adott böngészőben, tesztelésre). Kitöltött Firebase adatokkal éles fiókokat és Firestore mentést használ (`users/{uid}/characters/{id}`, szabályok: `firestore.rules`).
+- Nincs még: testreszabás (szín, jegyek, szarv/fül stílus) a tervekben szereplő csúszkákkal; karakter törlése; a "Start adventure" mögötti tényleges játék.
+- A főmenü harmadik gombja (a terven "Quit") weben "Log out".
 
 ## Firebase beállítás (teendő, amikor éles fiókok kellenek)
 
@@ -111,9 +109,10 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 
 ## Következő lépések
 
-1. Főmenü / város képernyő a helyszínekkel
-2. Harcrendszer (Aréna, Kazamata) a fenti képletekkel
-3. Szintlépés és a pontok elköltése (Támadás, Kitartás)
+1. Város képernyő a helyszínekkel (a "Start adventure" ide vezet)
+2. Szintlépés és a pontok elköltése (Támadás, Kitartás), specializáció választás a 10. szinten
+3. Harcrendszer (Aréna, Kazamata): a `js/combat.js` bekötése
+4. Karakter törlése, testreszabás a tervek csúszkáival
 
 ## Specializációk (tervezet, a 10. szinten választható; számok a szimulátorral hangolandók)
 
