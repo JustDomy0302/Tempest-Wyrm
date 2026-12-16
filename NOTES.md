@@ -129,3 +129,11 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 - Druid / balance: sebez, DoT-ot rak fel, ami szintén sebez.
 - Döntés: nincsenek aktív képességek, csak specializációnként egy passzív. A kitérés csak a specializációkból jön, fix %-kal (felszerelésből nem).
 - Megjegyzés: a Druid / tank a sima támadásával is sebez, a vérzés a találatán fut, így van sebzése.
+
+## Harcmotor és balance szimulátor
+
+- `js/combat.js`: tiszta harcmotor (kitérés, krit, védelem, DoT, vérzés, életszívás, idézés). A felek felváltva ütnek, a kezdőt sorsolás dönti el, a kör végén a hatások tickelnek, 50 kör után döntetlen.
+- `js/specs.js`: a 4 osztály kezdőértékei és a 8 specializáció számai (hpMult, damageMult, dodgePct, passzív). Még nincs bekötve a UI-ba és a karakterkészítésbe.
+- `node tools/simulate.mjs [szint] [harcok] [támadás-arány]`: 8x8 nyerési arány mátrix (alapból 3 statelosztással: 20/50/80% a pontokból Támadásra).
+- `node tools/tune.mjs [iteráció]`: automata hangoló, a számokat a 50%-os nyerési arány felé tolja (a kitérés és a passzív típusa fix).
+- Állapot (10. szint, 50-50 statelosztás): a specek átlagos nyerési aránya 37-63%, 15 párosítás van a 40-60% sávon kívül. Támadás-nehéz építésnél (80%) a Berserker és a Guardian erősödik, a Sharpshooter gyengül. Ez részben szerkezeti: a sok sebzést adó specek jobban profitálnak az extra Támadásból. A számok első körös tervezetek, a felszerelés és a %-statok bevezetése után újra kell hangolni.
