@@ -8,11 +8,8 @@ export default {
   "common.retry": "Try again",
   "common.loading": "Loading...",
 
-  "menu.toggle": "Menu",
   "menu.main": "Main menu",
-  "menu.select": "Character select",
   "menu.logout": "Log out",
-  "menu.signedInAs": "Signed in as {email}",
 
   "auth.login": "Login",
   "auth.register": "Create account",

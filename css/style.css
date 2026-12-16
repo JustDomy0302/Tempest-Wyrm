@@ -112,9 +112,10 @@ body::before { /* slight darkening so text stays readable on any background */
   border-image: url("../assets/ui/btn_normal.webp") 0 90 fill / 0 34px 0 stretch;
   transition: filter 0.15s, transform 0.05s;
 }
-.btn.primary { border-image: url("../assets/ui/btn_active.webp") 0 125 fill / 0 38px 0 stretch; border-width: 0 38px; min-height: 58px; }
+.btn.primary { border-image: url("../assets/ui/btn_active.webp") 0 90 fill / 0 34px 0 stretch; filter: drop-shadow(0 0 7px rgba(80, 200, 255, 0.75)); }
 .btn.small { width: auto; min-width: 180px; min-height: 46px; font-size: 0.9rem; align-self: center; }
 .btn:hover:not(:disabled) { filter: brightness(1.2); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.2) drop-shadow(0 0 9px rgba(80, 200, 255, 0.9)); }
 .btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
 .btn:disabled { filter: grayscale(0.8) brightness(0.7); cursor: default; }
 .btn:focus-visible, .link:focus-visible, .icon-btn:focus-visible, input:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
@@ -152,14 +153,7 @@ form .btn { margin-top: 14px; }
 .msg { min-height: 1.3em; margin: 10px 4px 0; color: var(--danger); font-size: 0.92rem; }
 .msg.ok { color: var(--ok); }
 .hint { color: var(--muted); font-size: 0.9rem; margin: 0 4px; }
-.banner { margin: 12px auto 0; max-width: 520px; padding: 8px 64px 8px 12px; font-size: 0.8rem; color: var(--ink); background: rgba(40, 30, 10, 0.85); border: 1px solid #b08a3a; border-radius: 6px; }
-
-/* ---------- Top menu ---------- */
-#topbar { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 20; }
-.pop { position: absolute; right: 0; top: 56px; width: 250px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; padding: 4px 0 14px; }
-.pop > * + * { margin-top: 0; }
-.pop .btn { width: 100%; min-width: 0; }
-.pop .hint { text-align: center; overflow-wrap: anywhere; }
+.banner { margin: 12px auto 0; max-width: 520px; padding: 8px 12px; font-size: 0.8rem; color: var(--ink); background: rgba(40, 30, 10, 0.85); border: 1px solid #b08a3a; border-radius: 6px; }
 
 /* ---------- Character select ---------- */
 .char-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -184,9 +178,9 @@ form .btn { margin-top: 14px; }
 }
 .portrait::before { /* dark backdrop inside the frame */
   content: "";
-  position: absolute; inset: 15% 11% 15% 11%;
+  position: absolute; inset: 7% 5% 6% 5%;
   background: radial-gradient(ellipse at 50% 35%, #14305a 0%, #091428 75%);
-  border-radius: 6% 6% 48% 48% / 4% 4% 32% 32%;
+  border-radius: 10% 10% 50% 50% / 6% 6% 42% 42%;
 }
 .portrait img {
   position: absolute; inset: 15% 11% 15% 11%;

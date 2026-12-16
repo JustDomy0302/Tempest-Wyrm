@@ -12,15 +12,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
 const SCREENS = ["loading", "auth", "menu", "select", "create", "game", "error"];
-const NO_TOPBAR = new Set(["loading", "auth"]);
 
 const forms = { login: $("#form-login"), register: $("#form-register"), reset: $("#form-reset") };
 const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "auth.reset" };
 
 function showScreen(name) {
   for (const s of SCREENS) $(`#screen-${s}`).hidden = s !== name;
-  $("#topbar").hidden = NO_TOPBAR.has(name);
-  closePop();
   window.scrollTo(0, 0);
 }
 
@@ -46,18 +43,6 @@ function errorMessage(err) {
 }
 
 const normalizeEmail = (value) => value.trim().toLowerCase();
-
-// ---------- Top menu (works on mobile too) ----------
-function closePop() {
-  $("#menu-pop").hidden = true;
-  $("#menu-toggle").setAttribute("aria-expanded", "false");
-}
-
-function togglePop() {
-  const pop = $("#menu-pop");
-  pop.hidden = !pop.hidden;
-  $("#menu-toggle").setAttribute("aria-expanded", String(!pop.hidden));
-}
 
 // ---------- Stats (textContent only, so a name can never inject HTML) ----------
 const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
@@ -159,7 +144,6 @@ async function init() {
   }
 
   function showMenu() {
-    $("#menu-user").textContent = t("menu.signedInAs", { email: currentUser.email });
     showScreen("menu");
   }
 
@@ -248,10 +232,7 @@ async function init() {
     const formBtn = event.target.closest("[data-form]");
     if (formBtn) showForm(formBtn.dataset.form);
     if (event.target.closest("[data-action=logout]")) auth.logout();
-    if (!event.target.closest("#topbar")) closePop();
   });
-  $("#menu-toggle").addEventListener("click", togglePop);
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closePop(); });
 
   $("#btn-start").addEventListener("click", () => {
     const c = activeCharacter();
