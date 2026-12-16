@@ -118,10 +118,10 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 
 Döntés: a specializációk kikerültek (nincs 10. szinti választás). Minden kaszt egyetlen fix passzívot kap, a 4 kaszt 4 féleképpen működik. A kitérés csak a kaszt passzívjából jön.
 
-- Warrior: 50% életerő alatt 50%-kal nagyobbat üt.
-- Hunter: kitérési esély (hangolt érték: 11%).
-- Necromancer: életlopás az okozott sebzés alapján (hangolt érték: 30%).
-- Druid: a sima sebzése mellé minden találat DoT-ot rak az ellenfélre (a találat alapsebzésének 30%-a körönként, 3 körig, új találat frissíti).
+- Warrior: 50% életerő alatt 50%-kal nagyobbat üt. A kezdő Kitartása 12-ről 9-re csökkent (nerf).
+- Hunter: kitérési esély (hangolt érték: 10%).
+- Necromancer: életlopás az okozott sebzés alapján (hangolt érték: 24%).
+- Druid: a sima sebzése mellé minden találat DoT-ot rak az ellenfélre (a találat alapsebzésének 24%-a körönként, 3 körig, új találat frissíti).
 - Fajok: kozmetikaiak, fajonként 3 recolor (a felhasználó készíti), nincs testreszabás. Ezekből lehet választani a karakterkészítésnél.
 - Terv: kasztfüggő páncél a karakterkészítéstől (lásd lent a kérdést: rétegként vagy külön képként).
 
@@ -131,4 +131,5 @@ Döntés: a specializációk kikerültek (nincs 10. szinti választás). Minden 
 - `js/classes.js`: a 4 osztály kezdőértékei és passzívja (egy forrás a játéknak és a szimulátornak).
 - `node tools/simulate.mjs [szint] [harcok] [támadás-arány]`: 4x4 nyerési arány mátrix (alapból 3 statelosztással: 20/50/80% a pontokból Támadásra).
 - `node tools/tune.mjs [iteráció]`: automata hangoló, a számokat a 50%-os nyerési arány felé tolja (a kitérés és a passzív típusa fix).
-- Állapot (10. szint): ha a pontok 20%-a megy Támadásra, mind a 4 kaszt 47-55% átlagot hoz, egy párosítás van 40-60% kívül. 50% és 80% Támadás-arány mellett a Warrior túl erős (70-78% átlag), mert a fix +50% sebzés 50% életerő alatt a sok Támadáshoz jobban skálázódik. Ezen a Warrior kezdőstatjaival vagy a +50%-kal lehet finomítani. A számok a felszerelés és a %-statok bevezetése után újra hangolandók (`node tools/tune.mjs`).
+- Állapot (10. szint): 20% Támadás-arány mellett a Warrior gyenge (átlag 38%), 50% és 80% mellett kicsit erős (59-60%), a Hunter a leggyengébb a sok Támadásos építéseknél (40%). Mindhárom átlag a 38-64% sávban van, a legtöbb páros 40-60% között. A Warrior erőssége szerkezetileg a Támadás-aránytól függ (a fix +50% a hosszú harcokban számít). A számok a felszerelés és a %-statok után újra hangolandók (`node tools/tune.mjs`).
+- Armor terv: kaszt/faj kombinációnként 1 páncélozott alapkép készül, a 3 recolorra a páncélt rá kell tenni. A páncél most csak kinézet, nem külön mechanika.

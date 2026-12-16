@@ -11,20 +11,20 @@ export const CLASS_IDS = ["warrior", "hunter", "necromancer", "druid"];
 
 const DATA = {
   warrior: {
-    start: { attack: 8, endurance: 12, critPct: 5, critDmgPct: 100, defensePct: 15 },
+    start: { attack: 8, endurance: 9, critPct: 5, critDmgPct: 100, defensePct: 15 },
     passive: { type: "rage", belowHpPct: 50, damageMult: 1.5 }
   },
   hunter: {
     start: { attack: 12, endurance: 8, critPct: 15, critDmgPct: 120, defensePct: 5 },
-    passive: { type: "dodge", chancePct: 11 } // tuned
+    passive: { type: "dodge", chancePct: 10 } // tuned
   },
   necromancer: {
     start: { attack: 10, endurance: 10, critPct: 8, critDmgPct: 100, defensePct: 5 },
-    passive: { type: "lifesteal", pct: 30 } // tuned
+    passive: { type: "lifesteal", pct: 24 } // tuned
   },
   druid: {
     start: { attack: 10, endurance: 10, critPct: 8, critDmgPct: 100, defensePct: 5 },
-    passive: { type: "dot", rounds: 3, damagePct: 30 } // tuned
+    passive: { type: "dot", rounds: 3, damagePct: 24 } // tuned
   }
 };
 

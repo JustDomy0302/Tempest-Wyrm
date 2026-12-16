@@ -174,27 +174,27 @@ form .btn { margin-top: 14px; }
 .portrait {
   position: relative;
   width: min(78vw, 340px);
-  aspect-ratio: 768 / 981;
+  aspect-ratio: 1;
 }
-.portrait::before { /* dark backdrop inside the frame */
+.portrait::before { /* dark round backdrop, sits behind the ring */
   content: "";
-  position: absolute; inset: 7% 5% 6% 5%;
-  background: radial-gradient(ellipse at 50% 35%, #14305a 0%, #091428 75%);
-  border-radius: 10% 10% 50% 50% / 6% 6% 42% 42%;
+  position: absolute; inset: 8%;
+  background: radial-gradient(circle at 50% 35%, #14305a 0%, #091428 75%);
+  border-radius: 50%;
 }
 .portrait img {
-  position: absolute; inset: 15% 11% 15% 11%;
-  width: 78%; height: 70%;
+  position: absolute; inset: 13%;
+  width: 74%; height: 74%;
   object-fit: cover; object-position: top;
-  border-radius: 6% 6% 48% 48% / 4% 4% 32% 32%;
+  border-radius: 50%;
 }
-.portrait::after { /* frame on top */
+.portrait::after { /* ring frame on top */
   content: "";
   position: absolute; inset: 0;
   background: url("../assets/ui/frame_portrait.webp") center / 100% 100% no-repeat;
   pointer-events: none;
 }
-.caption { margin: 0; color: var(--ice); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; text-shadow: 0 0 10px rgba(110, 200, 255, 0.5); text-align: center; }
+.caption { margin: 10px 0 0; color: var(--ice); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; text-shadow: 0 0 10px rgba(110, 200, 255, 0.5); text-align: center; }
 
 .pick-grid { display: grid; gap: 10px; padding: 4px; }
 .race-grid { grid-template-columns: repeat(3, 1fr); }
@@ -221,7 +221,7 @@ form .btn { margin-top: 14px; }
 @media (min-width: 780px) and (orientation: landscape) {
   .create-grid { grid-template-columns: 1.4fr 0.9fr 1.1fr; align-items: start; }
   .stage { order: 0; }
-  .portrait { width: min(32vw, 380px, 62vh); }
+  .portrait { width: min(30vw, 360px, 62vh); }
 }
 
 @media (min-width: 780px) and (max-width: 999px) and (orientation: landscape) {
