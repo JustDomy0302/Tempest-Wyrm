@@ -127,3 +127,5 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 - Necromancer / idéző: 50% eséllyel idéz egy lényt, ami 2 körig üti az ellenfelet a saját sebzés felével.
 - Druid / tank: sok életerő, kevés sebzés; találatnál 3 körös vérzés, ami sebez és gyógyít is.
 - Druid / balance: sebez, DoT-ot rak fel, ami szintén sebez.
+- Döntés: az aktív képességeket a játék automatikusan használja (várakozási idő letelte után). A kitérés csak a specializációkból jön, fix %-kal (felszerelésből nem).
+- Megjegyzés: a Druid / tank ne csak passzívan sebezzen: legyen legalább egy támadó aktív képessége (pl. vérzést okozó csapás).
