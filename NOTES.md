@@ -117,7 +117,7 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 
 ## Specializációk (tervezet, a 10. szinten választható; számok a szimulátorral hangolandók)
 
-Általános: a kitérés (dodge) beépített mechanika. Cél: specializációnként 1 passzív + 2 aktív képesség (az aktívak várakozási idővel).
+Általános: a kitérés (dodge) beépített mechanika. Nincsenek aktív képességek (spellek): specializációnként csak 1 passzív, a könnyebb játékmenetért. A csavart később más részben vezetjük be.
 
 - Warrior / tank (pajzs): 30% kitérés, sok életerő, kevés sebzés.
 - Warrior / Berserker: 50% életerő alatt sokat üt.
@@ -127,5 +127,5 @@ Szöveg nélküli assetek, amik a megvalósításhoz kellenek (a tervekből nem 
 - Necromancer / idéző: 50% eséllyel idéz egy lényt, ami 2 körig üti az ellenfelet a saját sebzés felével.
 - Druid / tank: sok életerő, kevés sebzés; találatnál 3 körös vérzés, ami sebez és gyógyít is.
 - Druid / balance: sebez, DoT-ot rak fel, ami szintén sebez.
-- Döntés: az aktív képességeket a játék automatikusan használja (várakozási idő letelte után). A kitérés csak a specializációkból jön, fix %-kal (felszerelésből nem).
-- Megjegyzés: a Druid / tank ne csak passzívan sebezzen: legyen legalább egy támadó aktív képessége (pl. vérzést okozó csapás).
+- Döntés: nincsenek aktív képességek, csak specializációnként egy passzív. A kitérés csak a specializációkból jön, fix %-kal (felszerelésből nem).
+- Megjegyzés: a Druid / tank a sima támadásával is sebez, a vérzés a találatán fut, így van sebzése.
