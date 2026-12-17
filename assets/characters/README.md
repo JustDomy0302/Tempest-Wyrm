@@ -18,4 +18,4 @@ A játékos osztályai és a városi szereplők (kovács, boszorkány, városőr
     Osztály: warrior, hunter, necromancer, druid. Szín: 0 = alap, 1-3 = recolor
     (werewolf: szürke, fekete, barna; minotaur: krém, fekete, vörösbarna; demonlord: kék, lila, zöld;
     fungal: arany, lila, kék; dragonkin: kék, zöld, fekete; crystal: zöld, vörös, lila).
-    Háttér nélkül (átlátszó). Kész: warrior (24 kép).
+    Háttér nélkül (átlátszó). Kész: warrior, hunter, necromancer, druid (4 × 24 = 96 kép).
