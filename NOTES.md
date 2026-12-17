@@ -40,6 +40,8 @@ Ez a fájl viszi a fonalat: mi van kész, mit döntöttünk, mi jön ezután.
 
 Kész tervek: bejelentkezés, regisztráció, főmenü, karakterkészítés (telefonon két lépésben), fekvő és álló változatban. Stílus: viharos, kék-villámos sárkányos fantasy, a cím Tempest Wyrm.
 
+Új tervek (2026-12-17): város (`city_*`), karakterlap (`character_*`) és felszerelés/táska (`inventory_*`), fekvő és álló változatban. Eltérések, amiket tisztázni kell: a terven Stamina és Armor % szerepel (a kódban Kitartás/Endurance és Védelem/Defense), a második pénznem a városon kék gyöngy, a táskán ezüstpénz, a Dungeons és Guild ikonok a két változaton eltérnek. A kódoláshoz külön, szöveg nélküli képek kellenek (háttér, ikonok, foglalatgyűrű).
+
 Döntések a tervekkel kapcsolatban:
 
 - Fajok (Werewolf, Minotaur, Demonlord, Fungal, Crystal, Dragonkin): csak külsők, nincs fajbónusz. (A terveken még Lupine és Demon szerepel, a végleges nevek Werewolf és Demonlord.) A karakterkészítő menüben nem jelennek meg statok, azok csak a játékban látszanak.
