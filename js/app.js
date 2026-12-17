@@ -1,7 +1,7 @@
 import { createAuth, errorKey } from "./auth.js";
 import { createStorage } from "./storage.js";
 import { CLASSES, getClass } from "./classes.js";
-import { RACES, getRace } from "./races.js";
+import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js";
 import { computeStats, RULES } from "./stats.js";
 import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js";
 import { t, has, setLanguage, applyStatic } from "./i18n.js";
@@ -92,16 +92,40 @@ function buildPicker(container, items, name, imageKey) {
   }
 }
 
-function setPortrait(img, raceId) {
+function setPortrait(img, raceId, classId, colorIdx = 0) {
   const race = getRace(raceId);
-  img.src = race ? race.image : "";
+  img.src = race && classId ? portraitUrl(classId, raceId, colorIdx) : race ? race.image : "";
   img.alt = race ? t(race.nameKey) : "";
+}
+
+// 4 color swatches for the chosen race (index 0 = base color).
+function buildColors(form) {
+  const list = $("#color-list");
+  const raceId = form.raceId.value;
+  const keep = Number(form.colorIdx ? form.colorIdx.value : 0) || 0;
+  list.replaceChildren();
+  const colors = RACE_COLORS[raceId] || [];
+  for (let i = 0; i < COLOR_COUNT; i++) {
+    const label = document.createElement("label");
+    label.className = "swatch";
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "colorIdx";
+    input.value = String(i);
+    input.checked = i === keep;
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = colors[i] || "#888";
+    label.append(input, dot);
+    list.append(label);
+  }
 }
 
 function updateCreatePreview(form) {
   const raceId = form.raceId.value;
   const classId = form.classId.value;
-  setPortrait($("#portrait-img"), raceId);
+  const colorIdx = Number(form.colorIdx ? form.colorIdx.value : 0) || 0;
+  setPortrait($("#portrait-img"), raceId, classId, colorIdx);
   const race = getRace(raceId);
   const cls = getClass(classId);
   $("#portrait-caption").textContent = race && cls ? `${t(race.nameKey)} ${t(cls.nameKey)}` : "";
@@ -113,6 +137,7 @@ function resetCreate() {
   form.reset();
   form.querySelector("input[name=raceId]").checked = true;
   form.querySelector("input[name=classId]").checked = true;
+  buildColors(form);
   setMessage(form, "");
   updateCreatePreview(form);
 }
@@ -153,7 +178,7 @@ async function init() {
     const cls = getClass(character.classId);
     const race = getRace(character.raceId);
     $("#game-name").textContent = character.name;
-    setPortrait($("#game-portrait"), character.raceId);
+    setPortrait($("#game-portrait"), character.raceId, character.classId, character.colorIdx);
     $("#game-sub").textContent = [
       t("game.level", { level: character.level }),
       cls ? t(cls.nameKey) : "",
@@ -175,7 +200,7 @@ async function init() {
       btn.type = "button";
       btn.className = "char-card";
       const img = document.createElement("img");
-      img.src = race ? race.thumb : "";
+      img.src = race ? portraitUrl(c.classId, c.raceId, c.colorIdx, true) : "";
       img.alt = "";
       const box = document.createElement("div");
       const name = document.createElement("strong");
@@ -308,7 +333,9 @@ async function init() {
   // ----- Character creation -----
   const createForm = $("#form-create");
   createForm.addEventListener("change", (event) => {
-    if (event.target.name === "raceId" || event.target.name === "classId") {
+    const n = event.target.name;
+    if (n === "raceId" || n === "classId" || n === "colorIdx") {
+      if (n === "raceId") buildColors(createForm);
       updateCreatePreview(createForm);
       setMessage(createForm, "");
     }
@@ -320,6 +347,7 @@ async function init() {
     const name = createForm.name.value;
     const raceInput = createForm.querySelector("input[name=raceId]:checked");
     const classInput = createForm.querySelector("input[name=classId]:checked");
+    const colorInput = createForm.querySelector("input[name=colorIdx]:checked");
 
     const nameError = validateName(name);
     if (nameError) return setMessage(createForm, t(nameError, { min: NAME_MIN, max: NAME_MAX }));
@@ -330,7 +358,7 @@ async function init() {
     setBusy(createForm, true);
     setMessage(createForm, "");
     try {
-      const character = createCharacter(name, raceInput.value, classInput.value);
+      const character = createCharacter(name, raceInput.value, classInput.value, colorInput ? colorInput.value : 0);
       await storage.saveCharacter(currentUser.uid, character);
       characters.push(character);
       showGame(character);

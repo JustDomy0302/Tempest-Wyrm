@@ -39,6 +39,7 @@ export default {
   "create.title": "Create character",
   "create.race": "Choose race",
   "create.class": "Choose class",
+  "create.color": "Choose color",
   "create.name": "Enter character name",
   "create.button": "Create character",
 

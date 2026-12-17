@@ -1,5 +1,5 @@
 import { getClass } from "./classes.js";
-import { getRace } from "./races.js";
+import { getRace, clampColor } from "./races.js";
 import { EMPTY_BONUSES } from "./stats.js";
 
 export const NAME_MIN = 3;
@@ -22,7 +22,7 @@ function newId() {
   return `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function createCharacter(rawName, raceId, classId) {
+export function createCharacter(rawName, raceId, classId, colorIdx = 0) {
   const cls = getClass(classId);
   if (!cls) throw new Error("Unknown class");
   if (!getRace(raceId)) throw new Error("Unknown race");
@@ -33,6 +33,7 @@ export function createCharacter(rawName, raceId, classId) {
     name: rawName.trim(),
     raceId,
     classId: cls.id,
+    colorIdx: clampColor(colorIdx),
     level: 1,
     xp: 0,
     attack: cls.start.attack,
