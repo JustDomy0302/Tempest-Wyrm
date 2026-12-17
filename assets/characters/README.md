@@ -14,3 +14,8 @@ A játékos osztályai és a városi szereplők (kovács, boszorkány, városőr
   - Fajok (a karakterkészítőhöz): `race_<név>.webp` (768 px) és `race_<név>_thumb.webp` (256 px).
     Fajok: werewolf, minotaur, demonlord, fungal, crystal, dragonkin.
     Az eredeti képek a `design/source/` mappában vannak.
+  - Páncélos osztály-portrék (faj × szín): `<osztály>_<faj>_<szín>.webp` (768 px) és `_thumb.webp` (256 px).
+    Osztály: warrior, hunter, necromancer, druid. Szín: 0 = alap, 1-3 = recolor
+    (werewolf: szürke, fekete, barna; minotaur: krém, fekete, vörösbarna; demonlord: kék, lila, zöld;
+    fungal: arany, lila, kék; dragonkin: kék, zöld, fekete; crystal: zöld, vörös, lila).
+    Háttér nélkül (átlátszó). Kész: warrior (24 kép).
