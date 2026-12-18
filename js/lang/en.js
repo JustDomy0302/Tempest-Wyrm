@@ -143,8 +143,8 @@ export default {
   "class.hunter.desc": "A swift marksman who never stays where you aim.",
   "class.necromancer.desc": "A dark caster who drains life and commands the dead.",
   "class.druid.desc": "A wild guardian who wields the power of the storm.",
-  "class.warrior.passive": "Below 50% health, hits 50% harder.",
-  "class.hunter.passive": "Has a chance to dodge incoming hits.",
-  "class.necromancer.passive": "Heals for a share of the damage dealt.",
-  "class.druid.passive": "Every hit also leaves damage over time on the enemy."
+  "class.warrior.passive": "Below 50% health, hits 35% harder.",
+  "class.hunter.passive": "25% chance to dodge incoming hits.",
+  "class.necromancer.passive": "Heals for 25% of the damage dealt.",
+  "class.druid.passive": "Attacks twice per round, each hit at 60% damage.",
 };

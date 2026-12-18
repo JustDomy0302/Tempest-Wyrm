@@ -21,8 +21,8 @@ export function buildFighter(classId, level, attackShare = 0.5) {
   const passive = cls.passive;
   return {
     classId,
-    maxHp: Math.round(endurance * RULES.hpPerEndurance + level * RULES.hpPerLevel),
-    damage: RULES.baseWeaponDamage + attack * RULES.damagePerAttack,
+    maxHp: Math.round(endurance * cls.perStamina + level * RULES.hpPerLevel),
+    damage: RULES.baseWeaponDamage + attack * cls.perAttack,
     critPct: clamp(start.critPct, 0, RULES.caps.critPct),
     critMult: 1 + clamp(start.critDmgPct, 0, RULES.caps.critDmgPct) / 100,
     defensePct: clamp(start.defensePct, 0, RULES.caps.defensePct),
@@ -37,15 +37,15 @@ function newState(f) {
 
 const roll = (rng, pct) => rng() * 100 < pct;
 
-// One hit: dodge, rage, crit, defense, then the passive effects.
-function attack(att, def, rng, log) {
+// One hit (dmgMult scales the whole hit, used by the multihit passive): dodge, rage, crit, defense, then the passive effects.
+function attack(att, def, rng, log, dmgMult = 1) {
   if (roll(rng, def.f.dodgePct)) {
     log && log.push(`${def.f.classId} dodges`);
     return;
   }
   const p = att.f.passive;
   const base = att.f.damage * (1 + (rng() * 2 - 1) * COMBAT.damageSpread);
-  let dmg = base;
+  let dmg = base * dmgMult;
   if (p.type === "rage" && att.hp < (att.f.maxHp * p.belowHpPct) / 100) dmg *= p.damageMult;
   if (roll(rng, att.f.critPct)) dmg *= att.f.critMult;
   dmg *= 1 - def.f.defensePct / 100;
@@ -77,7 +77,9 @@ export function fight(fa, fb, rng = Math.random, log = null) {
   for (let round = 1; round <= COMBAT.maxRounds; round++) {
     const order = aFirst ? [[a, b], [b, a]] : [[b, a], [a, b]];
     for (const [att, def] of order) {
-      attack(att, def, rng, log);
+      const hits = att.f.passive.type === "multihit" ? att.f.passive.hits : 1;
+      const mult = att.f.passive.type === "multihit" ? att.f.passive.damageMult : 1;
+      for (let h = 0; h < hits && def.hp > 0; h++) attack(att, def, rng, log, mult);
       if (def.hp <= 0) return { winner: def === a ? "b" : "a", rounds: round, hpA: a.hp, hpB: b.hp };
     }
     tickDots(a);

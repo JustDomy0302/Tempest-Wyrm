@@ -2,15 +2,13 @@
 //
 // Alap statok: Támadás, Kitartás (a szintenkénti pontokat ezekre lehet költeni).
 // Származtatott értékek:
-//   Életerő = Kitartás * hpPerEndurance + szint * hpPerLevel + bónusz (felszerelés, hátas, főzet)
-//   Sebzés  = fegyver sebzése + Támadás * damagePerAttack + bónusz (felszerelés, főzet)
+//   Életerő = Kitartás * (osztályonként: perStamina) + szint * hpPerLevel + bónusz (felszerelés, hátas, főzet)
+//   Sebzés  = fegyver sebzése + Támadás * (osztályonként: perAttack) + bónusz (felszerelés, főzet)
 // A %-os statok az osztály kezdőértékéből és a bónuszokból (felszerelés, kazamaták,
 // céhportálok) jönnek, és korlátozva vannak.
 export const RULES = {
   pointsPerLevel: 5,
-  hpPerEndurance: 10,
   hpPerLevel: 5,
-  damagePerAttack: 1,
   baseWeaponDamage: 2, // amíg nincs fegyver, ökölharc
   caps: { critPct: 50, defensePct: 50, critDmgPct: 200, dodgePct: 50 }
 };
@@ -41,9 +39,9 @@ export function computeStats(character, cls) {
   return {
     attack: character.attack,
     endurance: character.endurance,
-    hp: Math.round(character.endurance * RULES.hpPerEndurance + level * RULES.hpPerLevel + bonuses.hp),
+    hp: Math.round(character.endurance * cls.perStamina + level * RULES.hpPerLevel + bonuses.hp),
     damage: Math.round(
-      RULES.baseWeaponDamage + character.attack * RULES.damagePerAttack + bonuses.damage
+      RULES.baseWeaponDamage + character.attack * cls.perAttack + bonuses.damage
     ),
     critPct: clamp(cls.start.critPct + bonuses.critPct, 0, RULES.caps.critPct),
     critDmgPct,
