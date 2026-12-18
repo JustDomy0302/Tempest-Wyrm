@@ -239,10 +239,25 @@ form .btn { margin-top: 14px; }
 .actions .btn { margin-top: 0; font-size: 0.85rem; letter-spacing: 0.02em; white-space: nowrap; border-width: 0 28px; border-image-width: 0 28px; padding-left: 0; padding-right: 0; }
 
 @media (min-width: 780px) and (orientation: landscape) {
-  .create-grid { grid-template-columns: 1.4fr 0.9fr 1.1fr; align-items: start; }
+  /* Symmetric layout: both side panels are the same size, so the middle column sits exactly in the center */
+  .create-grid { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px) minmax(0, 1fr); align-items: start; gap: 18px; }
+  .race-panel { justify-self: end; width: min(100%, 400px); height: 470px; }
+  .class-panel { justify-self: start; width: min(100%, 400px); height: 470px; }
   .stage { order: 0; }
-  .portrait { width: min(30vw, 360px, 62vh); }
+  .portrait { width: min(22vw, 330px, 40vh); }
 }
+
+/* Readable labels: dark pill behind text that sits on the busy storm background */
+.caption, .color-label, .name-row label {
+  display: inline-block; padding: 6px 22px; margin: 0;
+  background: rgba(7, 17, 36, 0.92); border: 1px solid rgba(90, 160, 215, 0.45); border-radius: 999px;
+  color: var(--ice); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: none;
+}
+.caption { margin-top: 22px; }
+.name-row { text-align: center; }
+.name-row label { margin-bottom: 8px; }
+.name-row input { text-align: left; }
+.class-panel .hint, .race-panel .hint { color: var(--ink); font-size: 0.88rem; line-height: 1.35; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
 
 @media (min-width: 780px) and (max-width: 999px) and (orientation: landscape) {
   .pick .name { font-size: 0.58rem; letter-spacing: 0; }
