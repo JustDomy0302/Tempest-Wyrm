@@ -121,21 +121,60 @@
       </form>
     </section>
 
-    <!-- Game (character sheet for now) -->
-    <section id="screen-game" class="screen" hidden>
-      <h2 class="ribbon" id="game-name"></h2>
-      <div class="game-grid">
-        <div class="stage">
-          <div class="portrait"><img id="game-portrait" alt=""></div>
-          <p id="game-sub" class="caption"></p>
-        </div>
-        <div class="panel">
-          <dl class="stats" id="stat-list"></dl>
-          <p class="hint" id="game-hint"></p>
-          <p class="hint" data-i18n="game.placeholder"></p>
+    <!-- City (main game screen) -->
+    <section id="screen-city" class="screen full" hidden>
+      <div class="city-hud">
+        <div class="hud-portrait"><img id="city-portrait" alt=""></div>
+        <div class="hud-info">
+          <div class="hud-top"><strong id="city-name"></strong><span id="city-level"></span></div>
+          <div class="bar" id="city-exp"><i class="fill"></i><span class="bar-text"></span></div>
+          <div class="hud-coins">
+            <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b id="city-gold"></b></span>
+            <span class="coin"><img src="assets/ui/icons/coin_tempest.webp" alt="Tempest Coin"><b id="city-tempest"></b></span>
+          </div>
         </div>
       </div>
-      <button type="button" class="btn small" data-go="menu" data-i18n="menu.main"></button>
+      <h2 class="ribbon city-title" data-i18n="city.title"></h2>
+      <aside class="city-locs panel">
+        <h3 class="heading small" data-i18n="city.locations"></h3>
+        <div id="loc-list" class="loc-list"></div>
+        <button type="button" class="btn small" data-go="menu" data-i18n="menu.main"></button>
+      </aside>
+      <nav class="city-bar" aria-label="Game menu">
+        <button type="button" class="tool-btn" data-tool="inventory"><img src="assets/ui/icons/btn_inventory.webp" alt=""><span data-i18n="bar.inventory"></span></button>
+        <button type="button" class="tool-btn" data-tool="character"><img src="assets/ui/icons/btn_character.webp" alt=""><span data-i18n="bar.character"></span></button>
+        <button type="button" class="tool-btn" data-tool="settings"><img src="assets/ui/icons/btn_settings.webp" alt=""><span data-i18n="bar.settings"></span></button>
+      </nav>
+      <p id="toast" class="toast" role="status" hidden></p>
+    </section>
+
+    <!-- Character info -->
+    <section id="screen-character" class="screen wide" hidden>
+      <div class="panel char-panel">
+        <h2 class="ribbon" data-i18n="char.title"></h2>
+        <p class="char-head"><img id="char-class-icon" alt=""><span id="char-head-text"></span></p>
+        <div class="char-cols">
+          <div class="char-left">
+            <div class="ring-wrap">
+              <div class="ring-portrait"><img id="char-portrait" alt=""></div>
+              <img class="ring-img" src="assets/ui/ring_equipment.webp" alt="">
+              <div id="ring-slots"></div>
+            </div>
+            <div class="bar" id="char-exp"><i class="fill"></i><span class="bar-text"></span></div>
+            <button type="button" class="tool-btn" data-tool="inventory"><img src="assets/ui/icons/btn_inventory.webp" alt=""><span data-i18n="bar.inventory"></span></button>
+          </div>
+          <div class="char-right">
+            <h3 class="attr-title" data-i18n="char.attributes"></h3>
+            <ul id="stat-rows" class="stat-rows"></ul>
+            <p class="points"><span data-i18n="char.points"></span> <b id="char-points"></b></p>
+            <div class="char-actions">
+              <button type="button" class="btn primary" id="char-confirm" data-i18n="char.confirm"></button>
+              <button type="button" class="btn" id="char-close" data-i18n="char.close"></button>
+            </div>
+            <button type="button" class="link" id="char-debug" hidden>+5 test points</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Error -->

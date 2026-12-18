@@ -2,7 +2,7 @@ import { createAuth, errorKey } from "./auth.js";
 import { createStorage } from "./storage.js";
 import { CLASSES, getClass } from "./classes.js";
 import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js";
-import { computeStats, RULES } from "./stats.js";
+import { initGame } from "./game.js";
 import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js";
 import { t, has, setLanguage, applyStatic } from "./i18n.js";
 
@@ -11,7 +11,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
-const SCREENS = ["loading", "auth", "menu", "select", "create", "game", "error"];
+const SCREENS = ["loading", "auth", "menu", "select", "create", "city", "character", "error"];
 
 const forms = { login: $("#form-login"), register: $("#form-register"), reset: $("#form-reset") };
 const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "auth.reset" };
@@ -45,27 +45,6 @@ function errorMessage(err) {
 const normalizeEmail = (value) => value.trim().toLowerCase();
 
 // ---------- Stats (textContent only, so a name can never inject HTML) ----------
-const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-
-function renderStats(dl, stats) {
-  const rows = [
-    [t("stat.attack"), nf.format(stats.attack)],
-    [t("stat.endurance"), nf.format(stats.endurance)],
-    [t("stat.hp"), nf.format(stats.hp)],
-    [t("stat.damage"), nf.format(stats.damage)],
-    [t("stat.crit"), `${nf.format(stats.critPct)}%`],
-    [t("stat.critDmg"), `+${nf.format(stats.critDmgPct)}% (×${nf.format(stats.critMultiplier)})`],
-    [t("stat.defense"), `${nf.format(stats.defensePct)}%`]
-  ];
-  dl.replaceChildren();
-  for (const [label, value] of rows) {
-    const dt = document.createElement("dt");
-    dt.textContent = label;
-    const dd = document.createElement("dd");
-    dd.textContent = value;
-    dl.append(dt, dd);
-  }
-}
 
 // ---------- Creation screen ----------
 function buildPicker(container, items, name, imageKey) {
@@ -160,6 +139,10 @@ async function init() {
   let currentUser = null;
   let characters = [];
   let active = null;
+  const game = initGame({
+    show: showScreen,
+    onSave: (character) => storage.saveCharacter(currentUser.uid, character)
+  });
   let loadToken = 0;
 
   function activeCharacter() {
@@ -175,18 +158,7 @@ async function init() {
   function showGame(character) {
     active = character;
     storage.setLastCharacterId(currentUser.uid, character.id);
-    const cls = getClass(character.classId);
-    const race = getRace(character.raceId);
-    $("#game-name").textContent = character.name;
-    setPortrait($("#game-portrait"), character.raceId, character.classId, character.colorIdx);
-    $("#game-sub").textContent = [
-      t("game.level", { level: character.level }),
-      cls ? t(cls.nameKey) : "",
-      race ? t(race.nameKey) : ""
-    ].filter(Boolean).join(" · ");
-    if (cls) renderStats($("#stat-list"), computeStats(character, cls));
-    $("#game-hint").textContent = t("game.hint", { points: RULES.pointsPerLevel });
-    showScreen("game");
+    game.open(character);
   }
 
   function showSelect() {

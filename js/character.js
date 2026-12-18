@@ -39,6 +39,8 @@ export function createCharacter(rawName, raceId, classId, colorIdx = 0) {
     attack: cls.start.attack,
     endurance: cls.start.endurance,
     unspentPoints: 0,
+    gold: 0,
+    tempestCoins: 0,
     bonuses: { ...EMPTY_BONUSES },
     createdAt: Date.now()
   };

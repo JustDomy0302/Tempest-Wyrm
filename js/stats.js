@@ -15,6 +15,11 @@ export const RULES = {
   caps: { critPct: 50, defensePct: 50, critDmgPct: 200, dodgePct: 50 }
 };
 
+// EXP needed to go from `level` to the next one (placeholder curve, tune later).
+export function xpForLevel(level) {
+  return Math.round(100 * Math.pow(level, 1.5));
+}
+
 export const EMPTY_BONUSES = Object.freeze({
   hp: 0,
   damage: 0,
