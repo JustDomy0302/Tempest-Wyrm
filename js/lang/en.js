@@ -34,6 +34,11 @@ export default {
   "select.new": "New character",
   "select.full": "You have reached the limit of {max} characters.",
   "select.empty": "You have no characters yet.",
+  "select.delete": "Delete",
+  "select.deleteAsk": "Delete {name} forever?",
+  "select.deleteYes": "Delete",
+  "select.deleteNo": "Cancel",
+  "select.deleteFail": "Could not delete the character. Try again.",
   "select.card": "Level {level} {class} · {race}",
 
   "create.title": "Create character",

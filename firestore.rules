@@ -19,7 +19,7 @@ service cloud.firestore {
         && request.resource.data.classId in ['warrior', 'hunter', 'necromancer', 'druid']
         && request.resource.data.level == 1;
       allow update: if request.auth != null && request.auth.uid == uid;
-      allow delete: if false;
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
   }
 }

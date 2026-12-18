@@ -168,6 +168,15 @@ form .btn { margin-top: 14px; }
 .char-card strong { display: block; font-size: 1.1rem; }
 .char-card span { color: var(--muted); font-size: 0.88rem; }
 
+.char-row { display: flex; gap: 8px; align-items: stretch; }
+.char-row .char-card { flex: 1; min-width: 0; }
+.char-del { flex: none; width: 48px; font-size: 1.15rem; cursor: pointer; color: var(--ink); background: rgba(14, 30, 58, 0.9); border: 1px solid var(--ice-dim); border-radius: 6px; }
+.char-del:hover { border-color: #e0594a; box-shadow: 0 0 12px rgba(224, 89, 74, 0.45); }
+.char-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; padding: 8px; background: rgba(60, 16, 16, 0.85); border: 1px solid #b0453a; border-radius: 6px; }
+.char-ask span { flex: 1 1 100%; color: var(--ink); font-size: 0.9rem; }
+.char-ask .btn { flex: 1; margin: 0; }
+.btn.danger { filter: hue-rotate(150deg) saturate(1.3); }
+
 #btn-new { margin-top: 24px; }
 
 /* ---------- Creation ---------- */

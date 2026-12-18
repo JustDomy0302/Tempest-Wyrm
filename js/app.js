@@ -214,7 +214,45 @@ async function init() {
       box.append(name, info);
       btn.append(img, box);
       btn.addEventListener("click", () => showGame(c));
-      li.append(btn);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "char-del";
+      del.textContent = "🗑";
+      del.title = t("select.delete");
+      del.setAttribute("aria-label", `${t("select.delete")} ${c.name}`);
+      const ask = document.createElement("div");
+      ask.className = "char-ask";
+      ask.hidden = true;
+      const q = document.createElement("span");
+      q.textContent = t("select.deleteAsk", { name: c.name });
+      const yes = document.createElement("button");
+      yes.type = "button";
+      yes.className = "btn small danger";
+      yes.textContent = t("select.deleteYes");
+      const no = document.createElement("button");
+      no.type = "button";
+      no.className = "btn small";
+      no.textContent = t("select.deleteNo");
+      ask.append(q, yes, no);
+      del.addEventListener("click", () => { ask.hidden = false; del.hidden = true; });
+      no.addEventListener("click", () => { ask.hidden = true; del.hidden = false; });
+      yes.addEventListener("click", async () => {
+        yes.disabled = no.disabled = true;
+        try {
+          await storage.deleteCharacter(currentUser.uid, c.id);
+        } catch {
+          q.textContent = t("select.deleteFail");
+          yes.disabled = no.disabled = false;
+          return;
+        }
+        characters = characters.filter((x) => x.id !== c.id);
+        if (active && active.id === c.id) active = null;
+        showSelect();
+      });
+      const row = document.createElement("div");
+      row.className = "char-row";
+      row.append(btn, del);
+      li.append(row, ask);
       list.append(li);
     }
     const full = characters.length >= MAX_CHARACTERS;

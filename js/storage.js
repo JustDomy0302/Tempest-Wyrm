@@ -23,6 +23,10 @@ function createDemoStorage() {
       const list = read(uid).filter((c) => c.id !== character.id);
       list.push(character);
       localStorage.setItem(keyFor(uid), JSON.stringify(list));
+    },
+    async deleteCharacter(uid, id) {
+      const list = read(uid).filter((c) => c.id !== id);
+      localStorage.setItem(keyFor(uid), JSON.stringify(list));
     }
   };
 }
@@ -37,6 +41,9 @@ async function createFirestoreStorage(app) {
     },
     async saveCharacter(uid, character) {
       await fs.setDoc(fs.doc(db, "users", uid, "characters", character.id), character);
+    },
+    async deleteCharacter(uid, id) {
+      await fs.deleteDoc(fs.doc(db, "users", uid, "characters", id));
     }
   };
 }
