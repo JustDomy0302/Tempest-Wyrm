@@ -412,3 +412,17 @@ form .btn { margin-top: 14px; }
   .plus-slot, .plus { width: 38px; height: 38px; }
   .char-actions .btn { font-size: 0.8rem; border-width: 0 18px; border-image-width: 0 18px; }
 }
+
+/* ---------- Inventory (right side of the character screen) ---------- */
+.tool-btn.active { border-color: var(--ice); background: rgba(20, 60, 110, 0.9); box-shadow: 0 0 16px rgba(120, 210, 255, 0.7); }
+.bag-cap { margin: 0 0 8px; text-align: right; color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.bag-cap b { color: var(--ink); }
+.inv-tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(8, 20, 40, 0.8); border-bottom: 1px solid #2a4a73; }
+.inv-tab { padding: 10px 6px; color: var(--ice); background: none; border: 1px solid transparent; font: 700 0.9rem var(--font); letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; }
+.inv-tab.active { background: rgba(30, 90, 150, 0.55); border-color: #4aa0dc; box-shadow: inset 0 0 12px rgba(80, 180, 255, 0.3); color: #fff; }
+.inv-tab:hover:not(.active) { background: rgba(30, 70, 120, 0.35); }
+.inv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 14px 6px; }
+.bag-slot { aspect-ratio: 1; background: url("../assets/ui/frame_slot.webp") center / 100% 100% no-repeat; }
+.inv-money { display: flex; justify-content: center; gap: 26px; padding: 10px 0; background: rgba(8, 20, 40, 0.7); border-top: 1px solid #2a4a73; font-size: 1.05rem; }
+.char-actions.single { grid-template-columns: minmax(0, 220px); justify-content: center; }
+@media (max-width: 760px) { .inv-grid { gap: 6px; padding: 10px 2px; } }

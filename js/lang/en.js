@@ -72,6 +72,11 @@ export default {
   "bar.settings": "Settings",
 
   "char.title": "Character Info",
+  "char.titleInv": "Character & Inventory",
+  "inv.title": "Inventory",
+  "inv.capacity": "Bag capacity:",
+  "inv.equipment": "Equipment",
+  "inv.items": "Items",
   "char.head": "Lvl {level} — {name}",
   "char.attributes": "Attributes & Stats",
   "char.points": "Available stat points:",

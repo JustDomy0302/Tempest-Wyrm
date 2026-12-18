@@ -131,7 +131,34 @@ function paintCharacter() {
   $("#char-confirm").disabled = !changed;
 }
 
-export function renderCharacter(character) {
+const BAG_SLOTS = 15;
+let mode = "stats"; // "stats" | "inventory"
+
+function setMode(next) {
+  mode = next;
+  const inv = mode === "inventory";
+  $("#char-stats").hidden = inv;
+  $("#char-inv").hidden = !inv;
+  $("#char-title").textContent = t(inv ? "char.titleInv" : "char.title");
+  $("#char-inv-btn").classList.toggle("active", inv);
+  if (inv) {
+    $("#bag-cap").textContent = `0 / ${BAG_SLOTS}`; // no items yet
+    $("#inv-gold").textContent = nf.format(ch.gold || 0);
+    $("#inv-tempest").textContent = nf.format(ch.tempestCoins || 0);
+  }
+}
+
+function buildBag() {
+  const grid = $("#inv-grid");
+  grid.replaceChildren();
+  for (let i = 0; i < BAG_SLOTS; i++) {
+    const cell = document.createElement("div");
+    cell.className = "bag-slot";
+    grid.append(cell);
+  }
+}
+
+export function renderCharacter(character, nextMode = "stats") {
   ch = character;
   cls = getClass(ch.classId);
   draft = { attack: ch.attack, endurance: ch.endurance, points: ch.unspentPoints || 0 };
@@ -141,6 +168,7 @@ export function renderCharacter(character) {
   fillBar($("#char-exp"), ch.xp || 0, xpForLevel(ch.level));
   $("#char-debug").hidden = !/[?&]debug\b/.test(location.search);
   paintCharacter();
+  setMode(nextMode);
 }
 
 function buildSlots() {
@@ -162,22 +190,28 @@ export function initGame({ show, onMenu, onSave }) {
   saveFn = onSave;
   buildCity();
   buildSlots();
+  buildBag();
 
   $("#loc-list").addEventListener("click", (event) => {
     if (event.target.closest(".loc")) toast(t("city.soon"));
   });
 
-  const openCharacter = () => {
+  const openCharacter = (nextMode = "stats") => {
     if (!ch) return;
-    renderCharacter(ch);
+    renderCharacter(ch, nextMode);
     show("character");
   };
 
   document.addEventListener("click", (event) => {
     const tool = event.target.closest("[data-tool]");
     if (!tool) return;
-    if (tool.dataset.tool === "character") openCharacter();
-    else toast(t("city.soon")); // inventory and settings are built later
+    const kind = tool.dataset.tool;
+    if (kind === "character") openCharacter();
+    else if (kind === "inventory") {
+      // inside the character screen the button toggles between the stats and the bag
+      if (tool.id === "char-inv-btn") setMode(mode === "inventory" ? "stats" : "inventory");
+      else openCharacter("inventory");
+    } else toast(t("city.soon")); // settings are built later
   });
 
   $("#stat-rows").addEventListener("click", (event) => {
@@ -204,6 +238,17 @@ export function initGame({ show, onMenu, onSave }) {
   $("#char-close").addEventListener("click", () => {
     renderCharacter(ch); // throws away anything not confirmed
     show("city");
+  });
+
+  $("#inv-close").addEventListener("click", () => {
+    renderCharacter(ch);
+    show("city");
+  });
+
+  $("#char-inv").addEventListener("click", (event) => {
+    const tab = event.target.closest(".inv-tab");
+    if (!tab) return;
+    for (const b of document.querySelectorAll(".inv-tab")) b.classList.toggle("active", b === tab);
   });
 
   $("#char-debug").addEventListener("click", async () => {

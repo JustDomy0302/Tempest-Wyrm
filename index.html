@@ -151,7 +151,7 @@
     <!-- Character info -->
     <section id="screen-character" class="screen wide" hidden>
       <div class="panel char-panel">
-        <h2 class="ribbon" data-i18n="char.title"></h2>
+        <h2 class="ribbon" id="char-title"></h2>
         <p class="char-head"><img id="char-class-icon" alt=""><span id="char-head-text"></span></p>
         <div class="char-cols">
           <div class="char-left">
@@ -161,17 +161,35 @@
               <div id="ring-slots"></div>
             </div>
             <div class="bar" id="char-exp"><i class="fill"></i><span class="bar-text"></span></div>
-            <button type="button" class="tool-btn" data-tool="inventory"><img src="assets/ui/icons/btn_inventory.webp" alt=""><span data-i18n="bar.inventory"></span></button>
+            <button type="button" class="tool-btn" id="char-inv-btn" data-tool="inventory"><img src="assets/ui/icons/btn_inventory.webp" alt=""><span data-i18n="bar.inventory"></span></button>
           </div>
           <div class="char-right">
-            <h3 class="attr-title" data-i18n="char.attributes"></h3>
-            <ul id="stat-rows" class="stat-rows"></ul>
-            <p class="points"><span data-i18n="char.points"></span> <b id="char-points"></b></p>
-            <div class="char-actions">
-              <button type="button" class="btn primary" id="char-confirm" data-i18n="char.confirm"></button>
-              <button type="button" class="btn" id="char-close" data-i18n="char.close"></button>
+            <div id="char-stats">
+              <h3 class="attr-title" data-i18n="char.attributes"></h3>
+              <ul id="stat-rows" class="stat-rows"></ul>
+              <p class="points"><span data-i18n="char.points"></span> <b id="char-points"></b></p>
+              <div class="char-actions">
+                <button type="button" class="btn primary" id="char-confirm" data-i18n="char.confirm"></button>
+                <button type="button" class="btn" id="char-close" data-i18n="char.close"></button>
+              </div>
+              <button type="button" class="link" id="char-debug" hidden>+5 test points</button>
             </div>
-            <button type="button" class="link" id="char-debug" hidden>+5 test points</button>
+            <div id="char-inv" hidden>
+              <h3 class="attr-title" data-i18n="inv.title"></h3>
+              <p class="bag-cap"><span data-i18n="inv.capacity"></span> <b id="bag-cap"></b></p>
+              <div class="inv-tabs" role="tablist">
+                <button type="button" role="tab" class="inv-tab active" data-tab="equipment" data-i18n="inv.equipment"></button>
+                <button type="button" role="tab" class="inv-tab" data-tab="items" data-i18n="inv.items"></button>
+              </div>
+              <div id="inv-grid" class="inv-grid"></div>
+              <div class="inv-money">
+                <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b id="inv-gold"></b></span>
+                <span class="coin"><img src="assets/ui/icons/coin_tempest.webp" alt="Tempest Coin"><b id="inv-tempest"></b></span>
+              </div>
+              <div class="char-actions single">
+                <button type="button" class="btn" id="inv-close" data-i18n="char.close"></button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
