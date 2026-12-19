@@ -86,7 +86,7 @@ function slotEl(item, { priced }) {
   art.className = "art";
   art.textContent = SLOT_GLYPH[item.slot] || "✦";
   // real item art: assets/items/<class>_<slot>.webp (or enchant id); falls back to the glyph while it is missing
-  const artKey = item.kind === "enchant" ? item.id : `${item.classId}_${item.slot}`;
+  const artKey = item.art || (item.kind === "enchant" ? item.id : `${item.classId}_${item.slot}`);
   artIndex().then((list) => {
     if (!list.has(artKey)) return;
     const img = new Image();

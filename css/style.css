@@ -476,7 +476,7 @@ form .btn { margin-top: 14px; }
 .shop-item:not(.empty):hover { filter: brightness(1.25); }
 .shop-item.selected::after { content: ""; position: absolute; inset: -9%; background: url("../assets/ui/shop/slot_select.webp") center / 100% 100% no-repeat; pointer-events: none; }
 .shop-item .art { font-size: clamp(1.6rem, 4.2vw, 2.6rem); line-height: 1; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7)); }
-.shop-item .art img { width: 70%; height: 70%; object-fit: contain; }
+.shop-item .art img { width: 78%; height: 78%; object-fit: contain; }
 .shop-item .price {
   position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); width: 112%; height: 30px; display: flex; align-items: center; justify-content: center; gap: 5px;
   font: 700 0.95rem var(--font); color: #f2c75c; background: url("../assets/ui/shop/plate_price.webp") center / 100% 100% no-repeat; z-index: 1;
@@ -503,6 +503,7 @@ form .btn { margin-top: 14px; }
 .shop-tip .cost { display: flex; align-items: center; justify-content: center; gap: 6px; color: #f2c75c; font-weight: 700; font-size: 0.95rem; }
 .shop-tip .cost img { width: 16px; height: 16px; }
 #shop-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; padding: 8px 18px; background: rgba(6, 16, 34, 0.95); border: 1px solid var(--ice-dim); border-radius: 6px; color: var(--ice); font-weight: 700; z-index: 40; }
+.bag-slot.has img { width: 78%; height: 78%; object-fit: contain; }
 .bag-slot.has { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; background-image: url("../assets/ui/shop/slot_basic.webp"); }
 .bag-slot.has.epic { background-image: url("../assets/ui/shop/slot_epic.webp"); }
 @media (max-width: 760px) {
@@ -512,6 +513,14 @@ form .btn { margin-top: 14px; }
   .shop-money { position: relative; left: auto; bottom: auto; margin: 0 auto; min-width: 0; width: 100%; padding: 10px 20px; font-size: 1.15rem; border-radius: 0; background-size: 100% 100%; }
   .shop-scene { display: flex; flex-direction: column-reverse; aspect-ratio: auto; }
   .shop-scene > img { position: relative; inset: auto; height: 34vw; min-height: 120px; width: 100%; }
-  .shop-grid { gap: 24px 10px; padding: 6px 4%; }
-  .shop-main.inv .shop-grid { padding: 6px 14% 6px 4%; max-height: 54vh; }
+  .shop-box { padding: 30px 8px 34px; }
+  .shop-plate { top: -15px; height: 32px; min-width: 40%; font-size: 0.82rem; gap: 6px; }
+  .shop-refresh img { height: 16px; }
+  .shop-refresh .coin-ico, .shop-refresh img + img { height: 16px; width: 16px; }
+  .shop-tabs { margin-bottom: 10px; }
+  .shop-grid { gap: 22px 10px; padding: 6px 4% 10px; }
+  .shop-main.inv .shop-box { padding-bottom: 14px; }
+  .shop-main.inv .shop-grid { gap: 8px; padding: 6px 22px; max-height: 58vh; }
+  .shop-scroll { right: 3px; width: 22px; }
+  .shop-scroll .up, .shop-scroll .down { width: 22px; height: 22px; }
 }

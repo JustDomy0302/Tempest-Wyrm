@@ -26,6 +26,15 @@ const WEAPONS = {
   necromancer: ["Bone Staff", "Scythe", "Skull Wand", "Grim Scepter"],
   druid: ["Gnarled Staff", "Thorn Claws", "Totem", "Moon Branch"]
 };
+// Fixed-art weapons (art key = assets/items/<art>.webp). Listed roughly from weakest to strongest look; each fits a tier.
+const WEAPON_ART = {
+  warrior: [
+    ["Iron Shortsword", "warrior_weapon_01"], ["Hand Axe", "warrior_weapon_02"], ["Plain Saber", "warrior_weapon_03"],
+    ["Riveted Axe", "warrior_weapon_04"], ["Twin-Blade Axe", "warrior_weapon_05"], ["Knight's Longsword", "warrior_weapon_06"],
+    ["Desert Scimitar", "warrior_weapon_07"], ["Serrated Cleaver", "warrior_weapon_08"], ["Runed Gladius", "warrior_weapon_09"],
+    ["Crescent War Axe", "warrior_weapon_10"], ["Jagged Reaver", "warrior_weapon_11"], ["Runed Battle Axe", "warrior_weapon_12"]
+  ]
+};
 const ARMOR_STYLE = { warrior: "Plate", hunter: "Leather", necromancer: "Bone", druid: "Bark" };
 const SLOT_NAME = { helmet: "Helm", chestplate: "Chestplate", shoulders: "Pauldrons", gloves: "Gauntlets", belt: "Belt", pants: "Greaves", boots: "Boots" };
 
@@ -33,11 +42,11 @@ const SLOT_NAME = { helmet: "Helm", chestplate: "Chestplate", shoulders: "Pauldr
 const SLOT_WEIGHT = { chestplate: 1.5, pants: 1.2, helmet: 1.0, shoulders: 1.0, gloves: 0.7, boots: 0.7, belt: 0.6 };
 
 export const ENCHANTS = [
-  { id: "fire", name: "Fire Scroll", stat: "damage", base: 12, per: 4, price: 140 },
-  { id: "frost", name: "Frost Scroll", stat: "armorPct", base: 1, per: 0.15, price: 160 },
-  { id: "lightning", name: "Lightning Scroll", stat: "critPct", base: 1, per: 0.15, price: 160 },
-  { id: "vitality", name: "Vitality Potion", stat: "hp", base: 80, per: 20, price: 120 },
-  { id: "fury", name: "Fury Scroll", stat: "critDmgPct", base: 4, per: 0.6, price: 180 }
+  { id: "attack", name: "Scroll of Attack", stat: "damage", base: 12, per: 4, price: 140 },
+  { id: "life", name: "Scroll of Life", stat: "hp", base: 80, per: 20, price: 120 },
+  { id: "crit", name: "Scroll of Critical", stat: "critPct", base: 1, per: 0.15, price: 160 },
+  { id: "critdmg", name: "Scroll of Crit Damage", stat: "critDmgPct", base: 4, per: 0.6, price: 180 },
+  { id: "armor", name: "Scroll of Armor", stat: "armorPct", base: 1, per: 0.15, price: 160 }
 ];
 
 export const STAT_KEYS = ["hp", "damage", "critPct", "critDmgPct", "armorPct"];
@@ -57,13 +66,22 @@ export function tiersForLevel(level) {
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 
+// Picks a weapon whose position in the list fits the tier (neighbours allowed).
+function weaponArt(rng, classId, tierIndex) {
+  const list = WEAPON_ART[classId];
+  const fits = list.filter((_, i) => Math.abs(Math.round((i * (TIERS.length - 1)) / (list.length - 1)) - tierIndex) <= 1);
+  return pick(rng, fits.length ? fits : list);
+}
+
 function makeGear(rng, classId, slot, reqLevel, rarity) {
   const tierIndex = Math.max(0, TIERS.indexOf(reqLevel));
-  const epic = rarity === "epic";
+  const art = slot === "weapon" && WEAPON_ART[classId] ? weaponArt(rng, classId, tierIndex) : null;
+  const epic = rarity === "epic" && !art; // art weapons are all basic for now
+  if (art) rarity = "basic";
   const stats = {};
   let name;
   if (slot === "weapon") {
-    name = pick(rng, WEAPONS[classId]);
+    name = art ? art[0] : pick(rng, WEAPONS[classId]);
     stats.damage = roundTo((30 + 12 * reqLevel) * (epic ? 1.35 : 1), 5);
   } else {
     name = `${ARMOR_STYLE[classId]} ${SLOT_NAME[slot]}`;
@@ -82,7 +100,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
     if (key === "damage") stats.damage = roundTo((12 + 6 * lv) * (epic ? 1.4 : 1), 5);
     if (key === "armorPct") stats.armorPct = Math.max(1, Math.round((0.6 + lv * 0.1) * (epic ? 1.4 : 1)));
   }
-  const prefix = TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1];
+  const prefix = art ? "" : `${TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1]} `;
   const suffix = epic ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
   const base = slot === "weapon" ? 110 + 55 * reqLevel : (70 + 35 * reqLevel) * SLOT_WEIGHT[slot];
   const price = roundTo(base * (epic ? 3 : 1) * (1 + (Object.keys(stats).length - 1) * 0.15), 5);
@@ -90,7 +108,8 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
     uid: newUid(),
     kind: "gear",
     id: `${classId}_${slot}`,
-    name: `${prefix} ${name}${suffix}`,
+    name: `${prefix}${name}${suffix}`,
+    art: art ? art[1] : undefined,
     slot,
     classId,
     rarity,

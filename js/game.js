@@ -153,6 +153,9 @@ function setMode(next) {
   }
 }
 
+let _artList = null;
+const artList = () => (_artList ||= fetch("assets/items/index.json").then((r) => (r.ok ? r.json() : [])).then((a) => new Set(a)).catch(() => new Set()));
+
 function buildBag() {
   const grid = $("#inv-grid");
   grid.replaceChildren();
@@ -164,6 +167,14 @@ function buildBag() {
     if (item) {
       cell.textContent = GLYPH[item.slot] || "✦";
       cell.title = item.name;
+      const key = item.art || (item.kind === "enchant" ? item.id : `${item.classId}_${item.slot}`);
+      artList().then((list) => {
+        if (!list.has(key)) return;
+        const img = new Image();
+        img.alt = "";
+        img.onload = () => { cell.textContent = ""; cell.append(img); };
+        img.src = `assets/items/${key}.webp`;
+      });
     }
     grid.append(cell);
   }
