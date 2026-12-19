@@ -39,6 +39,12 @@ const WEAPON_ART = {
     ["Ironbound Bow", "hunter_weapon_04"], ["Thornwood Bow", "hunter_weapon_05"], ["Bonegrip Bow", "hunter_weapon_06"],
     ["Spiked Warbow", "hunter_weapon_07"], ["Bone-Plate Bow", "hunter_weapon_08"], ["Runed Steel Bow", "hunter_weapon_09"],
     ["Elven Moonbow", "hunter_weapon_10"], ["Bladed Reflex Bow", "hunter_weapon_11"], ["Runed Stormbow", "hunter_weapon_12"]
+  ],
+  necromancer: [
+    ["Bone Staff", "necromancer_weapon_start"], ["Twig and Bone Staff", "necromancer_weapon_02"], ["Jadestone Club", "necromancer_weapon_03"],
+    ["Crow Skull Staff", "necromancer_weapon_04"], ["Crystal Femur", "necromancer_weapon_05"], ["Grave Scythe", "necromancer_weapon_06"],
+    ["Fanged Skull Staff", "necromancer_weapon_07"], ["Horned Skull Staff", "necromancer_weapon_08"], ["Hand of the Grave", "necromancer_weapon_09"],
+    ["Spine Reaper", "necromancer_weapon_10"], ["Lich Warden Staff", "necromancer_weapon_11"], ["Soul Harvester", "necromancer_weapon_12"]
   ]
 };
 const ARMOR_STYLE = { warrior: "Plate", hunter: "Leather", necromancer: "Bone", druid: "Bark" };
