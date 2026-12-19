@@ -8,8 +8,8 @@
 // céhportálok) jönnek, és korlátozva vannak.
 export const RULES = {
   pointsPerLevel: 5,
-  hpPerLevel: 50,
-  baseWeaponDamage: 20, // amíg nincs fegyver, ökölharc
+  hpPerLevel: 25,
+  baseWeaponDamage: 10, // amíg nincs fegyver, ökölharc
   caps: { critPct: 50, defensePct: 50, critDmgPct: 200, dodgePct: 50 }
 };
 
