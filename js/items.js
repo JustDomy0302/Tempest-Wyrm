@@ -53,6 +53,18 @@ export const STAT_KEYS = ["hp", "damage", "critPct", "critDmgPct", "armorPct"];
 
 const roundTo = (value, step) => Math.max(step, Math.round(value / step) * step);
 let counter = 0;
+// Every class starts with an equipped basic weapon. Its damage equals the old "fists" value so class balance is unchanged.
+const STARTER = {
+  warrior: ["Rusty Shortsword", "warrior_weapon_01"],
+  hunter: ["Worn Hunting Bow", "hunter_weapon_start"],
+  necromancer: ["Bone Staff", "necromancer_weapon_start"],
+  druid: ["Gnarled Staff", "druid_weapon_start"]
+};
+export function makeStarterWeapon(classId) {
+  const [name, art] = STARTER[classId] || STARTER.warrior;
+  return { uid: newUid(), kind: "gear", id: `${classId}_weapon`, name, art, slot: "weapon", classId, rarity: "basic", reqLevel: 1, stats: { damage: 10 }, price: 40 };
+}
+
 export function newUid() {
   counter += 1;
   return `i${Date.now().toString(36)}${counter.toString(36)}${Math.random().toString(36).slice(2, 6)}`;

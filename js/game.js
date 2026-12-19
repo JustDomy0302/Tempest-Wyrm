@@ -6,6 +6,7 @@ import { portraitUrl } from "./races.js";
 import { computeStats, xpForLevel } from "./stats.js";
 import { initShop } from "./shop.js";
 import { BAG_SIZE } from "./items.js";
+import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -150,11 +151,36 @@ function setMode(next) {
     $("#inv-gold").textContent = nf.format(ch.gold || 0);
     $("#inv-tempest").textContent = nf.format(ch.tempestCoins || 0);
     buildBag();
+    paintDetail();
   }
 }
 
 let _artList = null;
 const artList = () => (_artList ||= fetch("assets/items/index.json").then((r) => (r.ok ? r.json() : [])).then((a) => new Set(a)).catch(() => new Set()));
+
+const SLOT_STAT = { damage: "stat.damage", hp: "stat.health", critPct: "stat.crit", critDmgPct: "stat.critDmg", armorPct: "stat.armor" };
+const statLine = (key, value) => `+${nf.format(value)}${key === "damage" || key === "hp" ? "" : "%"} ${t(SLOT_STAT[key])}`;
+
+let sel = null; // { where: "bag", uid } | { where: "equip", slot }
+let applyUid = null; // scroll waiting for a target
+
+// Icon of an item: real art when it exists, glyph otherwise.
+function fillArt(el, item) {
+  el.textContent = GLYPH[item.slot] || "✦";
+  const key = item.art || (item.kind === "enchant" ? item.id : `${item.classId}_${item.slot}`);
+  artList().then((list) => {
+    if (!list.has(key)) return;
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => { el.textContent = ""; el.append(img); };
+    img.src = `assets/items/${key}.webp`;
+  });
+}
+
+const selectedItem = () => {
+  if (!sel || !ch) return null;
+  return sel.where === "equip" ? (ch.equipped || {})[sel.slot] : (ch.bag || []).find((it) => it.uid === sel.uid);
+};
 
 function buildBag() {
   const grid = $("#inv-grid");
@@ -165,19 +191,131 @@ function buildBag() {
     const item = items[i];
     cell.className = `bag-slot${item ? ` has ${item.rarity}` : ""}`;
     if (item) {
-      cell.textContent = GLYPH[item.slot] || "✦";
+      fillArt(cell, item);
       cell.title = item.name;
-      const key = item.art || (item.kind === "enchant" ? item.id : `${item.classId}_${item.slot}`);
-      artList().then((list) => {
-        if (!list.has(key)) return;
-        const img = new Image();
-        img.alt = "";
-        img.onload = () => { cell.textContent = ""; cell.append(img); };
-        img.src = `assets/items/${key}.webp`;
-      });
+      if (sel && sel.where === "bag" && sel.uid === item.uid) cell.classList.add("sel");
+      if (applyUid && item.kind === "gear") cell.classList.add("target");
+      cell.addEventListener("click", () => onBagClick(item));
     }
     grid.append(cell);
   }
+}
+
+async function persist() {
+  try { await saveFn(ch); } catch { /* shown by the caller's save handler */ }
+}
+
+function refreshInv() {
+  paintCharacter();
+  paintSlots();
+  buildBag();
+  paintDetail();
+  $("#bag-cap").textContent = `${(ch.bag || []).length} / ${BAG_SLOTS}`;
+}
+
+function onBagClick(item) {
+  if (applyUid && item.kind === "gear") return finishApply({ where: "bag", uid: item.uid });
+  sel = { where: "bag", uid: item.uid };
+  applyUid = null;
+  buildBag();
+  paintDetail();
+}
+
+function onSlotClick(slot) {
+  if (applyUid) return ch.equipped[slot] ? finishApply({ where: "equip", slot }) : undefined;
+  if (!ch.equipped[slot]) return;
+  sel = { where: "equip", slot };
+  if (mode !== "inventory") setMode("inventory");
+  else { paintSlots(); buildBag(); paintDetail(); }
+}
+
+async function finishApply(target) {
+  if (applyEnchant(ch, applyUid, target)) {
+    applyUid = null;
+    sel = target.where === "equip" ? { where: "equip", slot: target.slot } : { where: "bag", uid: target.uid };
+    await persist();
+    refreshInv();
+    flash(t("equip.enchanted"));
+  }
+}
+
+function flash(text) {
+  const note = $("#inv-note");
+  if (note) note.textContent = text;
+}
+
+function paintDetail() {
+  const box = $("#inv-detail");
+  box.replaceChildren();
+  const item = selectedItem();
+  if (applyUid) {
+    const p = document.createElement("p");
+    p.className = "pick";
+    p.textContent = t("equip.pick");
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "btn";
+    cancel.textContent = t("equip.cancel");
+    cancel.addEventListener("click", () => { applyUid = null; buildBag(); paintDetail(); });
+    box.append(p, cancel);
+    box.hidden = false;
+    return;
+  }
+  if (!item) { box.hidden = true; return; }
+  box.hidden = false;
+  const title = document.createElement("strong");
+  title.className = `name ${item.rarity}`;
+  title.textContent = item.name;
+  const list = document.createElement("ul");
+  for (const [key, value] of Object.entries(item.stats || {})) {
+    const li = document.createElement("li");
+    li.textContent = statLine(key, value);
+    list.append(li);
+  }
+  if (item.enchant) {
+    const li = document.createElement("li");
+    li.className = "ench";
+    li.textContent = t("equip.enchant", { line: Object.entries(item.enchant.stats).map(([k, v]) => statLine(k, v)).join(", ") });
+    list.append(li);
+  }
+  const req = document.createElement("p");
+  req.className = "req";
+  req.textContent = t("shop.reqLevel", { level: item.reqLevel });
+  req.classList.toggle("bad", item.reqLevel > ch.level);
+  const note = document.createElement("p");
+  note.id = "inv-note";
+  note.className = "note";
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  const button = (label, onClick, disabled = false) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn primary";
+    b.textContent = label;
+    b.disabled = disabled;
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  if (sel.where === "equip") {
+    actions.append(button(t("equip.unequip"), async () => {
+      if (!unequip(ch, sel.slot)) return flash(t("equip.bagFull"));
+      sel = null;
+      await persist();
+      refreshInv();
+    }));
+  } else if (item.kind === "gear") {
+    const problem = equipProblem(ch, item);
+    if (problem) note.textContent = t(problem);
+    actions.append(button(t("equip.equip"), async () => {
+      if (!equipFromBag(ch, item.uid)) return;
+      sel = { where: "equip", slot: item.slot };
+      await persist();
+      refreshInv();
+    }, !!problem));
+  } else if (item.kind === "enchant") {
+    actions.append(button(t("equip.apply"), () => { applyUid = item.uid; buildBag(); paintDetail(); }));
+  }
+  box.append(title, list, req, note, actions);
 }
 
 export function renderCharacter(character, nextMode = "stats") {
@@ -189,20 +327,34 @@ export function renderCharacter(character, nextMode = "stats") {
   $("#char-portrait").src = portraitUrl(ch.classId, ch.raceId, ch.colorIdx);
   fillBar($("#char-exp"), ch.xp || 0, xpForLevel(ch.level));
   $("#char-debug").hidden = !/[?&]debug\b/.test(location.search);
+  ensureGear(ch);
+  sel = null;
+  applyUid = null;
   paintCharacter();
+  paintSlots();
   setMode(nextMode);
 }
 
-function buildSlots() {
+function paintSlots() {
   const wrap = $("#ring-slots");
   wrap.replaceChildren();
   SLOTS.forEach((id, i) => {
     const angle = (i * Math.PI) / 4; // 0 = top, clockwise
-    const slot = document.createElement("div");
+    const slot = document.createElement("button");
+    slot.type = "button";
     slot.className = "slot";
     slot.style.left = `${50 + 36 * Math.sin(angle)}%`;
     slot.style.top = `${50 - 36 * Math.cos(angle)}%`;
-    slot.textContent = t(`slot.${id}`);
+    const item = ch && ch.equipped && ch.equipped[id];
+    if (item) {
+      slot.classList.add("has", item.rarity);
+      fillArt(slot, item);
+      slot.title = item.name;
+    } else {
+      slot.textContent = t(`slot.${id}`);
+    }
+    if (sel && sel.where === "equip" && sel.slot === id) slot.classList.add("sel");
+    slot.addEventListener("click", () => onSlotClick(id));
     wrap.append(slot);
   });
 }
@@ -211,7 +363,6 @@ function buildSlots() {
 export function initGame({ show, onMenu, onSave }) {
   saveFn = onSave;
   buildCity();
-  buildSlots();
   buildBag();
 
   let shopToastTimer = 0;

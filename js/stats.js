@@ -30,8 +30,23 @@ export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
+// Adds up the stats of equipped gear and of the enchant on each piece.
+export function gearBonuses(character) {
+  const total = { ...EMPTY_BONUSES };
+  for (const item of Object.values(character.equipped || {})) {
+    if (!item) continue;
+    for (const part of [item.stats, item.enchant && item.enchant.stats]) {
+      for (const [key, value] of Object.entries(part || {})) total[key === "armorPct" ? "defensePct" : key] += value;
+    }
+  }
+  return total;
+}
+
 export function computeStats(character, cls) {
-  const bonuses = { ...EMPTY_BONUSES, ...(character.bonuses || {}) };
+  const base = { ...EMPTY_BONUSES, ...(character.bonuses || {}) };
+  const gear = gearBonuses(character);
+  const bonuses = Object.fromEntries(Object.keys(EMPTY_BONUSES).map((k) => [k, base[k] + gear[k]]));
+  const weaponDamage = character.equipped && character.equipped.weapon ? 0 : RULES.baseWeaponDamage; // fists only without a weapon
   const level = character.level;
 
   const critDmgPct = clamp(cls.start.critDmgPct + bonuses.critDmgPct, 0, RULES.caps.critDmgPct);
@@ -41,7 +56,7 @@ export function computeStats(character, cls) {
     endurance: character.endurance,
     hp: Math.round(character.endurance * cls.perStamina + level * RULES.hpPerLevel + bonuses.hp),
     damage: Math.round(
-      RULES.baseWeaponDamage + character.attack * cls.perAttack + bonuses.damage
+      weaponDamage + character.attack * cls.perAttack + bonuses.damage
     ),
     critPct: clamp(cls.start.critPct + bonuses.critPct, 0, RULES.caps.critPct),
     critDmgPct,
