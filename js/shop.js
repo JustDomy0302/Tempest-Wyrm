@@ -1,0 +1,264 @@
+// Weapon Shop and Magic Shop: one screen, two tabs (Shop / Inventory), shared logic.
+import { t } from "./i18n.js";
+import { BAG_SIZE, REFRESH_COST, generateStock, sellPrice } from "./items.js";
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const nf = new Intl.NumberFormat("en-US");
+
+const SHOPS = {
+  weapon: { titleKey: "loc.weapon", scene: "assets/shops/weapon.webp", icon: "assets/ui/shop/icon_swords.webp" },
+  magic: { titleKey: "loc.magic", scene: "assets/shops/magic.webp", icon: "" }
+};
+const STAT_LABEL = { damage: "stat.damage", hp: "stat.health", critPct: "stat.crit", critDmgPct: "stat.critDmg", armorPct: "stat.armor" };
+const STAT_ORDER = ["damage", "hp", "critPct", "critDmgPct", "armorPct"];
+const SLOT_GLYPH = { weapon: "⚔", helmet: "⛑", chestplate: "🛡", shoulders: "◭", gloves: "✋", belt: "➰", pants: "▥", boots: "👢", enchant: "✦" };
+
+let ch = null; // the character being played
+let shopId = "weapon";
+let tab = "shop"; // "shop" | "inventory"
+let selected = new Set(); // uids
+let saveFn = async () => {};
+let toastFn = () => {};
+let toTown = () => {};
+
+const itemById = (uid, list) => list.find((it) => it.uid === uid);
+const shopState = () => {
+  ch.shops = ch.shops || {};
+  return ch.shops;
+};
+
+let _artIdx = null;
+// assets/items/index.json lists the available art keys (e.g. ["warrior_weapon"]) so missing files are never requested
+function artIndex() {
+  if (!_artIdx) _artIdx = fetch("assets/items/index.json").then((r) => (r.ok ? r.json() : [])).then((a) => new Set(a)).catch(() => new Set());
+  return _artIdx;
+}
+
+function ensureStock() {
+  const state = shopState();
+  const cur = state[shopId];
+  if (!cur || cur.level !== ch.level || !Array.isArray(cur.items)) {
+    state[shopId] = { level: ch.level, items: generateStock(shopId, ch) };
+  }
+}
+
+const statText = (key, value) => {
+  const suffix = key === "critPct" || key === "critDmgPct" || key === "armorPct" ? "%" : "";
+  return `+${nf.format(value)}${suffix} ${t(STAT_LABEL[key])}`;
+};
+
+function showTip(item, anchor) {
+  const tip = $("#shop-tip");
+  const lines = STAT_ORDER.filter((k) => item.stats[k]).map((k) => `<li>${statText(k, item.stats[k])}</li>`).join("");
+  const price = tab === "inventory"
+    ? t("shop.sellFor", { gold: nf.format(sellPrice(item)) })
+    : t("shop.priceLine", { gold: nf.format(item.price) });
+  tip.className = `shop-tip ${item.rarity}`;
+  tip.innerHTML = `<strong></strong><ul>${lines}</ul><p class="req"></p><p class="cost"><img src="assets/ui/icons/coin_gold.webp" alt=""><span></span></p>`;
+  $("strong", tip).textContent = item.name;
+  $(".req", tip).textContent = t("shop.reqLevel", { level: item.reqLevel });
+  $(".req", tip).classList.toggle("bad", item.reqLevel > ch.level);
+  $(".cost span", tip).textContent = price;
+  tip.hidden = false;
+  // place next to the item, inside the panel
+  const panel = $(".shop-panel").getBoundingClientRect();
+  const box = anchor.getBoundingClientRect();
+  const w = tip.offsetWidth;
+  const h = tip.offsetHeight;
+  let left = box.left - panel.left + box.width / 2 - w / 2;
+  let top = box.top - panel.top - h - 6;
+  if (top < 4) top = box.bottom - panel.top + 6;
+  left = Math.max(4, Math.min(panel.width - w - 4, left));
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+const hideTip = () => { $("#shop-tip").hidden = true; };
+
+function slotEl(item, { priced }) {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = `shop-item ${item ? item.rarity : "empty"}`;
+  if (!item) { el.disabled = true; return el; }
+  el.dataset.uid = item.uid;
+  el.setAttribute("aria-label", item.name);
+  if (selected.has(item.uid)) el.classList.add("selected");
+  const art = document.createElement("span");
+  art.className = "art";
+  art.textContent = SLOT_GLYPH[item.slot] || "✦";
+  // real item art: assets/items/<class>_<slot>.webp (or enchant id); falls back to the glyph while it is missing
+  const artKey = item.kind === "enchant" ? item.id : `${item.classId}_${item.slot}`;
+  artIndex().then((list) => {
+    if (!list.has(artKey)) return;
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => { art.textContent = ""; art.append(img); };
+    img.src = `assets/items/${artKey}.webp`;
+  });
+  el.append(art);
+  if (priced) {
+    const price = document.createElement("span");
+    price.className = "price";
+    price.innerHTML = '<img src="assets/ui/icons/coin_gold.webp" alt=""><b></b>';
+    $("b", price).textContent = nf.format(item.price);
+    if (item.price > (ch.gold || 0)) price.classList.add("poor");
+    el.append(price);
+  }
+  return el;
+}
+
+function paintMoney() {
+  $("#shop-gold").textContent = nf.format(ch.gold || 0);
+  $("#shop-tempest").textContent = nf.format(ch.tempestCoins || 0);
+}
+
+function paint() {
+  hideTip();
+  const inv = tab === "inventory";
+  paintMoney();
+  for (const b of document.querySelectorAll(".shop-tab")) b.classList.toggle("active", b.dataset.tab === tab);
+  $("#shop-refresh").hidden = inv;
+  $("#shop-bag").hidden = !inv;
+  $("#shop-action").textContent = t(inv ? "shop.sell" : "shop.confirm");
+  $("#shop-refresh-cost").textContent = String(REFRESH_COST);
+  $(".shop-main").classList.toggle("inv", inv);
+
+  const grid = $("#shop-grid");
+  grid.replaceChildren();
+  if (inv) {
+    const bag = ch.bag || [];
+    $("#shop-bag-text").textContent = t("shop.bag", { n: bag.length, max: BAG_SIZE });
+    for (let i = 0; i < BAG_SIZE; i++) grid.append(slotEl(bag[i] || null, { priced: false }));
+  } else {
+    ensureStock();
+    for (const item of shopState()[shopId].items) grid.append(slotEl(item, { priced: true }));
+  }
+  const list = inv ? ch.bag || [] : shopState()[shopId].items;
+  const picked = list.filter((it) => selected.has(it.uid));
+  $("#shop-action").disabled = picked.length === 0;
+  syncScroll();
+}
+
+// ---- custom scrollbar for the bag ----
+function syncScroll() {
+  const grid = $("#shop-grid");
+  const bar = $("#shop-scroll");
+  const need = grid.scrollHeight > grid.clientHeight + 2;
+  bar.hidden = tab !== "inventory" || !need;
+  if (bar.hidden) return;
+  const track = $(".track", bar);
+  const thumb = $(".thumb", bar);
+  const room = track.clientHeight;
+  const size = Math.max(36, (grid.clientHeight / grid.scrollHeight) * room);
+  const max = grid.scrollHeight - grid.clientHeight;
+  thumb.style.height = `${size}px`;
+  thumb.style.top = `${max > 0 ? (grid.scrollTop / max) * (room - size) : 0}px`;
+}
+
+async function save() {
+  try { await saveFn(ch); } catch { toastFn(t("error.save")); }
+}
+
+async function confirmAction() {
+  if (tab === "shop") {
+    const items = shopState()[shopId].items;
+    const picked = items.filter((it) => selected.has(it.uid));
+    const total = picked.reduce((sum, it) => sum + it.price, 0);
+    ch.bag = ch.bag || [];
+    if (ch.bag.length + picked.length > BAG_SIZE) return toastFn(t("shop.bagFull"));
+    if (total > (ch.gold || 0)) return toastFn(t("shop.noGold"));
+    ch.gold -= total;
+    ch.bag.push(...picked);
+    shopState()[shopId].items = items.filter((it) => !selected.has(it.uid));
+    selected.clear();
+    toastFn(t("shop.bought", { n: picked.length }));
+  } else {
+    const bag = ch.bag || [];
+    const picked = bag.filter((it) => selected.has(it.uid));
+    ch.gold = (ch.gold || 0) + picked.reduce((sum, it) => sum + sellPrice(it), 0);
+    ch.bag = bag.filter((it) => !selected.has(it.uid));
+    selected.clear();
+    toastFn(t("shop.sold", { n: picked.length }));
+  }
+  paint();
+  await save();
+}
+
+async function refresh() {
+  if ((ch.tempestCoins || 0) < REFRESH_COST) return toastFn(t("shop.noCoins"));
+  ch.tempestCoins -= REFRESH_COST;
+  shopState()[shopId] = { level: ch.level, items: generateStock(shopId, ch) };
+  selected.clear();
+  paint();
+  await save();
+}
+
+export function initShop({ show, onSave, toast, onClose }) {
+  saveFn = onSave;
+  toastFn = toast;
+  toTown = onClose;
+
+  const grid = $("#shop-grid");
+  grid.addEventListener("click", (event) => {
+    const el = event.target.closest(".shop-item");
+    if (!el || el.disabled) return;
+    const list = tab === "inventory" ? ch.bag || [] : shopState()[shopId].items;
+    const item = itemById(el.dataset.uid, list);
+    if (!item) return;
+    if (selected.has(item.uid)) selected.delete(item.uid); else selected.add(item.uid);
+    el.classList.toggle("selected", selected.has(item.uid));
+    $("#shop-action").disabled = !list.some((it) => selected.has(it.uid));
+    showTip(item, el);
+  });
+  grid.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const el = event.target.closest(".shop-item");
+    if (!el || el.disabled) return;
+    const list = tab === "inventory" ? ch.bag || [] : shopState()[shopId].items;
+    const item = itemById(el.dataset.uid, list);
+    if (item) showTip(item, el);
+  });
+  grid.addEventListener("pointerleave", () => { hideTip(); });
+  grid.addEventListener("scroll", () => { hideTip(); syncScroll(); });
+  window.addEventListener("resize", syncScroll);
+
+  for (const b of document.querySelectorAll(".shop-tab")) {
+    b.addEventListener("click", () => {
+      if (tab === b.dataset.tab) return;
+      tab = b.dataset.tab;
+      selected.clear();
+      grid.scrollTop = 0;
+      paint();
+    });
+  }
+  $("#shop-scroll .up").addEventListener("click", () => { grid.scrollBy({ top: -80, behavior: "smooth" }); });
+  $("#shop-scroll .down").addEventListener("click", () => { grid.scrollBy({ top: 80, behavior: "smooth" }); });
+  $("#shop-action").addEventListener("click", confirmAction);
+  $("#shop-refresh").addEventListener("click", refresh);
+  $("#shop-close").addEventListener("click", () => { hideTip(); toTown(); });
+  $("#shop-debug").addEventListener("click", async () => {
+    ch.gold = (ch.gold || 0) + 1000;
+    ch.tempestCoins = (ch.tempestCoins || 0) + 50;
+    paint();
+    await save();
+  });
+
+  return {
+    open(character, id) {
+      ch = character;
+      shopId = id;
+      tab = "shop";
+      selected = new Set();
+      const shop = SHOPS[id];
+      $("#shop-title").textContent = t(shop.titleKey);
+      const icon = $("#shop-icon");
+      icon.hidden = !shop.icon;
+      icon.src = shop.icon;
+      $("#shop-scene-img").src = shop.scene;
+      $("#screen-shop").dataset.shop = id;
+      $("#shop-debug").hidden = !/[?&]debug\b/.test(location.search);
+      $("#shop-grid").scrollTop = 0;
+      show("shop");
+      paint();
+    }
+  };
+}

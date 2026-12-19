@@ -4,6 +4,8 @@ import { t } from "./i18n.js";
 import { getClass } from "./classes.js";
 import { portraitUrl } from "./races.js";
 import { computeStats, xpForLevel } from "./stats.js";
+import { initShop } from "./shop.js";
+import { BAG_SIZE } from "./items.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -131,7 +133,9 @@ function paintCharacter() {
   $("#char-confirm").disabled = !changed;
 }
 
-const BAG_SLOTS = 15;
+const BAG_SLOTS = BAG_SIZE;
+let bagTab = "equipment"; // "equipment" | "items"
+const GLYPH = { weapon: "⚔", helmet: "⛑", chestplate: "🛡", shoulders: "◭", gloves: "✋", belt: "➰", pants: "▥", boots: "👢", enchant: "✦" };
 let mode = "stats"; // "stats" | "inventory"
 
 function setMode(next) {
@@ -142,18 +146,25 @@ function setMode(next) {
   $("#char-title").textContent = t(inv ? "char.titleInv" : "char.title");
   $("#char-inv-btn").classList.toggle("active", inv);
   if (inv) {
-    $("#bag-cap").textContent = `0 / ${BAG_SLOTS}`; // no items yet
+    $("#bag-cap").textContent = `${(ch.bag || []).length} / ${BAG_SLOTS}`;
     $("#inv-gold").textContent = nf.format(ch.gold || 0);
     $("#inv-tempest").textContent = nf.format(ch.tempestCoins || 0);
+    buildBag();
   }
 }
 
 function buildBag() {
   const grid = $("#inv-grid");
   grid.replaceChildren();
+  const items = ((ch && ch.bag) || []).filter((it) => (bagTab === "items" ? it.kind === "enchant" : it.kind === "gear"));
   for (let i = 0; i < BAG_SLOTS; i++) {
     const cell = document.createElement("div");
-    cell.className = "bag-slot";
+    const item = items[i];
+    cell.className = `bag-slot${item ? ` has ${item.rarity}` : ""}`;
+    if (item) {
+      cell.textContent = GLYPH[item.slot] || "✦";
+      cell.title = item.name;
+    }
     grid.append(cell);
   }
 }
@@ -192,8 +203,25 @@ export function initGame({ show, onMenu, onSave }) {
   buildSlots();
   buildBag();
 
+  let shopToastTimer = 0;
+  const shop = initShop({
+    show,
+    onSave: (c) => saveFn(c),
+    toast: (message) => {
+      const el = $("#shop-toast");
+      el.textContent = message;
+      el.hidden = false;
+      clearTimeout(shopToastTimer);
+      shopToastTimer = setTimeout(() => { el.hidden = true; }, 1800);
+    },
+    onClose: () => { renderCity(ch); show("city"); }
+  });
+
   $("#loc-list").addEventListener("click", (event) => {
-    if (event.target.closest(".loc")) toast(t("city.soon"));
+    const loc = event.target.closest(".loc");
+    if (!loc) return;
+    if (ch && (loc.dataset.loc === "weapon" || loc.dataset.loc === "magic")) shop.open(ch, loc.dataset.loc);
+    else toast(t("city.soon"));
   });
 
   const openCharacter = (nextMode = "stats") => {
@@ -249,6 +277,8 @@ export function initGame({ show, onMenu, onSave }) {
     const tab = event.target.closest(".inv-tab");
     if (!tab) return;
     for (const b of document.querySelectorAll(".inv-tab")) b.classList.toggle("active", b === tab);
+    bagTab = tab.dataset.tab;
+    buildBag();
   });
 
   $("#char-debug").addEventListener("click", async () => {

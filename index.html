@@ -194,6 +194,47 @@
       </div>
     </section>
 
+    <!-- Weapon Shop / Magic Shop -->
+    <section id="screen-shop" class="screen wide" hidden>
+      <div class="panel shop-panel">
+        <h2 class="ribbon shop-title"><img id="shop-icon" alt="" hidden><span id="shop-title"></span></h2>
+        <div class="shop-body">
+          <div class="shop-scene">
+            <img id="shop-scene-img" alt="">
+            <div class="shop-money">
+              <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b id="shop-gold"></b></span>
+              <span class="coin"><img src="assets/ui/icons/coin_tempest.webp" alt="Tempest Coin"><b id="shop-tempest"></b></span>
+            </div>
+          </div>
+          <div class="shop-main">
+            <div class="shop-tabs" role="tablist">
+              <button type="button" role="tab" class="shop-tab active" data-tab="shop" data-i18n="shop.tabShop"></button>
+              <button type="button" role="tab" class="shop-tab" data-tab="inventory" data-i18n="shop.tabInventory"></button>
+            </div>
+            <div class="shop-box">
+              <button type="button" class="shop-plate shop-refresh" id="shop-refresh"><img src="assets/ui/shop/icon_refresh.webp" alt=""><span data-i18n="shop.refresh"></span><img src="assets/ui/icons/coin_tempest.webp" alt=""><b id="shop-refresh-cost"></b></button>
+              <div class="shop-plate shop-bag" id="shop-bag" hidden><span id="shop-bag-text"></span></div>
+              <div class="shop-area">
+                <div id="shop-grid" class="shop-grid"></div>
+                <div id="shop-scroll" class="shop-scroll" hidden>
+                  <button type="button" class="up" aria-label="Up"></button>
+                  <div class="track"><i class="thumb"></i></div>
+                  <button type="button" class="down" aria-label="Down"></button>
+                </div>
+              </div>
+            </div>
+            <div class="char-actions shop-actions">
+              <button type="button" class="btn primary" id="shop-action"></button>
+              <button type="button" class="btn" id="shop-close" data-i18n="char.close"></button>
+            </div>
+            <button type="button" class="link" id="shop-debug" hidden>+1000 gold, +50 Tempest Coin (test)</button>
+          </div>
+        </div>
+        <div id="shop-tip" class="shop-tip" hidden></div>
+      </div>
+      <p id="shop-toast" class="toast" role="status" hidden></p>
+    </section>
+
     <!-- Error -->
     <section id="screen-error" class="screen" hidden>
       <div class="panel narrow">

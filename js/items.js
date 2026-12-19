@@ -1,0 +1,160 @@
+// Item system: gear (class specific, 2 rarities) and enchants. Pure data and logic, no UI.
+//
+// An item looks like:
+//   { uid, kind: "gear" | "enchant", id, name, slot, classId, rarity: "basic" | "epic",
+//     reqLevel, stats: { hp, damage, critPct, critDmgPct, armorPct }, price }
+// Sell price is always half of the price. Stats go to character.bonuses (see bonusesFromItems).
+import { CLASS_IDS } from "./classes.js";
+
+export const BAG_SIZE = 15;
+export const REFRESH_COST = 10; // Tempest Coin
+export const SHOP_SLOTS = 9;
+export const SELL_RATIO = 0.5;
+export const RARITIES = ["basic", "epic"];
+export const GEAR_SLOTS = ["weapon", "helmet", "chestplate", "shoulders", "gloves", "belt", "pants", "boots"];
+
+// Level requirements come in tiers: gear of a tier can only be offered once the character reached it.
+export const TIERS = [1, 5, 10, 15, 20, 25, 30, 40, 50];
+
+const TIER_NAMES = ["Worn", "Iron", "Steel", "Runed", "Storm", "Tempest", "Wyrm", "Ancient", "Mythic"];
+const EPIC_SUFFIX = ["of Storms", "of Embers", "of the Wyrm", "of Frost", "of Thunder", "of Shadows"];
+
+// Weapon and armor names per class.
+const WEAPONS = {
+  warrior: ["Sword", "Battle Axe", "Warhammer", "Mace"],
+  hunter: ["Short Bow", "Crossbow", "Longbow", "Dagger"],
+  necromancer: ["Bone Staff", "Scythe", "Skull Wand", "Grim Scepter"],
+  druid: ["Gnarled Staff", "Thorn Claws", "Totem", "Moon Branch"]
+};
+const ARMOR_STYLE = { warrior: "Plate", hunter: "Leather", necromancer: "Bone", druid: "Bark" };
+const SLOT_NAME = { helmet: "Helm", chestplate: "Chestplate", shoulders: "Pauldrons", gloves: "Gauntlets", belt: "Belt", pants: "Greaves", boots: "Boots" };
+
+// How much of the armor budget each slot gets.
+const SLOT_WEIGHT = { chestplate: 1.5, pants: 1.2, helmet: 1.0, shoulders: 1.0, gloves: 0.7, boots: 0.7, belt: 0.6 };
+
+export const ENCHANTS = [
+  { id: "fire", name: "Fire Scroll", stat: "damage", base: 12, per: 4, price: 140 },
+  { id: "frost", name: "Frost Scroll", stat: "armorPct", base: 1, per: 0.15, price: 160 },
+  { id: "lightning", name: "Lightning Scroll", stat: "critPct", base: 1, per: 0.15, price: 160 },
+  { id: "vitality", name: "Vitality Potion", stat: "hp", base: 80, per: 20, price: 120 },
+  { id: "fury", name: "Fury Scroll", stat: "critDmgPct", base: 4, per: 0.6, price: 180 }
+];
+
+export const STAT_KEYS = ["hp", "damage", "critPct", "critDmgPct", "armorPct"];
+
+const roundTo = (value, step) => Math.max(step, Math.round(value / step) * step);
+let counter = 0;
+export function newUid() {
+  counter += 1;
+  return `i${Date.now().toString(36)}${counter.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+// Highest tier the level allows, and the tiers a shop may offer (the two newest ones).
+export function tiersForLevel(level) {
+  const open = TIERS.filter((tier) => tier <= level);
+  return open.slice(-2);
+}
+
+const pick = (rng, list) => list[Math.floor(rng() * list.length)];
+
+function makeGear(rng, classId, slot, reqLevel, rarity) {
+  const tierIndex = Math.max(0, TIERS.indexOf(reqLevel));
+  const epic = rarity === "epic";
+  const stats = {};
+  let name;
+  if (slot === "weapon") {
+    name = pick(rng, WEAPONS[classId]);
+    stats.damage = roundTo((30 + 12 * reqLevel) * (epic ? 1.35 : 1), 5);
+  } else {
+    name = `${ARMOR_STYLE[classId]} ${SLOT_NAME[slot]}`;
+    stats.hp = roundTo((40 + 22 * reqLevel) * SLOT_WEIGHT[slot] * (epic ? 1.35 : 1), 5);
+    if (SLOT_WEIGHT[slot] >= 1) stats.armorPct = Math.max(1, Math.round((0.7 + reqLevel * 0.12) * SLOT_WEIGHT[slot] * (epic ? 1.4 : 1)));
+  }
+  // Basic: 1-2 stats, Epic: 3-5 stats. Extra stats come from this pool.
+  const extra = ["critPct", "critDmgPct", "hp", "damage", "armorPct"].filter((key) => !(key in stats));
+  const want = epic ? 3 + Math.floor(rng() * 3) : 1 + Math.floor(rng() * 2);
+  while (Object.keys(stats).length < want && extra.length) {
+    const key = extra.splice(Math.floor(rng() * extra.length), 1)[0];
+    const lv = reqLevel;
+    if (key === "critPct") stats.critPct = Math.max(1, Math.round((1 + lv * 0.12) * (epic ? 1.4 : 1)));
+    if (key === "critDmgPct") stats.critDmgPct = roundTo((4 + lv * 0.9) * (epic ? 1.4 : 1), 1);
+    if (key === "hp") stats.hp = roundTo((30 + 14 * lv) * (epic ? 1.4 : 1), 5);
+    if (key === "damage") stats.damage = roundTo((12 + 6 * lv) * (epic ? 1.4 : 1), 5);
+    if (key === "armorPct") stats.armorPct = Math.max(1, Math.round((0.6 + lv * 0.1) * (epic ? 1.4 : 1)));
+  }
+  const prefix = TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1];
+  const suffix = epic ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
+  const base = slot === "weapon" ? 110 + 55 * reqLevel : (70 + 35 * reqLevel) * SLOT_WEIGHT[slot];
+  const price = roundTo(base * (epic ? 3 : 1) * (1 + (Object.keys(stats).length - 1) * 0.15), 5);
+  return {
+    uid: newUid(),
+    kind: "gear",
+    id: `${classId}_${slot}`,
+    name: `${prefix} ${name}${suffix}`,
+    slot,
+    classId,
+    rarity,
+    reqLevel,
+    stats,
+    price
+  };
+}
+
+function makeEnchant(rng, template, reqLevel) {
+  const tier = Math.max(0, TIERS.indexOf(reqLevel));
+  const value = template.stat === "armorPct" || template.stat === "critPct"
+    ? Math.max(1, Math.round(template.base + template.per * reqLevel))
+    : roundTo(template.base + template.per * reqLevel, template.stat === "critDmgPct" ? 1 : 5);
+  return {
+    uid: newUid(),
+    kind: "enchant",
+    id: template.id,
+    name: template.name,
+    slot: "enchant",
+    classId: null,
+    rarity: tier >= 3 ? "epic" : "basic",
+    reqLevel,
+    stats: { [template.stat]: value },
+    price: roundTo(template.price * (1 + tier * 0.6), 5)
+  };
+}
+
+// Stock of a shop for a character: 9 items, only what the level allows and (for gear) only the character's class.
+export function generateStock(shopId, character, rng = Math.random) {
+  const tiers = tiersForLevel(character.level);
+  const items = [];
+  for (let i = 0; i < SHOP_SLOTS; i++) {
+    const reqLevel = tiers[tiers.length - 1 - (rng() < 0.35 ? 1 : 0)] || tiers[0];
+    if (shopId === "magic") {
+      items.push(makeEnchant(rng, ENCHANTS[i % ENCHANTS.length], reqLevel));
+    } else {
+      const slot = GEAR_SLOTS[(i + Math.floor(rng() * 3)) % GEAR_SLOTS.length];
+      const rarity = rng() < 0.2 ? "epic" : "basic";
+      items.push(makeGear(rng, character.classId, slot, reqLevel, rarity));
+    }
+  }
+  if (shopId === "magic") {
+    // The 5 enchants appear in random order, with repeats to fill 9 slots.
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+  }
+  return items;
+}
+
+export const sellPrice = (item) => Math.floor(item.price * SELL_RATIO);
+export const canClassUse = (item, classId) => !item.classId || item.classId === classId;
+
+// Adds up the stats of items (equipped gear later) into character bonuses.
+export function bonusesFromItems(items) {
+  const total = { hp: 0, damage: 0, critPct: 0, critDmgPct: 0, defensePct: 0 };
+  for (const item of items) {
+    for (const [key, value] of Object.entries(item.stats || {})) {
+      total[key === "armorPct" ? "defensePct" : key] += value;
+    }
+  }
+  return total;
+}
+
+export { CLASS_IDS };
