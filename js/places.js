@@ -2,7 +2,7 @@
 import { t } from "./i18n.js";
 import {
   GUARD_POSTS, QUESTS, MIN_HOURS, MAX_HOURS, STAMINA_MAX, STAMINA_REFILL_COST,
-  guardRates, questRewards, ensureActivityState, staminaNow, refillStamina,
+  guardRates, questRewards, questMinutes, cancelGuard, ensureActivityState, staminaNow, refillStamina,
   startGuard, startQuest, claimActivity, isFinished, timeLeft, formatDuration
 } from "./activities.js";
 
@@ -62,12 +62,12 @@ function paintStatus() {
       label = t("act.claim");
     } else {
       text = t(act.type === "guard" ? "act.guarding" : "act.questing", { time: formatDuration(timeLeft(ch, now)) }) + ` (${act.name})`;
-      label = t(isGuard ? "act.startGuard" : "act.startQuest");
-      disabled = true;
+      label = isGuard ? t("act.cancelGuard") : t("act.startQuest");
+      disabled = !isGuard;
     }
   } else if (!isGuard) {
     const q = QUESTS.find((x) => x.id === quest);
-    disabled = staminaNow(ch, now) < q.minutes;
+    disabled = staminaNow(ch, now) < q.cost;
   }
   status.textContent = text;
   action.textContent = label;
@@ -112,7 +112,7 @@ function paintTavern() {
     line.className = "reward";
     line.textContent = `${t("act.gold", { value: nf.format(rw.gold) })}  |  ${nf.format(rw.xp)} XP`;
     const meta = document.createElement("small");
-    meta.textContent = `${t("act.lootOdds", { pct: q.lootPct })}  ·  ${t("act.duration", { time: `${q.minutes}m` })}  ·  ${t("act.cost", { value: q.minutes })}`;
+    meta.textContent = `${t("act.lootOdds", { pct: q.lootPct })}  ·  ${t("act.duration", { time: `${questMinutes(q)}m` })}  ·  ${t("act.cost", { value: q.cost })}`;
     body.append(name, line, meta);
     list.append(el);
   }
@@ -128,6 +128,12 @@ async function persist() {
 
 async function onAction() {
   const now = Date.now();
+  if (ch.activity && !isFinished(ch, now)) {
+    if (ch.activity.type !== "guard" || !confirm(t("act.cancelAsk"))) return;
+    cancelGuard(ch);
+    await persist();
+    return paint();
+  }
   if (ch.activity) {
     const result = claimActivity(ch, now);
     if (!result) return;

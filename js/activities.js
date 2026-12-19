@@ -24,11 +24,13 @@ export function guardRates(post, level) {
   return { xp: round5(post.xpShare * xpForLevel(level)), gold: round5(post.gold * goldScale(level)) };
 }
 
-// Tavern quests: cost stamina equal to their minutes.
+// Tavern quests: the duration is always a tenth of the stamina cost (minutes = cost / 10).
 export const QUESTS = [
-  { id: "ashpeak", name: "Ashpeak Ruins", art: "assets/places/quest_ashpeak.webp", minutes: 25, xpShare: 0.2, gold: 60, lootPct: 28 },
-  { id: "stormfen", name: "Stormfen Catacombs", art: "assets/places/quest_stormfen.webp", minutes: 40, xpShare: 0.3, gold: 40, lootPct: 42 }
+  { id: "ashpeak", name: "Ashpeak Ruins", art: "assets/places/quest_ashpeak.webp", cost: 50, xpShare: 0.2, gold: 60, lootPct: 28 },
+  { id: "stormfen", name: "Stormfen Catacombs", art: "assets/places/quest_stormfen.webp", cost: 80, xpShare: 0.3, gold: 40, lootPct: 42 }
 ];
+
+export const questMinutes = (quest) => quest.cost / 10;
 
 export function questRewards(quest, level) {
   return { xp: round5(quest.xpShare * xpForLevel(level)), gold: round5(quest.gold * goldScale(level)) };
@@ -79,10 +81,10 @@ export function startQuest(ch, questId, now = Date.now(), rng = Math.random) {
   const quest = QUESTS.find((q) => q.id === questId);
   if (!quest || ch.activity) return "busy";
   const cur = staminaNow(ch, now);
-  if (cur < quest.minutes) return "noStamina";
-  setStamina(ch, cur - quest.minutes, now);
+  if (cur < quest.cost) return "noStamina";
+  setStamina(ch, cur - quest.cost, now);
   const rw = questRewards(quest, ch.level);
-  ch.activity = { type: "quest", id: quest.id, name: quest.name, startedAt: now, endsAt: now + quest.minutes * 60000, xp: rw.xp, gold: rw.gold, loot: rng() * 100 < quest.lootPct };
+  ch.activity = { type: "quest", id: quest.id, name: quest.name, startedAt: now, endsAt: now + questMinutes(quest) * 60000, xp: rw.xp, gold: rw.gold, loot: rng() * 100 < quest.lootPct };
   return "";
 }
 
@@ -101,6 +103,13 @@ export function addXp(ch, amount) {
 }
 
 // Pays out a finished activity. Returns a summary, or null if nothing is ready.
+// Abandons a running guard duty (no reward). Quests cannot be cancelled.
+export function cancelGuard(ch) {
+  if (!ch.activity || ch.activity.type !== "guard") return false;
+  ch.activity = null;
+  return true;
+}
+
 export function claimActivity(ch, now = Date.now(), rng = Math.random) {
   if (!isFinished(ch, now)) return null;
   const act = ch.activity;

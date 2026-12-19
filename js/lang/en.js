@@ -117,6 +117,8 @@ export default {
   "act.startGuard": "Start Guard",
   "act.startQuest": "Start Quest",
   "act.claim": "Collect reward",
+  "act.cancelGuard": "Cancel Guard",
+  "act.cancelAsk": "Cancel the guard duty? You will get no reward.",
   "act.busy": "You are busy with another task",
   "act.noStamina": "Not enough stamina",
   "act.full": "Stamina is already full",
