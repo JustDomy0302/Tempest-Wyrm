@@ -254,6 +254,7 @@ export function initShop({ show, onSave, toast, onClose }) {
       icon.hidden = !shop.icon;
       icon.src = shop.icon;
       $("#shop-scene-img").src = shop.scene;
+      $("#shop-scene-img").dataset.shop = shopId;
       $("#screen-shop").dataset.shop = id;
       $("#shop-debug").hidden = !/[?&]debug\b/.test(location.search);
       $("#shop-grid").scrollTop = 0;
