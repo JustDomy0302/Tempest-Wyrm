@@ -13,24 +13,24 @@ export const CLASS_IDS = ["warrior", "hunter", "necromancer", "druid"];
 
 const DATA = {
   warrior: {
-    start: { attack: 8, endurance: 9, critPct: 5, critDmgPct: 100, defensePct: 15 },
-    passive: { type: "rage", belowHpPct: 50, damageMult: 1.35 },
+    start: { attack: 9, endurance: 9, critPct: 12, critDmgPct: 100, defensePct: 18 },
+    passive: { type: "rage", belowHpPct: 50, damageMult: 1.5 },
     perAttack: 2, perStamina: 18
   },
   hunter: {
-    start: { attack: 12, endurance: 8, critPct: 15, critDmgPct: 120, defensePct: 5 },
-    passive: { type: "dodge", chancePct: 25 },
-    perAttack: 3, perStamina: 14
+    start: { attack: 10, endurance: 9, critPct: 13, critDmgPct: 120, defensePct: 5 },
+    passive: { type: "dodge", chancePct: 27 },
+    perAttack: 2, perStamina: 18
   },
   necromancer: {
-    start: { attack: 10, endurance: 10, critPct: 8, critDmgPct: 100, defensePct: 5 },
-    passive: { type: "lifesteal", pct: 25 },
-    perAttack: 3, perStamina: 13
+    start: { attack: 10, endurance: 11, critPct: 8, critDmgPct: 100, defensePct: 3 },
+    passive: { type: "lifesteal", pct: 28 },
+    perAttack: 4, perStamina: 8
   },
   druid: {
-    start: { attack: 10, endurance: 10, critPct: 8, critDmgPct: 100, defensePct: 5 },
-    passive: { type: "multihit", hits: 2, damageMult: 0.6 },
-    perAttack: 2, perStamina: 16
+    start: { attack: 11, endurance: 11, critPct: 12, critDmgPct: 100, defensePct: 8 },
+    passive: { type: "multihit", hits: 2, damageMult: 0.63 },
+    perAttack: 2, perStamina: 18
   }
 };
 

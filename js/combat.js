@@ -48,11 +48,11 @@ function attack(att, def, rng, log, dmgMult = 1) {
   let dmg = base * dmgMult;
   if (p.type === "rage" && att.hp < (att.f.maxHp * p.belowHpPct) / 100) dmg *= p.damageMult;
   if (roll(rng, att.f.critPct)) dmg *= att.f.critMult;
-  dmg *= 1 - def.f.defensePct / 100;
+  dmg = Math.max(1, Math.round(dmg * (1 - def.f.defensePct / 100))); // whole numbers only
   def.hp -= dmg;
-  log && log.push(`${att.f.classId} hits for ${dmg.toFixed(1)}`);
+  log && log.push(`${att.f.classId} hits for ${dmg}`);
 
-  if (p.type === "lifesteal") att.hp = Math.min(att.f.maxHp, att.hp + (dmg * p.pct) / 100);
+  if (p.type === "lifesteal") att.hp = Math.min(att.f.maxHp, att.hp + Math.round((dmg * p.pct) / 100));
   if (p.type === "dot") {
     // One dot per attacker at a time: a new hit refreshes it.
     def.dots = def.dots.filter((d) => d.source !== att);
