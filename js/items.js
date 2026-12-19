@@ -33,6 +33,12 @@ const WEAPON_ART = {
     ["Riveted Axe", "warrior_weapon_04"], ["Twin-Blade Axe", "warrior_weapon_05"], ["Knight's Longsword", "warrior_weapon_06"],
     ["Desert Scimitar", "warrior_weapon_07"], ["Serrated Cleaver", "warrior_weapon_08"], ["Runed Gladius", "warrior_weapon_09"],
     ["Crescent War Axe", "warrior_weapon_10"], ["Jagged Reaver", "warrior_weapon_11"], ["Runed Battle Axe", "warrior_weapon_12"]
+  ],
+  hunter: [
+    ["Worn Hunting Bow", "hunter_weapon_start"], ["Oak Hunting Bow", "hunter_weapon_02"], ["Darkwood Bow", "hunter_weapon_03"],
+    ["Ironbound Bow", "hunter_weapon_04"], ["Thornwood Bow", "hunter_weapon_05"], ["Bonegrip Bow", "hunter_weapon_06"],
+    ["Spiked Warbow", "hunter_weapon_07"], ["Bone-Plate Bow", "hunter_weapon_08"], ["Runed Steel Bow", "hunter_weapon_09"],
+    ["Elven Moonbow", "hunter_weapon_10"], ["Bladed Reflex Bow", "hunter_weapon_11"], ["Runed Stormbow", "hunter_weapon_12"]
   ]
 };
 const ARMOR_STYLE = { warrior: "Plate", hunter: "Leather", necromancer: "Bone", druid: "Bark" };
