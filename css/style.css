@@ -504,7 +504,7 @@ form .btn { margin-top: 14px; }
 .shop-tip p.bad { color: #ff7b7b; }
 .shop-tip .cost { display: flex; align-items: center; justify-content: center; gap: 6px; color: #f2c75c; font-weight: 700; font-size: 0.95rem; }
 .shop-tip .cost img { width: 16px; height: 16px; }
-#shop-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; padding: 8px 18px; background: rgba(6, 16, 34, 0.95); border: 1px solid var(--ice-dim); border-radius: 6px; color: var(--ice); font-weight: 700; z-index: 40; }
+#shop-toast, .act-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; padding: 8px 18px; background: rgba(6, 16, 34, 0.95); border: 1px solid var(--ice-dim); border-radius: 6px; color: var(--ice); font-weight: 700; z-index: 40; }
 .bag-slot.has img { width: 78%; height: 78%; object-fit: contain; }
 .bag-slot.has { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; background-image: url("../assets/ui/shop/slot_basic.webp"); }
 .bag-slot.has.epic { background-image: url("../assets/ui/shop/slot_epic.webp"); }
@@ -544,3 +544,44 @@ form .btn { margin-top: 14px; }
 .inv-detail .note { margin: 2px 0; min-height: 1em; font-size: 0.85rem; color: #ffb36b; }
 .inv-detail .pick { margin: 0 0 8px; color: #ffd36a; }
 .inv-detail .actions { display: flex; justify-content: center; gap: 8px; }
+
+/* ---------- Town Guard / Tavern ---------- */
+#screen-guard, #screen-tavern { max-width: 1100px; }
+.act-main { gap: 12px; }
+.act-list { display: flex; flex-direction: column; gap: 10px; padding: 10px; background: rgba(6, 14, 28, 0.7); border: 2px solid #26405f; }
+.act-card {
+  display: grid; grid-template-columns: 34% 1fr; gap: 12px; align-items: center; text-align: left; cursor: pointer; color: var(--ink);
+  padding: 8px; background: rgba(12, 28, 52, 0.85); border: 2px solid #28486d; border-radius: 6px; font: inherit;
+}
+.act-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid #3b5f88; border-radius: 3px; }
+.act-card .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.act-card strong { font-size: 1.1rem; }
+.act-card .chip { align-self: flex-start; padding: 2px 8px; background: rgba(0, 0, 0, 0.4); color: #f2c75c; font-size: 0.9rem; border-radius: 3px; }
+.act-card .reward { color: #f2c75c; }
+.act-card small { color: #7fe0cf; line-height: 1.35; }
+.act-card:hover { filter: brightness(1.15); }
+.act-card.selected { border-color: #4ec3ff; box-shadow: 0 0 14px rgba(78, 195, 255, 0.55), inset 0 0 12px rgba(78, 195, 255, 0.25); background: rgba(14, 50, 84, 0.9); }
+.act-slider { position: relative; padding: 26px 14px 10px; background: rgba(6, 14, 28, 0.7); border: 2px solid #26405f; }
+.act-slider .row { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--ice); }
+.act-slider input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; }
+.act-slider input[type=range]::-webkit-slider-runnable-track { height: 14px; background: linear-gradient(90deg, #2a8fd8, #1b5a95); border: 2px solid #3b6a99; border-radius: 8px; }
+.act-slider input[type=range]::-moz-range-track { height: 10px; background: linear-gradient(90deg, #2a8fd8, #1b5a95); border: 2px solid #3b6a99; border-radius: 8px; }
+.act-slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; margin-top: -9px; background: linear-gradient(#bfeaff, #4aa6e6); border: 2px solid #fff; border-radius: 5px; box-shadow: 0 0 8px rgba(120, 210, 255, 0.9); }
+.act-slider input[type=range]::-moz-range-thumb { width: 14px; height: 24px; background: linear-gradient(#bfeaff, #4aa6e6); border: 2px solid #fff; border-radius: 5px; }
+.hours-bubble { position: absolute; top: 4px; transform: translateX(-50%); margin-left: 0; padding: 1px 10px; font-weight: 700; background: #0e2a48; border: 1px solid #4ec3ff; border-radius: 4px; pointer-events: none; }
+.act-slider .row { position: relative; }
+.act-slider .total { margin: 10px 0 0; text-align: center; color: #f2c75c; font-weight: 700; }
+.act-status { margin: 0; padding: 10px; text-align: center; background: rgba(6, 14, 28, 0.6); border-top: 1px solid #26405f; border-bottom: 1px solid #26405f; }
+.act-stamina { padding: 10px 12px; background: rgba(6, 14, 28, 0.7); border: 2px solid #26405f; }
+.act-stamina .label { display: block; margin-bottom: 6px; color: var(--ice); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.act-stamina .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.act-stamina .btn.small { min-width: 150px; gap: 8px; white-space: nowrap; }
+.act-stamina .btn small { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; }
+.act-stamina .btn small img { width: 16px; height: 16px; }
+.tavern-img { object-position: 20% 50% !important; }
+@media (max-width: 760px) {
+  .act-card { grid-template-columns: 36% 1fr; }
+  .act-card strong { font-size: 1rem; }
+  .act-stamina .row { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) { .shop-scene > img[src*="townguard"] { object-position: 50% 88%; } }

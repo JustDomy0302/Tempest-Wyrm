@@ -5,6 +5,7 @@ import { getClass } from "./classes.js";
 import { portraitUrl } from "./races.js";
 import { computeStats, xpForLevel } from "./stats.js";
 import { initShop } from "./shop.js";
+import { initPlaces } from "./places.js";
 import { BAG_SIZE } from "./items.js";
 import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js";
 
@@ -379,10 +380,14 @@ export function initGame({ show, onMenu, onSave }) {
     onClose: () => { renderCity(ch); show("city"); }
   });
 
+  const places = initPlaces({ show, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
+
   $("#loc-list").addEventListener("click", (event) => {
     const loc = event.target.closest(".loc");
     if (!loc) return;
     if (ch && (loc.dataset.loc === "weapon" || loc.dataset.loc === "magic")) shop.open(ch, loc.dataset.loc);
+    else if (ch && loc.dataset.loc === "townguard") places.openGuard(ch);
+    else if (ch && loc.dataset.loc === "tavern") places.openTavern(ch);
     else toast(t("city.soon"));
   });
 

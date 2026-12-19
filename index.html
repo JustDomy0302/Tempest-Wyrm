@@ -236,6 +236,70 @@
       <p id="shop-toast" class="toast" role="status" hidden></p>
     </section>
 
+    <!-- Town Guard -->
+    <section id="screen-guard" class="screen wide" hidden>
+      <div class="panel shop-panel">
+        <h2 class="ribbon shop-title"><span data-i18n="loc.townguard"></span></h2>
+        <div class="shop-body">
+          <div class="shop-scene">
+            <img src="assets/places/townguard.webp" alt="">
+            <div class="shop-money">
+              <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b class="js-gold"></b></span>
+              <span class="coin"><img src="assets/ui/icons/coin_tempest.webp" alt="Tempest Coin"><b class="js-tempest"></b></span>
+            </div>
+          </div>
+          <div class="shop-main act-main">
+            <div id="guard-list" class="act-list"></div>
+            <div class="act-slider">
+              <div class="row"><span>1H</span><input type="range" id="guard-hours" min="1" max="10" step="1" value="6"><span>10H</span></div>
+              <output id="guard-hours-out" class="hours-bubble"></output>
+              <p id="guard-total" class="total"></p>
+            </div>
+            <p id="guard-status" class="act-status"></p>
+            <div class="char-actions shop-actions">
+              <button type="button" class="btn primary" id="guard-action"></button>
+              <button type="button" class="btn" id="guard-close" data-i18n="char.close"></button>
+            </div>
+            <button type="button" class="link" id="guard-debug" hidden>Finish now (test)</button>
+          </div>
+        </div>
+      </div>
+      <p class="toast act-toast" role="status" hidden></p>
+    </section>
+
+    <!-- Tavern & Quests -->
+    <section id="screen-tavern" class="screen wide" hidden>
+      <div class="panel shop-panel">
+        <h2 class="ribbon shop-title"><span data-i18n="loc.tavern"></span></h2>
+        <div class="shop-body">
+          <div class="shop-scene">
+            <img src="assets/places/tavern.webp" alt="" class="tavern-img">
+            <div class="shop-money">
+              <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b class="js-gold"></b></span>
+              <span class="coin"><img src="assets/ui/icons/coin_tempest.webp" alt="Tempest Coin"><b class="js-tempest"></b></span>
+            </div>
+          </div>
+          <div class="shop-main act-main">
+            <div class="act-stamina">
+              <span class="label" data-i18n="act.stamina"></span>
+              <div class="row">
+                <div class="bar" id="tavern-bar"><i class="fill"></i><span class="bar-text"></span></div>
+                <button type="button" class="btn small" id="tavern-refill"><span data-i18n="act.refill"></span><small><img src="assets/ui/icons/coin_tempest.webp" alt=""><b id="tavern-refill-cost"></b></small></button>
+              </div>
+            </div>
+            <div id="quest-list" class="act-list"></div>
+            <p id="tavern-status" class="act-status"></p>
+            <div class="char-actions shop-actions">
+              <button type="button" class="btn primary" id="tavern-action"></button>
+              <button type="button" class="btn" id="tavern-close" data-i18n="char.close"></button>
+            </div>
+            <button type="button" class="link" id="tavern-debug" hidden>Finish now (test)</button>
+          </div>
+        </div>
+      </div>
+      <p class="toast act-toast" role="status" hidden></p>
+    </section>
+
     <!-- Error -->
     <section id="screen-error" class="screen" hidden>
       <div class="panel narrow">

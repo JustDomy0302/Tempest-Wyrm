@@ -189,3 +189,11 @@ export function bonusesFromItems(items) {
 }
 
 export { CLASS_IDS };
+
+// A random gear drop for a character (quest loot): the newest tier the level allows, always their class.
+export function lootItem(character, rng = Math.random) {
+  const tiers = tiersForLevel(character.level);
+  const reqLevel = tiers[tiers.length - 1] || 1;
+  const slot = GEAR_SLOTS[Math.floor(rng() * GEAR_SLOTS.length)];
+  return makeGear(rng, character.classId, slot, reqLevel, rng() < 0.2 ? "epic" : "basic");
+}
