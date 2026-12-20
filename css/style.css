@@ -522,8 +522,11 @@ form .btn { margin-top: 14px; }
   .shop-panel .ribbon { font-size: 1.15rem; white-space: nowrap; padding-left: 22px; padding-right: 22px; }
   .shop-scene { min-height: 0; aspect-ratio: 2.1; }
   .shop-money { position: relative; left: auto; bottom: auto; margin: 0 auto; min-width: 0; width: 100%; padding: 10px 20px; font-size: 1.15rem; border-radius: 0; background-size: 100% 100%; }
-  .shop-scene { display: flex; flex-direction: column-reverse; aspect-ratio: auto; }
+  .shop-scene { display: flex; flex-direction: column; aspect-ratio: auto; margin-top: -6px; }
   .shop-scene > img { position: relative; inset: auto; height: 34vw; min-height: 120px; width: 100%; }
+  #screen-guard .shop-scene, #screen-tavern .shop-scene { display: block; position: relative; aspect-ratio: 1210 / 800; margin-bottom: 4px; }
+  #screen-guard .shop-scene > picture > img, #screen-tavern .shop-scene > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+  #screen-guard .shop-money, #screen-tavern .shop-money { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); width: 78%; margin: 0; padding: 8px 14px; font-size: 1.05rem; background-image: url("../assets/ui/shop/plate_currency.webp"); }
   .shop-grid { gap: 22px 10px; padding: 6px 4% 10px; }
   .shop-main.inv .shop-grid { gap: 8px; padding: 6px 22px; max-height: 58vh; }
 }
@@ -578,10 +581,18 @@ form .btn { margin-top: 14px; }
 .act-stamina .btn.small { min-width: 150px; gap: 8px; white-space: nowrap; }
 .act-stamina .btn small { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; }
 .act-stamina .btn small img { width: 16px; height: 16px; }
-.tavern-img { object-position: 20% 50% !important; }
+.shop-scene picture { display: contents; }
+.tavern-img { object-position: 50% 100% !important; }
+#screen-guard .shop-scene > picture > img, #screen-tavern .shop-scene > picture > img { object-position: 50% 100%; }
+#screen-guard .shop-money, #screen-tavern .shop-money { left: 50%; transform: translateX(-50%); bottom: 12px; width: min(88%, 420px); }
 @media (max-width: 760px) {
   .act-card { grid-template-columns: 36% 1fr; }
   .act-card strong { font-size: 1rem; }
   .act-stamina .row { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) { .shop-scene > img[src*="townguard"] { object-position: 50% 88%; } }
+
+@media (min-width: 820px) {
+  #screen-guard .shop-body, #screen-tavern .shop-body { grid-template-columns: 1.3fr 1fr; }
+  #screen-guard .shop-scene, #screen-tavern .shop-scene { min-height: 0; }
+}
