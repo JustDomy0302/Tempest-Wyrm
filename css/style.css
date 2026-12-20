@@ -658,3 +658,11 @@ form .btn { margin-top: 14px; }
 @media (min-width: 820px) {
   #screen-shop .shop-scene { align-self: start; aspect-ratio: 412 / 583; min-height: 0; }
 }
+.shop-box.fixed { display: flex; flex-direction: column; box-sizing: border-box; }
+.shop-box.fixed .shop-area { flex: 1; min-height: 0; }
+.shop-box.fixed .shop-grid { height: 100%; max-height: none !important; overflow-y: auto; box-sizing: border-box; }
+
+/* character screen: Stats and Inventory share one cell so the window keeps one size when switching */
+.char-right { display: grid; }
+.char-right > #char-stats, .char-right > #char-inv { grid-area: 1 / 1; min-width: 0; }
+.char-right > #char-stats[hidden], .char-right > #char-inv[hidden] { display: block !important; visibility: hidden; pointer-events: none; }

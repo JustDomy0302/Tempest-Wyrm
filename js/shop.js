@@ -114,6 +114,9 @@ function paintMoney() {
 function paint() {
   hideTip();
   const inv = tab === "inventory";
+  const boxEl = $(".shop-box");
+  // The Inventory tab keeps exactly the height of the Shop tab (the bag scrolls inside), so the window never grows.
+  const shopH = !inv ? 0 : boxEl.classList.contains("fixed") ? boxEl.offsetHeight : boxEl.offsetHeight;
   paintMoney();
   for (const b of document.querySelectorAll(".shop-tab")) b.classList.toggle("active", b.dataset.tab === tab);
   $("#shop-refresh").hidden = inv;
@@ -123,6 +126,9 @@ function paint() {
   $(".shop-main").classList.toggle("inv", inv);
 
   const grid = $("#shop-grid");
+  const box = boxEl;
+  if (!inv) { box.style.height = ""; box.classList.remove("fixed"); }
+  else if (!box.classList.contains("fixed")) { box.style.height = `${shopH}px`; box.classList.add("fixed"); }
   grid.replaceChildren();
   if (inv) {
     const bag = ch.bag || [];
