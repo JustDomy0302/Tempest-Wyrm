@@ -113,9 +113,11 @@ function paintTavern() {
     const line = document.createElement("span");
     line.className = "reward";
     line.textContent = `${t("act.gold", { value: nf.format(rw.gold) })}  |  ${nf.format(rw.xp)} XP`;
-    const meta = document.createElement("small");
-    meta.textContent = `${t("act.lootOdds", { pct: q.lootPct })}  ·  ${t("act.duration", { time: `${questMinutes(q)}m` })}  ·  ${t("act.cost", { value: q.cost })}`;
-    body.append(name, line, meta);
+    const odds = document.createElement("small");
+    odds.textContent = t("act.lootOdds", { pct: q.lootPct });
+    const dur = document.createElement("small");
+    dur.textContent = `${t("act.duration", { time: `${questMinutes(q)}m` })}  ·  ${t("act.cost", { value: q.cost })}`;
+    body.append(name, line, odds, dur);
     list.append(el);
   }
   paintMoney();

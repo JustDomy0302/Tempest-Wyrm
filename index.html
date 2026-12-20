@@ -303,23 +303,26 @@
     </section>
 
     <!-- Tavern & Quests -->
-    <section id="screen-tavern" class="screen wide" hidden>
-      <div class="panel shop-panel">
-        <h2 class="ribbon shop-title"><span data-i18n="loc.tavern"></span></h2>
-        <div class="shop-body">
-          <div class="shop-scene">
-            <picture><source media="(max-width: 760px)" srcset="assets/places/tavern_m.webp"><img src="assets/places/tavern.webp" alt="" class="tavern-img"></picture>
+    <section id="screen-tavern" class="screen wide gw-screen" hidden>
+      <div class="gw-window">
+        <h2 class="gw-title" data-i18n="loc.tavern"></h2>
+        <div class="gw-body">
+          <div class="gw-pic wide">
+            <img src="assets/places/tavern.webp" alt="" class="tavern-img">
             <div class="shop-money">
               <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b class="js-gold"></b></span>
               <span class="coin"><img src="assets/ui/icons/coin_tempest.webp" alt="Tempest Coin"><b class="js-tempest"></b></span>
             </div>
           </div>
-          <div class="shop-main act-main">
-            <div class="act-stamina">
+          <div class="gw-main act-main">
+            <div class="gw-stamina">
               <span class="label" data-i18n="act.stamina"></span>
-              <div class="row">
-                <div class="bar" id="tavern-bar"><i class="fill"></i><span class="bar-text"></span></div>
-                <button type="button" class="btn small" id="tavern-refill"><span data-i18n="act.refill"></span><small><img src="assets/ui/icons/coin_tempest.webp" alt=""><b id="tavern-refill-cost"></b></small></button>
+              <div class="gw-sbar-row">
+                <div class="gw-sbar" id="tavern-bar"><i class="fill"></i><img class="frame" src="assets/ui/gw/tv_barframe.webp" alt=""><span class="bar-text"></span></div>
+                <div class="gw-refill">
+                  <button type="button" class="btn small" id="tavern-refill"><span data-i18n="act.refill"></span></button>
+                  <span class="gw-cost"><img src="assets/ui/icons/coin_tempest.webp" alt=""><b id="tavern-refill-cost"></b></span>
+                </div>
               </div>
             </div>
             <div id="quest-list" class="act-list"></div>
