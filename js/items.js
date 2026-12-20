@@ -45,6 +45,12 @@ const WEAPON_ART = {
     ["Crow Skull Staff", "necromancer_weapon_04"], ["Crystal Femur", "necromancer_weapon_05"], ["Grave Scythe", "necromancer_weapon_06"],
     ["Fanged Skull Staff", "necromancer_weapon_07"], ["Horned Skull Staff", "necromancer_weapon_08"], ["Hand of the Grave", "necromancer_weapon_09"],
     ["Spine Reaper", "necromancer_weapon_10"], ["Lich Warden Staff", "necromancer_weapon_11"], ["Soul Harvester", "necromancer_weapon_12"]
+  ],
+  druid: [
+    ["Gnarled Staff", "druid_weapon_start"], ["Birchstone Staff", "druid_weapon_02"], ["Sprout Crystal Staff", "druid_weapon_03"],
+    ["Antler Amber Staff", "druid_weapon_04"], ["Stormwire Staff", "druid_weapon_05"], ["Acorn Crystal Staff", "druid_weapon_06"],
+    ["Frostbirch Staff", "druid_weapon_07"], ["Clover Bloom Staff", "druid_weapon_08"], ["Bramble Ruby Staff", "druid_weapon_09"],
+    ["Verdant Gem Staff", "druid_weapon_10"], ["Runed Antler Staff", "druid_weapon_11"], ["Staff of the Elder Grove", "druid_weapon_12"]
   ]
 };
 const ARMOR_STYLE = { warrior: "Plate", hunter: "Leather", necromancer: "Bone", druid: "Bark" };
