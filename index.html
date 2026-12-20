@@ -196,6 +196,32 @@
     </section>
 
     <!-- Weapon Shop / Magic Shop -->
+    <section id="screen-fight" class="screen wide" hidden>
+      <div class="fight" id="fight">
+        <div class="fight-bg" id="fight-bg"></div>
+        <h2 class="ribbon fight-title" id="fight-title"></h2>
+        <div class="fight-win" id="fight-result" hidden><span id="fight-result-text"></span></div>
+        <div class="fight-side left">
+          <div class="ring" id="ring-a"><img id="fight-img-a" alt=""><div class="ring-hp"><i></i><b></b></div><div class="floaters"></div></div>
+          <div class="fstats" id="fstats-a"></div>
+        </div>
+        <div class="fight-center" id="fight-center">
+          <div class="rewards" id="fight-rewards" hidden>
+            <h3 class="ribbon small" data-i18n="fight.rewards"></h3>
+            <p class="sub" data-i18n="fight.base"></p>
+            <div class="rw-row" id="rw-base"></div>
+            <p class="sub" id="rw-bonus-t" data-i18n="fight.bonus"></p>
+            <div class="rw-row" id="rw-bonus"></div>
+          </div>
+          <button type="button" class="btn primary" id="fight-btn"></button>
+        </div>
+        <div class="fight-side right">
+          <div class="ring enemy" id="ring-b"><img id="fight-img-b" alt=""><div class="ring-hp"><i></i><b></b></div><div class="floaters"></div></div>
+          <div class="fstats" id="fstats-b"></div>
+        </div>
+        <div class="proj" id="fight-proj" hidden><img alt=""></div>
+      </div>
+    </section>
     <section id="screen-shop" class="screen wide" hidden>
       <div class="panel shop-panel">
         <h2 class="ribbon shop-title"><img id="shop-icon" alt="" hidden><span id="shop-title"></span></h2>

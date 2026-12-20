@@ -31,8 +31,14 @@ export function buildFighter(classId, level, attackShare = 0.5) {
   };
 }
 
-function newState(f) {
-  return { f, hp: f.maxHp, dots: [] }; // dots: effects running on this fighter
+function newState(f, side) {
+  return { f, side, hp: f.maxHp, dots: [] }; // dots: effects running on this fighter
+}
+
+// Structured fight log (only built when a log array is passed): the UI replays these events.
+function ev(log, type, att, def, extra = {}) {
+  const [a, b] = att.side === "a" ? [att, def] : [def, att];
+  log.push({ type, side: att.side, hpA: Math.max(0, Math.round(a.hp)), hpB: Math.max(0, Math.round(b.hp)), ...extra });
 }
 
 const roll = (rng, pct) => rng() * 100 < pct;
@@ -40,19 +46,24 @@ const roll = (rng, pct) => rng() * 100 < pct;
 // One hit (dmgMult scales the whole hit, used by the multihit passive): dodge, rage, crit, defense, then the passive effects.
 function attack(att, def, rng, log, dmgMult = 1) {
   if (roll(rng, def.f.dodgePct)) {
-    log && log.push(`${def.f.classId} dodges`);
+    log && ev(log, "dodge", att, def);
     return;
   }
   const p = att.f.passive;
   const base = att.f.damage * (1 + (rng() * 2 - 1) * COMBAT.damageSpread);
   let dmg = base * dmgMult;
   if (p.type === "rage" && att.hp < (att.f.maxHp * p.belowHpPct) / 100) dmg *= p.damageMult;
-  if (roll(rng, att.f.critPct)) dmg *= att.f.critMult;
+  const crit = roll(rng, att.f.critPct);
+  if (crit) dmg *= att.f.critMult;
   dmg = Math.max(1, Math.round(dmg * (1 - def.f.defensePct / 100))); // whole numbers only
   def.hp -= dmg;
-  log && log.push(`${att.f.classId} hits for ${dmg}`);
+  let heal = 0;
+  if (p.type === "lifesteal") {
+    heal = Math.min(att.f.maxHp - att.hp, Math.round((dmg * p.pct) / 100));
+    att.hp += heal;
+  }
+  log && ev(log, "hit", att, def, { dmg, crit, heal });
 
-  if (p.type === "lifesteal") att.hp = Math.min(att.f.maxHp, att.hp + Math.round((dmg * p.pct) / 100));
   if (p.type === "dot") {
     // One dot per attacker at a time: a new hit refreshes it.
     def.dots = def.dots.filter((d) => d.source !== att);
@@ -61,9 +72,11 @@ function attack(att, def, rng, log, dmgMult = 1) {
 }
 
 // End-of-round tick: effects hurt their target (defense applies).
-function tickDots(target) {
+function tickDots(target, log) {
   for (const d of target.dots) {
-    target.hp -= d.tick * (1 - target.f.defensePct / 100);
+    const dmg = d.tick * (1 - target.f.defensePct / 100);
+    target.hp -= dmg;
+    if (log) log.push({ type: "dot", side: target.side, dmg: Math.round(dmg), hpOf: target.side, hp: Math.max(0, Math.round(target.hp)) });
     d.left -= 1;
   }
   target.dots = target.dots.filter((d) => d.left > 0);
@@ -71,8 +84,8 @@ function tickDots(target) {
 
 // Plays a fight. Returns { winner: 'a' | 'b' | 'draw', rounds, hpA, hpB }
 export function fight(fa, fb, rng = Math.random, log = null) {
-  const a = newState(fa);
-  const b = newState(fb);
+  const a = newState(fa, "a");
+  const b = newState(fb, "b");
   const aFirst = rng() < 0.5;
   for (let round = 1; round <= COMBAT.maxRounds; round++) {
     const order = aFirst ? [[a, b], [b, a]] : [[b, a], [a, b]];
@@ -82,11 +95,31 @@ export function fight(fa, fb, rng = Math.random, log = null) {
       for (let h = 0; h < hits && def.hp > 0; h++) attack(att, def, rng, log, mult);
       if (def.hp <= 0) return { winner: def === a ? "b" : "a", rounds: round, hpA: a.hp, hpB: b.hp };
     }
-    tickDots(a);
-    tickDots(b);
+    tickDots(a, log);
+    tickDots(b, log);
     if (a.hp <= 0 && b.hp <= 0) return { winner: "draw", rounds: round, hpA: a.hp, hpB: b.hp };
     if (a.hp <= 0) return { winner: "b", rounds: round, hpA: a.hp, hpB: b.hp };
     if (b.hp <= 0) return { winner: "a", rounds: round, hpA: a.hp, hpB: b.hp };
   }
   return { winner: "draw", rounds: COMBAT.maxRounds, hpA: a.hp, hpB: b.hp };
+}
+
+// The player as a fighter, from the character sheet (gear included).
+export function fighterFromCharacter(character, cls, stats) {
+  return {
+    classId: cls.id,
+    maxHp: stats.hp,
+    damage: stats.damage,
+    critPct: stats.critPct,
+    critMult: stats.critMultiplier,
+    defensePct: stats.defensePct,
+    dodgePct: cls.passive.type === "dodge" ? clamp(cls.passive.chancePct, 0, RULES.caps.dodgePct) : 0,
+    passive: cls.passive
+  };
+}
+
+// A quest enemy: a class-shaped fighter of the player's level, weakened by `power` (0.8 = 20% weaker).
+export function makeEnemy(classId, level, power = 0.8) {
+  const f = buildFighter(classId, Math.max(1, level), 0.5);
+  return { ...f, maxHp: Math.max(1, Math.round(f.maxHp * power)), damage: Math.max(1, Math.round(f.damage * power)) };
 }

@@ -5,6 +5,7 @@ import {
   guardRates, questRewards, questMinutes, cancelGuard, ensureActivityState, staminaNow, refillStamina,
   startGuard, startQuest, claimActivity, isFinished, timeLeft, formatDuration
 } from "./activities.js";
+import { initFight, enemyFor } from "./fight.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -13,6 +14,7 @@ let ch = null;
 let saveFn = async () => {};
 let toTown = () => {};
 let showFn = () => {};
+let fightApi = null;
 let screen = "guard"; // "guard" | "tavern"
 let post = GUARD_POSTS[1].id;
 let quest = QUESTS[1].id;
@@ -135,6 +137,17 @@ async function onAction() {
     return paint();
   }
   if (ch.activity) {
+    if (ch.activity.type === "quest") {
+      const q = QUESTS.find((x) => x.id === ch.activity.id) || QUESTS[0];
+      const act = ch.activity;
+      const { won } = await fightApi.play({
+        character: ch, title: q.name.toUpperCase(), bg: q.bg || q.art,
+        enemy: { ...enemyFor(q.id, QUESTS.indexOf(q)), name: q.name },
+        rewards: { xp: act.xp, gold: act.gold, loot: act.loot }
+      });
+      showFn("tavern");
+      if (!won) { ch.activity = null; await persist(); say(t("fight.noRewards")); return paint(); }
+    }
     const result = claimActivity(ch, now);
     if (!result) return;
     await persist();
@@ -172,6 +185,7 @@ export function initPlaces({ show, onSave, onClose }) {
   saveFn = onSave;
   toTown = onClose;
   showFn = show;
+  fightApi = initFight({ show });
   $("#guard-hours").addEventListener("input", paintGuard);
   $("#guard-action").addEventListener("click", onAction);
   $("#tavern-action").addEventListener("click", onAction);

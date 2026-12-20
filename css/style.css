@@ -596,3 +596,60 @@ form .btn { margin-top: 14px; }
   #screen-guard .shop-body, #screen-tavern .shop-body { grid-template-columns: 1.3fr 1fr; }
   #screen-guard .shop-scene, #screen-tavern .shop-scene { min-height: 0; }
 }
+
+/* ---------- fight screen ---------- */
+#screen-fight { padding: 0; max-width: none; }
+.fight { position: relative; min-height: min(100vh, 860px); display: grid; grid-template-columns: 1fr minmax(260px, 340px) 1fr; grid-template-rows: auto 1fr; align-items: center; justify-items: center; gap: 10px 20px; padding: 70px 4vw 30px; overflow: hidden; border: 2px solid #1f3350; border-radius: 6px; }
+.fight-bg { position: absolute; inset: 0; background: #0a1220 center / cover no-repeat; filter: saturate(0.9) brightness(0.62) blur(1px); transform: scale(1.04); }
+.fight-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 40%, rgba(2, 8, 20, 0.7)); }
+.fight > * { position: relative; }
+.fight > .fight-bg { position: absolute; }
+.fight-title { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 3; margin: 0; }
+.fight-side { grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 2; }
+.fight-side.left { grid-column: 1; } .fight-side.right { grid-column: 3; }
+.fight-center { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; align-self: stretch; z-index: 2; padding-bottom: 6px; }
+.ring { position: relative; width: min(30vw, 300px); aspect-ratio: 1; border-radius: 50%; padding: 5%; background: conic-gradient(from 20deg, #5fd0ff, #1f5fa8, #9be6ff, #1f5fa8, #5fd0ff); box-shadow: 0 0 22px rgba(80, 190, 255, 0.55), inset 0 0 12px #021; }
+.ring > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: #0a1626; display: block; transition: filter 0.6s; }
+.ring.enemy { background: conic-gradient(from 20deg, #6a7d96, #2c3a4e, #9fb0c4, #2c3a4e, #6a7d96); box-shadow: 0 0 18px rgba(120, 170, 220, 0.35); }
+.ring.dead { filter: grayscale(1) brightness(0.65); }
+.ring.hit { animation: shake 0.25s; }
+.ring.lunge-r { animation: lunge-r 0.35s; } .ring.lunge-l { animation: lunge-l 0.35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes lunge-r { 40% { transform: translateX(30px) scale(1.05); } }
+@keyframes lunge-l { 40% { transform: translateX(-30px) scale(1.05); } }
+.ring-hp { position: absolute; left: 14%; right: 14%; bottom: -3%; height: 26px; border-radius: 13px; background: #07121f; border: 2px solid #9be6ff; overflow: hidden; }
+.ring-hp i { position: absolute; inset: 0 auto 0 0; width: 100%; background: linear-gradient(#4db8ff, #1a6fc4); transition: width 0.35s; }
+.ring.enemy .ring-hp { border-color: #8aa0b8; } .ring.enemy .ring-hp i { background: linear-gradient(#e0605a, #a02a2a); }
+.ring-hp b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.95rem; color: #fff; text-shadow: 0 1px 3px #000; }
+.fstats { padding: 10px 18px; min-width: 170px; background: rgba(10, 24, 44, 0.82); border: 2px solid #3b6ea5; border-radius: 6px; line-height: 1.5; font-weight: 700; box-shadow: 0 0 10px rgba(80, 170, 255, 0.35); }
+.floaters { position: absolute; inset: 0; pointer-events: none; }
+.floater { position: absolute; left: 50%; top: 35%; transform: translateX(-50%); font: 800 1.7rem var(--font); color: #fff; text-shadow: 0 2px 4px #000, 0 0 8px #000; animation: floatup 1s forwards; white-space: nowrap; }
+.floater.crit { color: #ffd23f; font-size: 2.4rem; } .floater.heal { color: #6fe08a; } .floater.dodge { color: #9be6ff; font-size: 1.4rem; }
+@keyframes floatup { to { transform: translate(-50%, -70px); opacity: 0; } }
+.fight-win { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 4; font: 900 clamp(3rem, 8vw, 5.5rem) var(--font); letter-spacing: 0.06em; color: #dff3ff; text-shadow: 0 0 18px #3fb4ff, 0 4px 0 #1b3a63; padding: 0 50px; background: linear-gradient(90deg, transparent, rgba(20, 50, 90, 0.8), transparent); }
+.fight-win.lose { color: #c8d0da; text-shadow: 0 0 14px #888, 0 4px 0 #333; }
+.rewards { width: 100%; padding: 14px 14px 26px; background: rgba(12, 28, 50, 0.9); border: 2px solid #3b6ea5; border-radius: 8px; text-align: center; box-shadow: 0 0 18px rgba(80, 170, 255, 0.4); }
+.rewards .ribbon.small { font-size: 1rem; margin: -30px auto 6px; width: max-content; padding: 6px 28px; }
+.rewards .sub { margin: 6px 0; letter-spacing: 0.08em; font-size: 0.85rem; color: #cfe3f7; }
+.rw-row { display: flex; gap: 12px; justify-content: center; margin-bottom: 8px; }
+.rw { position: relative; width: 84px; height: 84px; display: grid; place-items: center; background: rgba(5, 14, 28, 0.9); border: 2px solid #35618f; border-radius: 6px; }
+.rw img { width: 70%; height: 70%; object-fit: contain; }
+.rw span { position: absolute; right: 6px; bottom: 2px; font-weight: 800; text-shadow: 0 2px 3px #000; }
+.rw.xp { font-size: 2rem; color: #ffd36a; }
+.proj { position: absolute; z-index: 5; width: 64px; height: 64px; pointer-events: none; transition: left 0.32s linear, top 0.32s linear; }
+.proj img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 760px) {
+  .fight { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; align-items: start; padding: 60px 10px 24px; min-height: calc(100vh - 20px); gap: 14px 8px; }
+  .fight-side.left { grid-column: 1; grid-row: 2; } .fight-side.right { grid-column: 2; grid-row: 2; }
+  .fight-center { grid-column: 1 / 3; grid-row: 3; align-self: end; }
+  .ring { width: 40vw; }
+  .fstats { min-width: 0; width: 100%; padding: 6px 8px; font-size: 0.8rem; }
+  .fight-win { top: 44px; font-size: 3rem; }
+  .fight-title { font-size: 0.9rem; }
+  .rw { width: 70px; height: 70px; }
+}
+.fight { min-height: calc(100vh - 30px); }
+.fight-win { top: 78px; }
+.rw.xp { font-size: 2.1rem; padding-bottom: 14px; }
+.rw.xp span { left: 0; right: 0; width: 100%; text-align: center; font-size: 0.8rem; bottom: 3px; color: #fff; }
+@media (max-width: 760px) { .fight-win { top: 62px; } .fight-title { max-width: 94%; overflow: hidden; } }
