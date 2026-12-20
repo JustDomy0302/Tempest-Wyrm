@@ -666,3 +666,8 @@ form .btn { margin-top: 14px; }
 .char-right { display: grid; }
 .char-right > #char-stats, .char-right > #char-inv { grid-area: 1 / 1; min-width: 0; }
 .char-right > #char-stats[hidden], .char-right > #char-inv[hidden] { display: block !important; visibility: hidden; pointer-events: none; }
+
+/* shops: currency plate centered at the bottom of the picture (web); phone keeps the strip below the picture */
+@media (min-width: 761px) {
+  #screen-shop .shop-money { left: 50%; transform: translateX(-50%); bottom: 12px; width: min(88%, 380px); min-width: 0; }
+}
