@@ -653,3 +653,8 @@ form .btn { margin-top: 14px; }
 .rw.xp { font-size: 2.1rem; padding-bottom: 14px; }
 .rw.xp span { left: 0; right: 0; width: 100%; text-align: center; font-size: 0.8rem; bottom: 3px; color: #fff; }
 @media (max-width: 760px) { .fight-win { top: 62px; } .fight-title { max-width: 94%; overflow: hidden; } }
+
+/* shop picture: fixed size, never follows the height of the Shop / Inventory tab */
+@media (min-width: 820px) {
+  #screen-shop .shop-scene { align-self: start; aspect-ratio: 412 / 583; min-height: 0; }
+}
