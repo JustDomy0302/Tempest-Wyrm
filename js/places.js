@@ -162,6 +162,8 @@ async function onAction() {
   }
   const problem = screen === "guard" ? startGuard(ch, post, Number($("#guard-hours").value), now) : startQuest(ch, quest, now);
   if (problem) return say(t(problem === "noStamina" ? "act.noStamina" : "act.busy"));
+  // TEST switch (Tavern): the quest is finished right away, so no waiting while testing the fights.
+  if (screen === "tavern" && ch.activity && $("#tavern-instant").checked) ch.activity.endsAt = Date.now();
   await persist();
   paint();
 }
@@ -188,6 +190,9 @@ export function initPlaces({ show, onSave, onClose }) {
   toTown = onClose;
   showFn = show;
   fightApi = initFight({ show });
+  const inst = $("#tavern-instant");
+  try { inst.checked = localStorage.getItem("tw_instant_quests") === "1"; } catch { /* storage may be blocked */ }
+  inst.addEventListener("change", () => { try { localStorage.setItem("tw_instant_quests", inst.checked ? "1" : "0"); } catch { /* ignore */ } });
   $("#guard-hours").addEventListener("input", paintGuard);
   $("#guard-action").addEventListener("click", onAction);
   $("#tavern-action").addEventListener("click", onAction);

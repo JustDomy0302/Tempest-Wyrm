@@ -761,3 +761,4 @@ form .btn { margin-top: 14px; }
 }
 .gw-body { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 820px) { .gw-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.gw-testtoggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; font-size: 0.8rem; color: #f2c75c; cursor: pointer; }

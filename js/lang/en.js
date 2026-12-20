@@ -131,6 +131,7 @@ export default {
   "fight.critdmg": "Crit DMG: {v}%",
   "fight.dodge": "DODGE",
   "fight.noRewards": "No rewards this time.",
+  "act.instant": "TEST: quests finish instantly",
   "act.claim": "Collect reward",
   "act.cancelGuard": "Cancel Guard",
   "act.cancelAsk": "Cancel the guard duty? You will get no reward.",
