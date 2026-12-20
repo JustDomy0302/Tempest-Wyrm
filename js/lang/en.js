@@ -106,6 +106,7 @@ export default {
   "act.perHourGold": "{value} Gold / hr",
   "act.reward": "Reward: {xp} XP {gold} Gold",
   "act.rewardTotal": "Total Reward: {xp} XP",
+  "act.rewardTotalLabel": "Total Reward:",
   "act.gold": "{value} Gold",
   "act.lootOdds": "Loot Odds: {pct}%",
   "act.duration": "Duration: {time}",

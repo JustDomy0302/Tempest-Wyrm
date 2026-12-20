@@ -90,8 +90,8 @@ function paintGuard() {
   }
   const rate = guardRates(GUARD_POSTS.find((p) => p.id === post), ch.level);
   $("#guard-hours-out").textContent = `${hours}H`;
-  $("#guard-hours-out").style.left = `${((hours - MIN_HOURS) / (MAX_HOURS - MIN_HOURS)) * 100}%`;
-  $("#guard-total").textContent = `${t("act.rewardTotal", { xp: nf.format(rate.xp * hours) })}  ·  ${t("act.gold", { value: nf.format(rate.gold * hours) })}`;
+  $("#guard-slider").style.setProperty("--p", String((hours - MIN_HOURS) / (MAX_HOURS - MIN_HOURS)));
+  $("#guard-total").innerHTML = `${t("act.rewardTotalLabel")} <b class="xp">${nf.format(rate.xp * hours)} XP</b> <img src="assets/ui/icons/coin_gold.webp" alt=""> <b class="gold">${t("act.gold", { value: nf.format(rate.gold * hours) })}</b>`;
   paintMoney();
   paintStatus();
 }

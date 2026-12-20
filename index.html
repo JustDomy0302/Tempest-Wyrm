@@ -263,22 +263,31 @@
     </section>
 
     <!-- Town Guard -->
-    <section id="screen-guard" class="screen wide" hidden>
-      <div class="panel shop-panel">
-        <h2 class="ribbon shop-title"><span data-i18n="loc.townguard"></span></h2>
-        <div class="shop-body">
-          <div class="shop-scene">
+    <section id="screen-guard" class="screen wide gw-screen" hidden>
+      <div class="gw-window">
+        <h2 class="gw-title" data-i18n="loc.townguard"></h2>
+        <div class="gw-body">
+          <div class="gw-pic">
             <picture><source media="(max-width: 760px)" srcset="assets/places/townguard_m.webp"><img src="assets/places/townguard.webp" alt=""></picture>
             <div class="shop-money">
               <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b class="js-gold"></b></span>
               <span class="coin"><img src="assets/ui/icons/coin_tempest.webp" alt="Tempest Coin"><b class="js-tempest"></b></span>
             </div>
           </div>
-          <div class="shop-main act-main">
+          <div class="gw-main act-main">
+            <img class="gw-runes" src="assets/ui/gw/runes.webp" alt="">
             <div id="guard-list" class="act-list"></div>
-            <div class="act-slider">
-              <div class="row"><span>1H</span><input type="range" id="guard-hours" min="1" max="10" step="1" value="6"><span>10H</span></div>
-              <output id="guard-hours-out" class="hours-bubble"></output>
+            <div class="act-slider gw-slider" id="guard-slider">
+              <div class="gw-row">
+                <span>1H</span>
+                <div class="gw-trackwrap">
+                  <div class="gw-track"><div class="gw-fill"></div></div>
+                  <div class="gw-gem"></div>
+                  <output id="guard-hours-out" class="gw-bubble"></output>
+                  <input type="range" id="guard-hours" min="1" max="10" step="1" value="6" aria-label="Hours">
+                </div>
+                <span>10H</span>
+              </div>
               <p id="guard-total" class="total"></p>
             </div>
             <p id="guard-status" class="act-status"></p>
