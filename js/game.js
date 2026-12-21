@@ -159,8 +159,8 @@ function setMode(next) {
 let _artList = null;
 const artList = () => (_artList ||= fetch("assets/items/index.json").then((r) => (r.ok ? r.json() : [])).then((a) => new Set(a)).catch(() => new Set()));
 
-const SLOT_STAT = { damage: "stat.damage", hp: "stat.health", critPct: "stat.crit", critDmgPct: "stat.critDmg", armorPct: "stat.armor" };
-const statLine = (key, value) => `+${nf.format(value)}${key === "damage" || key === "hp" ? "" : "%"} ${t(SLOT_STAT[key])}`;
+const SLOT_STAT = { attack: "stat.attack", stamina: "stat.stamina", damage: "stat.damage", hp: "stat.health", critPct: "stat.crit", critDmgPct: "stat.critDmg", armorPct: "stat.armor" };
+const statLine = (key, value) => `+${nf.format(value)}${key === "attack" || key === "stamina" || key === "damage" || key === "hp" ? "" : "%"} ${t(SLOT_STAT[key])}`;
 
 let sel = null; // { where: "bag", uid } | { where: "equip", slot }
 let applyUid = null; // scroll waiting for a target

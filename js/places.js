@@ -1,7 +1,7 @@
 // Town Guard and Tavern & Quests screens.
 import { t } from "./i18n.js";
 import {
-  GUARD_POSTS, QUESTS, MIN_HOURS, MAX_HOURS, STAMINA_MAX, STAMINA_REFILL_COST,
+  GUARD_POSTS, QUEST_AREAS, ensureQuestBoard, makeQuestBoard, MIN_HOURS, MAX_HOURS, STAMINA_MAX, STAMINA_REFILL_COST,
   guardRates, questRewards, questMinutes, cancelGuard, ensureActivityState, staminaNow, refillStamina,
   startGuard, startQuest, claimActivity, isFinished, timeLeft, formatDuration
 } from "./activities.js";
@@ -17,7 +17,7 @@ let showFn = () => {};
 let fightApi = null;
 let screen = "guard"; // "guard" | "tavern"
 let post = GUARD_POSTS[1].id;
-let quest = QUESTS[1].id;
+let quest = null; // id of the selected quest on the board
 let ticker = 0;
 let toastTimer = 0;
 
@@ -68,8 +68,8 @@ function paintStatus() {
       disabled = !isGuard;
     }
   } else if (!isGuard) {
-    const q = QUESTS.find((x) => x.id === quest);
-    disabled = staminaNow(ch, now) < q.cost;
+    const q = ensureQuestBoard(ch).find((x) => x.id === quest);
+    disabled = !q || staminaNow(ch, now) < q.cost;
   }
   status.textContent = text;
   action.textContent = label;
@@ -105,7 +105,9 @@ function paintTavern() {
   $("#tavern-refill-cost").textContent = STAMINA_REFILL_COST;
   const list = $("#quest-list");
   list.replaceChildren();
-  for (const q of QUESTS) {
+  const board = ensureQuestBoard(ch);
+  if (!board.some((x) => x.id === quest)) quest = board[0].id;
+  for (const q of board) {
     const rw = questRewards(q, ch.level);
     const { el, body } = card(q.id === quest, q.art, () => { quest = q.id; paintTavern(); });
     const name = document.createElement("strong");
@@ -140,15 +142,15 @@ async function onAction() {
   }
   if (ch.activity) {
     if (ch.activity.type === "quest") {
-      const q = QUESTS.find((x) => x.id === ch.activity.id) || QUESTS[0];
       const act = ch.activity;
+      const areaIdx = Math.max(0, QUEST_AREAS.findIndex((a) => a.area === act.area));
       const { won } = await fightApi.play({
-        character: ch, title: q.name.toUpperCase(), areaId: q.id,
-        enemy: { ...enemyFor(q.id, QUESTS.indexOf(q)), name: q.name },
+        character: ch, title: act.name.toUpperCase(), areaId: act.area,
+        enemy: { ...enemyFor(act.area, areaIdx), name: act.name },
         rewards: { xp: act.xp, gold: act.gold, loot: act.loot }
       });
       showFn("tavern");
-      if (!won) { ch.activity = null; await persist(); say(t("fight.noRewards")); return paint(); }
+      if (!won) { ch.activity = null; ch.questBoard = makeQuestBoard(); await persist(); say(t("fight.noRewards")); return paint(); }
     }
     const result = claimActivity(ch, now);
     if (!result) return;

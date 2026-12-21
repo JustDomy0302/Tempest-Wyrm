@@ -17,8 +17,8 @@ export const RULES = {
 export { xpForLevel } from "./economy.js";
 
 export const EMPTY_BONUSES = Object.freeze({
-  hp: 0,
-  damage: 0,
+  attack: 0,
+  stamina: 0,
   critPct: 0,
   critDmgPct: 0,
   defensePct: 0
@@ -34,7 +34,10 @@ export function gearBonuses(character) {
   for (const item of Object.values(character.equipped || {})) {
     if (!item) continue;
     for (const part of [item.stats, item.enchant && item.enchant.stats]) {
-      for (const [key, value] of Object.entries(part || {})) total[key === "armorPct" ? "defensePct" : key] += value;
+      for (const [key, value] of Object.entries(part || {})) {
+        const k = key === "armorPct" ? "defensePct" : key;
+        if (k in total) total[k] += value; // unknown (old save) keys are ignored
+      }
     }
   }
   return total;
@@ -44,17 +47,19 @@ export function computeStats(character, cls) {
   const base = { ...EMPTY_BONUSES, ...(character.bonuses || {}) };
   const gear = gearBonuses(character);
   const bonuses = Object.fromEntries(Object.keys(EMPTY_BONUSES).map((k) => [k, base[k] + gear[k]]));
-  const weaponDamage = character.equipped && character.equipped.weapon ? 0 : RULES.baseWeaponDamage; // fists only without a weapon
+  const weaponDamage = RULES.baseWeaponDamage; // flat base damage; gear adds Attack and Stamina points instead
+  const attack = character.attack + bonuses.attack;
+  const endurance = character.endurance + bonuses.stamina;
   const level = character.level;
 
   const critDmgPct = clamp(cls.start.critDmgPct + bonuses.critDmgPct, 0, RULES.caps.critDmgPct);
 
   return {
-    attack: character.attack,
-    endurance: character.endurance,
-    hp: Math.round(character.endurance * cls.perStamina + level * RULES.hpPerLevel + bonuses.hp),
+    attack,
+    endurance,
+    hp: Math.round(endurance * cls.perStamina + level * RULES.hpPerLevel),
     damage: Math.round(
-      weaponDamage + character.attack * cls.perAttack + bonuses.damage
+      weaponDamage + attack * cls.perAttack
     ),
     critPct: clamp(cls.start.critPct + bonuses.critPct, 0, RULES.caps.critPct),
     critDmgPct,

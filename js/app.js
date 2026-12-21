@@ -16,8 +16,27 @@ const SCREENS = ["loading", "auth", "menu", "select", "create", "city", "charact
 const forms = { login: $("#form-login"), register: $("#form-register"), reset: $("#form-reset") };
 const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "auth.reset" };
 
+// Game screens must fit one screen without scrolling: zoom the whole screen down when it is taller/wider.
+const FIT_SCREENS = ["character", "shop", "guard", "tavern"];
+function fitScreen() {
+  for (const s of FIT_SCREENS) $(`#screen-${s}`).style.zoom = "";
+  const name = FIT_SCREENS.find((s) => !$(`#screen-${s}`).hidden);
+  if (!name) return;
+  const el = $(`#screen-${name}`);
+  const root = document.documentElement;
+  let k = 1;
+  for (let i = 0; i < 8; i++) {
+    el.style.zoom = String(k);
+    if (root.scrollHeight <= innerHeight && root.scrollWidth <= innerWidth) break;
+    k = Math.max(0.45, k * Math.min(innerHeight / root.scrollHeight, innerWidth / root.scrollWidth) * 0.995);
+  }
+}
+window.addEventListener("resize", fitScreen);
+setInterval(fitScreen, 700); // content changes (tabs, lists, timers) are picked up here
+
 function showScreen(name) {
   for (const s of SCREENS) $(`#screen-${s}`).hidden = s !== name;
+  requestAnimationFrame(fitScreen);
   window.scrollTo(0, 0);
 }
 

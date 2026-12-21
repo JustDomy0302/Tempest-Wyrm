@@ -2,7 +2,7 @@
 //
 // An item looks like:
 //   { uid, kind: "gear" | "enchant", id, name, slot, classId, rarity: "basic" | "epic",
-//     reqLevel, stats: { hp, damage, critPct, critDmgPct, armorPct }, price }
+//     reqLevel, stats: { attack, stamina, critPct, critDmgPct, armorPct }, price }
 // Sell price is always half of the price. Stats go to character.bonuses (see bonusesFromItems).
 import { CLASS_IDS } from "./classes.js";
 import { weaponPrice, niceRound } from "./economy.js";
@@ -61,18 +61,17 @@ const SLOT_NAME = { helmet: "Helm", chestplate: "Chestplate", shoulders: "Pauldr
 const SLOT_WEIGHT = { chestplate: 1.5, pants: 1.2, helmet: 1.0, shoulders: 1.0, gloves: 0.7, boots: 0.7, belt: 0.6 };
 
 export const ENCHANTS = [
-  { id: "attack", name: "Scroll of Attack", stat: "damage", base: 12, per: 4, priceMul: 1.2 },
-  { id: "life", name: "Scroll of Life", stat: "hp", base: 80, per: 20, priceMul: 1.0 },
+  { id: "attack", name: "Scroll of Attack", stat: "attack", base: 1.1, per: 0.36, priceMul: 1.2 },
+  { id: "life", name: "Scroll of Stamina", stat: "stamina", base: 0.9, per: 0.22, priceMul: 1.0 },
   { id: "crit", name: "Scroll of Critical", stat: "critPct", base: 1, per: 0.15, priceMul: 1.4 },
-  { id: "critdmg", name: "Scroll of Crit Damage", stat: "critDmgPct", base: 4, per: 0.6, priceMul: 1.6 },
-  { id: "armor", name: "Scroll of Armor", stat: "armorPct", base: 1, per: 0.15, priceMul: 1.4 }
+  { id: "critdmg", name: "Scroll of Crit Damage", stat: "critDmgPct", base: 4, per: 0.6, priceMul: 1.6 }
 ];
 
-export const STAT_KEYS = ["hp", "damage", "critPct", "critDmgPct", "armorPct"];
+export const STAT_KEYS = ["attack", "stamina", "critPct", "critDmgPct", "armorPct"];
 
 const roundTo = (value, step) => Math.max(step, Math.round(value / step) * step);
 let counter = 0;
-// Every class starts with an equipped basic weapon. Its damage equals the old "fists" value so class balance is unchanged.
+// Every class starts with an equipped basic weapon. Base damage is flat now, so it only adds a point of Attack.
 const STARTER = {
   warrior: ["Rusty Shortsword", "warrior_weapon_01"],
   hunter: ["Worn Hunting Bow", "hunter_weapon_start"],
@@ -81,7 +80,7 @@ const STARTER = {
 };
 export function makeStarterWeapon(classId) {
   const [name, art] = STARTER[classId] || STARTER.warrior;
-  return { uid: newUid(), kind: "gear", id: `${classId}_weapon`, name, art, slot: "weapon", classId, rarity: "basic", reqLevel: 1, stats: { damage: 10 }, price: weaponPrice(1) };
+  return { uid: newUid(), kind: "gear", id: `${classId}_weapon`, name, art, slot: "weapon", classId, rarity: "basic", reqLevel: 1, stats: { attack: 1 }, price: weaponPrice(1) };
 }
 
 export function newUid() {
@@ -113,22 +112,22 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
   let name;
   if (slot === "weapon") {
     name = art ? art[0] : pick(rng, WEAPONS[classId]);
-    stats.damage = roundTo((30 + 12 * reqLevel) * (epic ? 1.35 : 1), 5);
+    stats.attack = Math.max(1, Math.round((2 + 1.1 * reqLevel) * (epic ? 1.35 : 1)));
   } else {
     name = `${ARMOR_STYLE[classId]} ${SLOT_NAME[slot]}`;
-    stats.hp = roundTo((40 + 22 * reqLevel) * SLOT_WEIGHT[slot] * (epic ? 1.35 : 1), 5);
+    stats.stamina = Math.max(1, Math.round((0.5 + 0.25 * reqLevel) * SLOT_WEIGHT[slot] * (epic ? 1.35 : 1)));
     if (SLOT_WEIGHT[slot] >= 1) stats.armorPct = Math.max(1, Math.round((0.7 + reqLevel * 0.12) * SLOT_WEIGHT[slot] * (epic ? 1.4 : 1)));
   }
   // Basic: 1-2 stats, Epic: 3-5 stats. Extra stats come from this pool.
-  const extra = ["critPct", "critDmgPct", "hp", "damage", "armorPct"].filter((key) => !(key in stats));
+  const extra = ["critPct", "critDmgPct", "stamina", "attack", "armorPct"].filter((key) => !(key in stats));
   const want = epic ? 3 + Math.floor(rng() * 3) : 1 + Math.floor(rng() * 2);
   while (Object.keys(stats).length < want && extra.length) {
     const key = extra.splice(Math.floor(rng() * extra.length), 1)[0];
     const lv = reqLevel;
     if (key === "critPct") stats.critPct = Math.max(1, Math.round((1 + lv * 0.12) * (epic ? 1.4 : 1)));
     if (key === "critDmgPct") stats.critDmgPct = roundTo((4 + lv * 0.9) * (epic ? 1.4 : 1), 1);
-    if (key === "hp") stats.hp = roundTo((30 + 14 * lv) * (epic ? 1.4 : 1), 5);
-    if (key === "damage") stats.damage = roundTo((12 + 6 * lv) * (epic ? 1.4 : 1), 5);
+    if (key === "stamina") stats.stamina = Math.max(1, Math.round((0.35 + 0.16 * lv) * (epic ? 1.4 : 1)));
+    if (key === "attack") stats.attack = Math.max(1, Math.round((1.1 + 0.55 * lv) * (epic ? 1.4 : 1)));
     if (key === "armorPct") stats.armorPct = Math.max(1, Math.round((0.6 + lv * 0.1) * (epic ? 1.4 : 1)));
   }
   const prefix = art ? "" : `${TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1]} `;
@@ -152,7 +151,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
 
 function makeEnchant(rng, template, reqLevel) {
   const tier = Math.max(0, TIERS.indexOf(reqLevel));
-  const value = template.stat === "armorPct" || template.stat === "critPct"
+  const value = template.stat === "armorPct" || template.stat === "critPct" || template.stat === "attack" || template.stat === "stamina"
     ? Math.max(1, Math.round(template.base + template.per * reqLevel))
     : roundTo(template.base + template.per * reqLevel, template.stat === "critDmgPct" ? 1 : 5);
   return {
@@ -198,10 +197,11 @@ export const canClassUse = (item, classId) => !item.classId || item.classId === 
 
 // Adds up the stats of items (equipped gear later) into character bonuses.
 export function bonusesFromItems(items) {
-  const total = { hp: 0, damage: 0, critPct: 0, critDmgPct: 0, defensePct: 0 };
+  const total = { attack: 0, stamina: 0, critPct: 0, critDmgPct: 0, defensePct: 0 };
   for (const item of items) {
     for (const [key, value] of Object.entries(item.stats || {})) {
-      total[key === "armorPct" ? "defensePct" : key] += value;
+      const k = key === "armorPct" ? "defensePct" : key;
+      if (k in total) total[k] += value;
     }
   }
   return total;

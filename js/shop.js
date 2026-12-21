@@ -9,8 +9,8 @@ const SHOPS = {
   weapon: { titleKey: "loc.weapon", scene: "assets/shops/weapon.webp", icon: "assets/ui/shop/icon_swords.webp" },
   magic: { titleKey: "loc.magic", scene: "assets/shops/magic.webp", icon: "" }
 };
-const STAT_LABEL = { damage: "stat.damage", hp: "stat.health", critPct: "stat.crit", critDmgPct: "stat.critDmg", armorPct: "stat.armor" };
-const STAT_ORDER = ["damage", "hp", "critPct", "critDmgPct", "armorPct"];
+const STAT_LABEL = { attack: "stat.attack", stamina: "stat.stamina", damage: "stat.damage", hp: "stat.health", critPct: "stat.crit", critDmgPct: "stat.critDmg", armorPct: "stat.armor" };
+const STAT_ORDER = ["attack", "stamina", "damage", "hp", "critPct", "critDmgPct", "armorPct"];
 const SLOT_GLYPH = { weapon: "⚔", helmet: "⛑", chestplate: "🛡", shoulders: "◭", gloves: "✋", belt: "➰", pants: "▥", boots: "👢", enchant: "✦" };
 
 let ch = null; // the character being played

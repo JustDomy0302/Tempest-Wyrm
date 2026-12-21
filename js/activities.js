@@ -26,12 +26,34 @@ export function guardRates(post, level) {
 }
 
 // Tavern quests: 1-5 minutes. The duration is always a tenth of the stamina cost (minutes = cost / 10).
-export const QUESTS = [
-  { id: "ashpeak", name: "Ashpeak Ruins", art: "assets/places/quest_ashpeak.webp", cost: 20, xpMul: 1.0, goldMul: 1.1, lootPct: 18 },
-  { id: "stormfen", name: "Stormfen Catacombs", art: "assets/places/quest_stormfen.webp", cost: 50, xpMul: 1.1, goldMul: 0.9, lootPct: 45 }
+// The tavern board offers 3 quests with different lengths; every quest has its own random XP and gold
+// multiplier, so the longest quest is not automatically the best per minute.
+export const QUEST_AREAS = [
+  { area: "ashpeak", name: "Ashpeak Ruins", art: "assets/places/quest_ashpeak.webp" },
+  { area: "stormfen", name: "Stormfen Catacombs", art: "assets/places/quest_stormfen.webp" }
 ];
+export const BOARD_SIZE = 3;
 
-export const questMinutes = (quest) => quest.cost / 10;
+export const questMinutes = (quest) => quest.minutes;
+
+export function makeQuestBoard(rng = Math.random) {
+  const mult = () => Math.round((0.75 + rng() * 0.55) * 20) / 20; // 0.75 ... 1.30
+  for (let tries = 0; tries < 30; tries++) {
+    const mins = [1, 2, 3, 4, 5].sort(() => rng() - 0.5).slice(0, BOARD_SIZE).sort((x, y) => x - y);
+    const board = mins.map((m, i) => {
+      const area = QUEST_AREAS[Math.floor(rng() * QUEST_AREAS.length)];
+      return { id: `${area.area}-${m}-${Math.floor(rng() * 1e6)}`, area: area.area, name: area.name, art: area.art, minutes: m, cost: m * 10,
+        xpMul: mult(), goldMul: mult(), lootPct: Math.max(5, Math.round(10 + m * 5 + (rng() * 10 - 4))) };
+    });
+    const best = board.reduce((b, q) => (q.xpMul > b.xpMul ? q : b));
+    if (best !== board[board.length - 1] || tries === 29) return board; // the best XP / minute is not the longest quest
+  }
+}
+
+export function ensureQuestBoard(ch) {
+  if (!Array.isArray(ch.questBoard) || !ch.questBoard.length || !ch.questBoard[0].minutes) ch.questBoard = makeQuestBoard();
+  return ch.questBoard;
+}
 
 export function questRewards(quest, level) {
   return { xp: atLeast1(quest.cost * xpPerStamina(level) * quest.xpMul), gold: atLeast1(quest.cost * goldPerStamina(level) * quest.goldMul) };
@@ -79,13 +101,13 @@ export function startGuard(ch, postId, hours, now = Date.now()) {
 
 export function startQuest(ch, questId, now = Date.now(), rng = Math.random) {
   ensureActivityState(ch, now);
-  const quest = QUESTS.find((q) => q.id === questId);
+  const quest = ensureQuestBoard(ch).find((q) => q.id === questId);
   if (!quest || ch.activity) return "busy";
   const cur = staminaNow(ch, now);
   if (cur < quest.cost) return "noStamina";
   setStamina(ch, cur - quest.cost, now);
   const rw = questRewards(quest, ch.level);
-  ch.activity = { type: "quest", id: quest.id, name: quest.name, startedAt: now, endsAt: now + questMinutes(quest) * 60000, xp: rw.xp, gold: rw.gold, loot: rng() * 100 < quest.lootPct };
+  ch.activity = { type: "quest", id: quest.id, area: quest.area, name: quest.name, startedAt: now, endsAt: now + questMinutes(quest) * 60000, xp: rw.xp, gold: rw.gold, loot: rng() * 100 < quest.lootPct };
   return "";
 }
 
@@ -123,6 +145,7 @@ export function claimActivity(ch, now = Date.now(), rng = Math.random) {
     if ((ch.bag || []).length < BAG_SIZE) ch.bag.push(item);
     else { soldFor = sellPrice(item); ch.gold += soldFor; }
   }
+  if (act.type === "quest") ch.questBoard = makeQuestBoard(); // a fresh board after every quest
   ch.activity = null;
   return { gold: act.gold, xp: act.xp, levels, item, soldFor };
 }
