@@ -29,8 +29,26 @@ export function guardRates(post, level) {
 // The tavern board offers 3 quests with different lengths; every quest has its own random XP and gold
 // multiplier, so the longest quest is not automatically the best per minute.
 export const QUEST_AREAS = [
-  { area: "ashpeak", name: "Ashpeak Ruins", art: "assets/places/quest_ashpeak.webp" },
-  { area: "stormfen", name: "Stormfen Catacombs", art: "assets/places/quest_stormfen.webp" }
+  { area: "desert", name: "Sunscar Ruins", art: "assets/places/q_desert.webp" },
+  { area: "snow", name: "Frostpeak Pass", art: "assets/places/q_snow.webp" },
+  { area: "bamboo", name: "Whispering Bamboo Grove", art: "assets/places/q_bamboo.webp" },
+  { area: "crystalcave", name: "Prism Caverns", art: "assets/places/q_crystalcave.webp" },
+  { area: "autumn", name: "Amberwood Graves", art: "assets/places/q_autumn.webp" },
+  { area: "seacave", name: "Tidegrotto", art: "assets/places/q_seacave.webp" },
+  { area: "geyser", name: "Steamcrater Lake", art: "assets/places/q_geyser.webp" },
+  { area: "jungle", name: "Mistvine Ruins", art: "assets/places/q_jungle.webp" },
+  { area: "fireice", name: "Cinderfrost Waste", art: "assets/places/q_fireice.webp" },
+  { area: "quarry", name: "Stormquarry", art: "assets/places/q_quarry.webp" },
+  { area: "icestorm", name: "Frostbolt Arena", art: "assets/places/q_icestorm.webp" },
+  { area: "lava", name: "Ashpeak Caldera", art: "assets/places/q_lava.webp" },
+  { area: "castle", name: "Thunderkeep Court", art: "assets/places/q_castle.webp" },
+  { area: "firearena", name: "Emberthrone Pit", art: "assets/places/q_firearena.webp" },
+  { area: "greenlava", name: "Venomflow Basin", art: "assets/places/q_greenlava.webp" },
+  { area: "swamp", name: "Stormfen Catacombs", art: "assets/places/q_swamp.webp" },
+  { area: "greenstorm", name: "Toxic Tempest", art: "assets/places/q_greenstorm.webp" },
+  { area: "vortex", name: "Voidmaw Rift", art: "assets/places/q_vortex.webp" },
+  { area: "canyon", name: "Violet Chasm", art: "assets/places/q_canyon.webp" },
+  { area: "crystals", name: "Amethyst Obelisks", art: "assets/places/q_crystals.webp" }
 ];
 export const BOARD_SIZE = 3;
 
@@ -51,7 +69,7 @@ export function makeQuestBoard(rng = Math.random) {
 }
 
 export function ensureQuestBoard(ch) {
-  if (!Array.isArray(ch.questBoard) || !ch.questBoard.length || !ch.questBoard[0].minutes) ch.questBoard = makeQuestBoard();
+  if (!Array.isArray(ch.questBoard) || !ch.questBoard.length || !ch.questBoard[0].minutes || ch.questBoard.some((q) => !QUEST_AREAS.some((a) => a.area === q.area))) ch.questBoard = makeQuestBoard();
   return ch.questBoard;
 }
 

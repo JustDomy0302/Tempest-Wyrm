@@ -11,7 +11,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const STEP = 750;
-const AREA_BGS = new Set(); // area ids that have their own assets/ui/fight/bg_<id>.webp
+const AREA_BGS = new Set(["desert", "snow", "bamboo", "crystalcave", "autumn", "seacave", "geyser", "jungle", "fireice", "quarry", "icestorm", "lava", "castle", "firearena", "greenlava", "swamp", "greenstorm", "vortex", "canyon", "crystals"]); // area ids that have their own assets/ui/fight/bg_<id>.webp
 
 let showFn = () => {};
 
