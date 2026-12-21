@@ -100,6 +100,8 @@ async function play(opts) {
     if (won) {
       slot($("#rw-gold"), "assets/ui/fight/icon_gold.webp", `+${nf.format(rw.gold)}`);
       slot($("#rw-xp"), "assets/ui/fight/icon_xp.webp", `+${nf.format(rw.xp)} XP`);
+      panel.classList.toggle("nb", !rw.loot);
+      $(".rw-bg", panel).src = rw.loot ? "assets/ui/fight/rewards_baked.webp" : "assets/ui/fight/rewards_nobonus.webp";
       slot($("#rw-b1"), null);
       slot($("#rw-b2"), rw.loot ? lootIcon(ch.classId) : null, "+1");
       panel.hidden = false;
