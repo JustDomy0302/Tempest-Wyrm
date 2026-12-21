@@ -199,24 +199,23 @@
     <section id="screen-fight" class="screen wide" hidden>
       <div class="fight" id="fight">
         <div class="fight-bg" id="fight-bg"></div>
-        <h2 class="ribbon fight-title" id="fight-title"></h2>
-        <div class="fight-win" id="fight-result" hidden><span id="fight-result-text"></span></div>
+        <div class="fplate fight-title" id="fight-titlebar"><img src="assets/ui/fight/title.webp" alt=""><span id="fight-title"></span></div>
+        <div class="fplate fight-win" id="fight-result" hidden><img src="assets/ui/fight/wings.webp" alt=""><span id="fight-result-text"></span></div>
         <div class="fight-side left">
-          <div class="ring" id="ring-a"><img id="fight-img-a" alt=""><div class="ring-hp"><i></i><b></b></div><div class="floaters"></div></div>
+          <div class="ring" id="ring-a"><div class="rportrait"><img id="fight-img-a" alt=""></div><img class="ring-empty" src="assets/ui/fight/ring_empty.webp" alt=""><img class="ring-arc" src="assets/ui/fight/ring_arc.webp" alt=""><b class="ring-text"></b><div class="floaters"></div></div>
           <div class="fstats" id="fstats-a"></div>
         </div>
         <div class="fight-center" id="fight-center">
           <div class="rewards" id="fight-rewards" hidden>
-            <h3 class="ribbon small" data-i18n="fight.rewards"></h3>
-            <p class="sub" data-i18n="fight.base"></p>
-            <div class="rw-row" id="rw-base"></div>
-            <p class="sub" id="rw-bonus-t" data-i18n="fight.bonus"></p>
-            <div class="rw-row" id="rw-bonus"></div>
+            <img class="rw-bg" src="assets/ui/fight/rewards_baked.webp" alt="">
+            <div class="rw-slot s1" id="rw-gold"></div><div class="rw-slot s2" id="rw-xp"></div>
+            <div class="rw-slot s3" id="rw-b1"></div><div class="rw-slot s4" id="rw-b2"></div>
+            <button type="button" class="rw-claim" id="fight-claim" aria-label="Claim"></button>
           </div>
-          <button type="button" class="btn primary" id="fight-btn"></button>
+          <button type="button" class="fbtn" id="fight-btn"><span></span></button>
         </div>
         <div class="fight-side right">
-          <div class="ring enemy" id="ring-b"><img id="fight-img-b" alt=""><div class="ring-hp"><i></i><b></b></div><div class="floaters"></div></div>
+          <div class="ring enemy" id="ring-b"><div class="rportrait"><img id="fight-img-b" alt=""></div><img class="ring-empty" src="assets/ui/fight/ring_empty.webp" alt=""><img class="ring-arc" src="assets/ui/fight/ring_arc.webp" alt=""><b class="ring-text"></b><div class="floaters"></div></div>
           <div class="fstats" id="fstats-b"></div>
         </div>
         <div class="proj" id="fight-proj" hidden><img alt=""></div>

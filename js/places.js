@@ -143,7 +143,7 @@ async function onAction() {
       const q = QUESTS.find((x) => x.id === ch.activity.id) || QUESTS[0];
       const act = ch.activity;
       const { won } = await fightApi.play({
-        character: ch, title: q.name.toUpperCase(), bg: q.bg || q.art,
+        character: ch, title: q.name.toUpperCase(), areaId: q.id,
         enemy: { ...enemyFor(q.id, QUESTS.indexOf(q)), name: q.name },
         rewards: { xp: act.xp, gold: act.gold, loot: act.loot }
       });

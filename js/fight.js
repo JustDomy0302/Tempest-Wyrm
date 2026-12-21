@@ -11,15 +11,18 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const STEP = 750;
+const AREA_BGS = new Set(); // area ids that have their own assets/ui/fight/bg_<id>.webp
 
 let showFn = () => {};
 
 const statsHtml = (f) => [t("fight.att", { v: nf.format(f.damage) }), t("fight.crit", { v: f.critPct }), t("fight.critdmg", { v: Math.round((f.critMult - 1) * 100) })].map((x) => `<div>${x}</div>`).join("");
 
+const ARC_L = 20.56, ARC_R = 79.09; // where the blue arc starts / ends inside the ring picture (percent of its width)
 function setHp(side, hp, max) {
   const ring = $(side === "a" ? "#ring-a" : "#ring-b");
-  $(".ring-hp i", ring).style.width = `${Math.max(0, (hp / max) * 100)}%`;
-  $(".ring-hp b", ring).textContent = `${Math.max(0, hp)}/${max}`;
+  const p = Math.max(0, Math.min(1, hp / max));
+  ring.style.setProperty("--r", `${(100 - (ARC_L + p * (ARC_R - ARC_L))).toFixed(2)}%`);
+  $(".ring-text", ring).textContent = `${Math.max(0, hp)}/${max}`;
 }
 
 function floater(side, text, cls = "") {
@@ -58,8 +61,12 @@ async function play(opts) {
   const res = fight(me, foe, Math.random, log);
   const won = res.winner === "a";
 
-  $("#fight-bg").style.backgroundImage = `url("${opts.bg}")`;
+  // Background: the area's own picture (assets/ui/fight/bg_<areaId>.webp) if it exists, else the default one.
+  const bgs = [AREA_BGS.has(opts.areaId) ? `url("assets/ui/fight/bg_${opts.areaId}.webp")` : null, 'url("assets/ui/fight/bg_default.webp")'].filter(Boolean);
+  $("#fight-bg").style.backgroundImage = bgs.join(", ");
   $("#fight-title").textContent = opts.title;
+  $("#fight-titlebar").hidden = false;
+  $("#fight-center").classList.remove("won");
   $("#fight-img-a").src = portraitUrl(ch.classId, ch.raceId, ch.colorIdx);
   $("#fight-img-b").src = opts.enemy.img;
   $("#fstats-a").innerHTML = statsHtml(me);
@@ -68,8 +75,9 @@ async function play(opts) {
   $("#fight-result").hidden = true;
   $("#fight-rewards").hidden = true;
   $("#fight-proj").hidden = true;
-  const btn = $("#fight-btn");
-  btn.hidden = false; btn.disabled = false; btn.textContent = t("fight.skip");
+  const btn = $("#fight-btn"), btnText = $("span", btn), claim = $("#fight-claim");
+  btn.hidden = false; btn.disabled = false; btnText.textContent = t("fight.skip");
+  claim.setAttribute("aria-label", t("fight.claim"));
   setHp("a", me.maxHp, me.maxHp); setHp("b", foe.maxHp, foe.maxHp);
   showFn("fight");
 
@@ -84,17 +92,20 @@ async function play(opts) {
     if (res.hpB <= 0) setHp("b", 0, foe.maxHp);
     $(won ? "#ring-b" : "#ring-a").classList.add("dead");
     const r = $("#fight-result"); r.hidden = false; r.classList.toggle("lose", !won);
+    $("#fight-titlebar").hidden = true;
     $("#fight-result-text").textContent = t(won ? "fight.win" : "fight.lose");
     const rw = opts.rewards;
     const panel = $("#fight-rewards");
+    const slot = (el, icon, label) => { el.innerHTML = icon ? `<img src="${icon}" alt=""><span>${label}</span>` : ""; };
     if (won) {
-      const cell = (inner, n) => `<div class="rw">${inner}${n ? `<span>${n}</span>` : ""}</div>`;
-      $("#rw-base").innerHTML = cell('<img src="assets/ui/icons/coin_gold.webp" alt="">', `+${nf.format(rw.gold)}`) + cell("★", "").replace('class="rw"', 'class="rw xp"').replace("</div>", `<span>+${nf.format(rw.xp)} XP</span></div>`);
-      $("#rw-bonus").innerHTML = rw.loot ? cell('<img src="assets/ui/icons/loc_weapon.webp" alt="">', "+1") : "";
-      $("#rw-bonus").hidden = $("#rw-bonus-t").hidden = !rw.loot;
+      slot($("#rw-gold"), "assets/ui/fight/icon_gold.webp", `+${nf.format(rw.gold)}`);
+      slot($("#rw-xp"), "assets/ui/fight/icon_xp.webp", `+${nf.format(rw.xp)} XP`);
+      slot($("#rw-b1"), null);
+      slot($("#rw-b2"), rw.loot ? lootIcon(ch.classId) : null, "+1");
       panel.hidden = false;
-    }
-    btn.hidden = false; btn.textContent = t(won ? "fight.claim" : "fight.close");
+      $("#fight-center").classList.add("won");
+      btn.hidden = true;
+    } else { btnText.textContent = t("fight.close"); }
   };
   btn.onclick = () => { if (!ended) { skipped = true; finish(); } };
 
@@ -126,15 +137,22 @@ async function play(opts) {
   })();
 
   await new Promise((resolve) => {
-    const orig = btn.onclick;
-    btn.onclick = () => { if (!ended) return orig(); btn.onclick = null; resolve(); };
+    btn.onclick = () => { if (!ended) { skipped = true; finish(); } else resolve(); };
+    claim.onclick = () => { if (ended) resolve(); };
   });
+  btn.onclick = claim.onclick = null;
   return { won };
 }
 
 export function initFight({ show }) {
   showFn = show;
   return { play };
+}
+
+// Loot preview icon: a random weapon picture of the player's class (the real drop is rolled when claiming).
+function lootIcon(classId) {
+  const n = 1 + Math.floor(Math.random() * 12), nn = String(n).padStart(2, "0");
+  return `assets/items/${classId}_weapon_${classId === "warrior" ? nn : n === 1 ? "start" : nn}.webp`;
 }
 
 // Placeholder enemy faces until the real monster art arrives: assets/enemies/<id>.webp if it exists.
