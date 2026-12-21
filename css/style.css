@@ -768,3 +768,8 @@ form .btn { margin-top: 14px; }
 .gw-body { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 820px) { .gw-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
 .gw-testtoggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; font-size: 0.8rem; color: #f2c75c; cursor: pointer; }
+
+/* phone: aspect-ratio + min-height would force the picture wider than its column */
+@media (max-width: 760px) {
+  .gw-pic, #screen-tavern .gw-pic { min-height: 0; min-width: 0; width: 100%; }
+}
