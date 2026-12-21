@@ -1,9 +1,10 @@
 // Town Guard and Tavern quests: timed activities that pay EXP, gold and loot. Pure logic, no UI.
 // All numbers here are placeholders to tune later.
-import { RULES, xpForLevel } from "./stats.js";
+import { RULES } from "./stats.js";
+import { xpForLevel, xpPerStamina, goldPerStamina, MAX_LEVEL } from "./economy.js";
 import { BAG_SIZE, lootItem, sellPrice } from "./items.js";
 
-export const MAX_LEVEL = 50;
+export { MAX_LEVEL };
 export const STAMINA_MAX = 300;
 export const STAMINA_REFILL = 100;
 export const STAMINA_REFILL_COST = 20; // Tempest Coins
@@ -11,29 +12,29 @@ export const STAMINA_REGEN_MIN = 4; // minutes per stamina point
 export const MIN_HOURS = 1;
 export const MAX_HOURS = 10;
 
-const round5 = (n) => Math.max(5, Math.round(n / 5) * 5);
-const goldScale = (level) => 1 + 0.25 * (level - 1);
+const atLeast1 = (n) => Math.max(1, Math.round(n));
 
-// Guard posts: rewards per hour, scaled by level.
+// Guard posts: rewards per hour. An hour is worth a few "stamina equivalents" of XP and gold (regeneration
+// alone gives 15 stamina an hour, so standing guard stays a side income).
 export const GUARD_POSTS = [
-  { id: "golden", name: "Golden Vault Spire", art: "assets/places/guard_golden.webp", xpShare: 0.03, gold: 40 },
-  { id: "storm", name: "Storm Rune Bastion", art: "assets/places/guard_storm.webp", xpShare: 0.12, gold: 10 }
+  { id: "golden", name: "Golden Vault Spire", art: "assets/places/guard_golden.webp", xpEq: 1.5, goldEq: 8 },
+  { id: "storm", name: "Storm Rune Bastion", art: "assets/places/guard_storm.webp", xpEq: 6, goldEq: 2 }
 ];
 
 export function guardRates(post, level) {
-  return { xp: round5(post.xpShare * xpForLevel(level)), gold: round5(post.gold * goldScale(level)) };
+  return { xp: atLeast1(post.xpEq * xpPerStamina(level)), gold: atLeast1(post.goldEq * goldPerStamina(level)) };
 }
 
-// Tavern quests: the duration is always a tenth of the stamina cost (minutes = cost / 10).
+// Tavern quests: 1-5 minutes. The duration is always a tenth of the stamina cost (minutes = cost / 10).
 export const QUESTS = [
-  { id: "ashpeak", name: "Ashpeak Ruins", art: "assets/places/quest_ashpeak.webp", cost: 50, xpShare: 0.2, gold: 60, lootPct: 28 },
-  { id: "stormfen", name: "Stormfen Catacombs", art: "assets/places/quest_stormfen.webp", cost: 80, xpShare: 0.3, gold: 40, lootPct: 42 }
+  { id: "ashpeak", name: "Ashpeak Ruins", art: "assets/places/quest_ashpeak.webp", cost: 20, xpMul: 1.0, goldMul: 1.1, lootPct: 18 },
+  { id: "stormfen", name: "Stormfen Catacombs", art: "assets/places/quest_stormfen.webp", cost: 50, xpMul: 1.1, goldMul: 0.9, lootPct: 45 }
 ];
 
 export const questMinutes = (quest) => quest.cost / 10;
 
 export function questRewards(quest, level) {
-  return { xp: round5(quest.xpShare * xpForLevel(level)), gold: round5(quest.gold * goldScale(level)) };
+  return { xp: atLeast1(quest.cost * xpPerStamina(level) * quest.xpMul), gold: atLeast1(quest.cost * goldPerStamina(level) * quest.goldMul) };
 }
 
 export function ensureActivityState(ch, now = Date.now()) {

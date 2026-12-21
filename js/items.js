@@ -5,6 +5,7 @@
 //     reqLevel, stats: { hp, damage, critPct, critDmgPct, armorPct }, price }
 // Sell price is always half of the price. Stats go to character.bonuses (see bonusesFromItems).
 import { CLASS_IDS } from "./classes.js";
+import { weaponPrice, niceRound } from "./economy.js";
 
 export const BAG_SIZE = 15;
 export const REFRESH_COST = 10; // Tempest Coin
@@ -14,9 +15,9 @@ export const RARITIES = ["basic", "epic"];
 export const GEAR_SLOTS = ["weapon", "helmet", "chestplate", "shoulders", "gloves", "belt", "pants", "boots"];
 
 // Level requirements come in tiers: gear of a tier can only be offered once the character reached it.
-export const TIERS = [1, 5, 10, 15, 20, 25, 30, 40, 50];
+export const TIERS = [1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100];
 
-const TIER_NAMES = ["Worn", "Iron", "Steel", "Runed", "Storm", "Tempest", "Wyrm", "Ancient", "Mythic"];
+const TIER_NAMES = ["Worn", "Iron", "Steel", "Runed", "Storm", "Tempest", "Wyrm", "Ancient", "Mythic", "Celestial", "Voidtouched", "Stormborn", "Primordial", "Eternal"];
 const EPIC_SUFFIX = ["of Storms", "of Embers", "of the Wyrm", "of Frost", "of Thunder", "of Shadows"];
 
 // Weapon and armor names per class.
@@ -60,11 +61,11 @@ const SLOT_NAME = { helmet: "Helm", chestplate: "Chestplate", shoulders: "Pauldr
 const SLOT_WEIGHT = { chestplate: 1.5, pants: 1.2, helmet: 1.0, shoulders: 1.0, gloves: 0.7, boots: 0.7, belt: 0.6 };
 
 export const ENCHANTS = [
-  { id: "attack", name: "Scroll of Attack", stat: "damage", base: 12, per: 4, price: 140 },
-  { id: "life", name: "Scroll of Life", stat: "hp", base: 80, per: 20, price: 120 },
-  { id: "crit", name: "Scroll of Critical", stat: "critPct", base: 1, per: 0.15, price: 160 },
-  { id: "critdmg", name: "Scroll of Crit Damage", stat: "critDmgPct", base: 4, per: 0.6, price: 180 },
-  { id: "armor", name: "Scroll of Armor", stat: "armorPct", base: 1, per: 0.15, price: 160 }
+  { id: "attack", name: "Scroll of Attack", stat: "damage", base: 12, per: 4, priceMul: 1.2 },
+  { id: "life", name: "Scroll of Life", stat: "hp", base: 80, per: 20, priceMul: 1.0 },
+  { id: "crit", name: "Scroll of Critical", stat: "critPct", base: 1, per: 0.15, priceMul: 1.4 },
+  { id: "critdmg", name: "Scroll of Crit Damage", stat: "critDmgPct", base: 4, per: 0.6, priceMul: 1.6 },
+  { id: "armor", name: "Scroll of Armor", stat: "armorPct", base: 1, per: 0.15, priceMul: 1.4 }
 ];
 
 export const STAT_KEYS = ["hp", "damage", "critPct", "critDmgPct", "armorPct"];
@@ -80,7 +81,7 @@ const STARTER = {
 };
 export function makeStarterWeapon(classId) {
   const [name, art] = STARTER[classId] || STARTER.warrior;
-  return { uid: newUid(), kind: "gear", id: `${classId}_weapon`, name, art, slot: "weapon", classId, rarity: "basic", reqLevel: 1, stats: { damage: 10 }, price: 40 };
+  return { uid: newUid(), kind: "gear", id: `${classId}_weapon`, name, art, slot: "weapon", classId, rarity: "basic", reqLevel: 1, stats: { damage: 10 }, price: weaponPrice(1) };
 }
 
 export function newUid() {
@@ -132,8 +133,8 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
   }
   const prefix = art ? "" : `${TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1]} `;
   const suffix = epic ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
-  const base = slot === "weapon" ? 110 + 55 * reqLevel : (70 + 35 * reqLevel) * SLOT_WEIGHT[slot];
-  const price = roundTo(base * (epic ? 3 : 1) * (1 + (Object.keys(stats).length - 1) * 0.15), 5);
+  const base = slot === "weapon" ? weaponPrice(reqLevel) : weaponPrice(reqLevel) * 0.64 * SLOT_WEIGHT[slot];
+  const price = niceRound(base * (epic ? 3 : 1) * (1 + (Object.keys(stats).length - 1) * 0.15));
   return {
     uid: newUid(),
     kind: "gear",
@@ -164,7 +165,7 @@ function makeEnchant(rng, template, reqLevel) {
     rarity: tier >= 3 ? "epic" : "basic",
     reqLevel,
     stats: { [template.stat]: value },
-    price: roundTo(template.price * (1 + tier * 0.6), 5)
+    price: niceRound(weaponPrice(reqLevel) * template.priceMul)
   };
 }
 

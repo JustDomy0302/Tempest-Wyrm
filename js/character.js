@@ -2,6 +2,7 @@ import { getClass } from "./classes.js";
 import { getRace, clampColor } from "./races.js";
 import { EMPTY_BONUSES } from "./stats.js";
 import { makeStarterWeapon } from "./items.js";
+import { START_GOLD, START_TEMPEST_COINS } from "./economy.js";
 
 export const NAME_MIN = 3;
 export const NAME_MAX = 16;
@@ -40,8 +41,8 @@ export function createCharacter(rawName, raceId, classId, colorIdx = 0) {
     attack: cls.start.attack,
     endurance: cls.start.endurance,
     unspentPoints: 0,
-    gold: 500, // placeholder start money until quests and fights give rewards
-    tempestCoins: 20,
+    gold: START_GOLD,
+    tempestCoins: START_TEMPEST_COINS,
     bag: [],
     equipped: { weapon: makeStarterWeapon(cls.id) },
     shops: {},
