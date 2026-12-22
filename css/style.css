@@ -854,3 +854,14 @@ form .btn { margin-top: 14px; }
 #char-inv .bag-slot.has.epic { background-image: url("../assets/ui/shop/slot_epic.webp"); }
 #char-inv .inv-money { background: url("../assets/ui/shop/plate_currency.webp") center / 100% 100% no-repeat; border: 0; padding: 8px 20px; width: min(88%, 300px); margin: 0 auto; }
 @media (max-width: 819px) { #char-inv .inv-box { padding-top: 22px; margin-top: 8px; } #char-inv .shop-bag { height: 32px; } }
+
+/* weapons in the fight */
+.wpn { position: absolute; z-index: 4; pointer-events: none; will-change: transform; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.85)); }
+.wpn img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wpn.b img { transform: scaleX(-1); }
+.wpn.dead { opacity: 0.35; filter: grayscale(1); }
+.impact { position: absolute; left: 50%; top: 45%; width: 70%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0.3); border-radius: 50%; background: radial-gradient(circle, #fff 0%, rgba(255, 236, 160, 0.9) 25%, rgba(255, 120, 40, 0) 70%); animation: impact 0.38s forwards; pointer-events: none; }
+.impact.crit { width: 105%; background: radial-gradient(circle, #fff 0%, rgba(255, 210, 63, 0.95) 28%, rgba(255, 70, 20, 0) 72%); }
+@keyframes impact { 60% { opacity: 1; } to { transform: translate(-50%, -50%) scale(1.25); opacity: 0; } }
+.ring.dodge { animation: dodge 0.4s; }
+@keyframes dodge { 35% { transform: translateX(-26px); opacity: 0.55; } 100% { transform: none; opacity: 1; } }

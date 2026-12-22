@@ -10,7 +10,7 @@ import { portraitUrl, RACES } from "./races.js";
 const $ = (sel, root = document) => root.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const STEP = 750;
+const STEP = 450;
 const AREA_BGS = new Set(["desert", "snow", "bamboo", "crystalcave", "autumn", "seacave", "geyser", "jungle", "fireice", "quarry", "icestorm", "lava", "castle", "firearena", "greenlava", "swamp", "greenstorm", "vortex", "canyon", "crystals"]); // area ids that have their own assets/ui/fight/bg_<id>.webp
 
 let showFn = () => {};
@@ -36,15 +36,76 @@ function floater(side, text, cls = "") {
 
 function anim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 400); }
 
-async function shoot(fromSide, classId, fast) {
-  const ringA = $("#ring-a"), ringB = $("#ring-b"), proj = $("#fight-proj"), box = $("#fight").getBoundingClientRect();
-  const from = (fromSide === "a" ? ringA : ringB).getBoundingClientRect(), to = (fromSide === "a" ? ringB : ringA).getBoundingClientRect();
-  const c = (r) => [r.left - box.left + r.width / 2 - 32, r.top - box.top + r.height / 2 - 32];
-  const [x0, y0] = c(from), [x1, y1] = c(to);
+// ---- weapons: the fighter's own weapon picture sits in front of the ring; melee swings it, ranged raises it and fires from its tip ----
+const wpnEl = (side) => $(side === "a" ? "#wpn-a" : "#wpn-b");
+const weaponArt = (classId, n = 0) => `assets/items/${classId === "warrior" ? "warrior_weapon_" + String(n || 1).padStart(2, "0") : classId + "_weapon_" + (n > 1 ? String(n).padStart(2, "0") : "start")}.webp`;
+
+function placeWeapon(side, art) {
+  const ring = $(side === "a" ? "#ring-a" : "#ring-b"), box = $("#fight").getBoundingClientRect(), r = ring.getBoundingClientRect();
+  const w = r.width * 0.62, el = wpnEl(side);
+  el.style.width = el.style.height = `${w}px`;
+  el.style.left = `${(side === "a" ? r.right - box.left - w * 0.8 : r.left - box.left - w * 0.2)}px`;
+  el.style.top = `${r.bottom - box.top - w * 1.2}px`;
+  el.style.transformOrigin = side === "a" ? "18% 85%" : "82% 85%";
+  $("img", el).src = art;
+  el.classList.remove("dead");
+  el.hidden = false;
+}
+
+const center = (r, box) => [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2];
+
+function impact(side, crit) {
+  const box = $(".floaters", $(side === "a" ? "#ring-a" : "#ring-b"));
+  const el = document.createElement("i");
+  el.className = `impact${crit ? " crit" : ""}`;
+  box.append(el);
+  setTimeout(() => el.remove(), 450);
+}
+
+// Melee: wind up, cut through to the opponent, return. Resolves at the moment of the hit; the rest plays out in the background.
+async function swing(side, fast) {
+  const el = wpnEl(side), dir = side === "a" ? 1 : -1, box = $("#fight").getBoundingClientRect();
+  const me = el.getBoundingClientRect(), tr = $(side === "a" ? "#ring-b" : "#ring-a").getBoundingClientRect();
+  const dx = (tr.left + tr.width / 2) - (me.left + me.width / 2), dy = (tr.top + tr.height * 0.45) - (me.top + me.height / 2);
+  if (fast) return;
+  const DUR = 520;
+  el.animate([
+    { transform: "translate(0,0) rotate(0deg) scale(1)", offset: 0 },
+    { transform: `translate(${-14 * dir}px,${6}px) rotate(${-40 * dir}deg) scale(1.05)`, offset: 0.25, easing: "ease-in" },
+    { transform: `translate(${dx * 0.85}px,${dy * 0.85}px) rotate(${75 * dir}deg) scale(1.25)`, offset: 0.55 },
+    { transform: `translate(${dx * 0.85}px,${dy * 0.85}px) rotate(${75 * dir}deg) scale(1.25)`, offset: 0.65 },
+    { transform: "translate(0,0) rotate(0deg) scale(1)", offset: 1 }
+  ], { duration: DUR, easing: "ease-out" });
+  await wait(DUR * 0.55);
+}
+
+// Ranged: raise / draw the weapon, then fire the projectile from its tip.
+async function shoot(side, classId, fast, art) {
+  const el = wpnEl(side), dir = side === "a" ? 1 : -1;
+  const box = $("#fight").getBoundingClientRect(), proj = $("#fight-proj");
+  const wr = el.getBoundingClientRect(), tr = $(side === "a" ? "#ring-b" : "#ring-a").getBoundingClientRect();
+  if (!fast) {
+    const bow = classId === "hunter";
+    el.animate(bow ? [
+      { transform: "translate(0,0) scale(1)" },
+      { transform: `translate(${-12 * dir}px,4px) rotate(${-6 * dir}deg) scale(1.08)`, offset: 0.6 },
+      { transform: `translate(${8 * dir}px,-2px) scale(1.04)`, offset: 0.78 },
+      { transform: "translate(0,0) scale(1)" }
+    ] : [
+      { transform: "translate(0,0) rotate(0deg)" },
+      { transform: `translate(${-6 * dir}px,-12px) rotate(${-24 * dir}deg) scale(1.1)`, offset: 0.55, filter: "drop-shadow(0 0 14px #9fffb0) brightness(1.4)" },
+      { transform: `translate(${10 * dir}px,-4px) rotate(${14 * dir}deg) scale(1.08)`, offset: 0.78, filter: "drop-shadow(0 0 18px #9fffb0) brightness(1.7)" },
+      { transform: "translate(0,0) rotate(0deg)" }
+    ], { duration: 460, easing: "ease-in-out" });
+    await wait(300);
+  }
+  const x0 = wr.left - box.left + wr.width * (0.5 + 0.28 * dir) - 32, y0 = wr.top - box.top + wr.height * 0.25 - 32;
+  const [tx, ty] = center(tr, box), x1 = tx - 32, y1 = ty - 32;
+  const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
   const img = $("img", proj);
   img.src = `assets/projectiles/${classId}.webp`;
   img.onerror = () => { proj.hidden = true; };
-  img.style.transform = `rotate(${x1 > x0 ? 0 : 180}deg)`;
+  img.style.transform = `rotate(${ang + 45}deg)`; // the pictures point to the upper right
   proj.style.transition = "none"; proj.style.left = `${x0}px`; proj.style.top = `${y0}px`; proj.hidden = false;
   void proj.offsetWidth;
   proj.style.transition = ""; proj.style.left = `${x1}px`; proj.style.top = `${y1}px`;
@@ -80,6 +141,9 @@ async function play(opts) {
   claim.setAttribute("aria-label", t("fight.claim"));
   setHp("a", me.maxHp, me.maxHp); setHp("b", foe.maxHp, foe.maxHp);
   showFn("fight");
+  const myArt = (ch.equipped && ch.equipped.weapon && ch.equipped.weapon.art ? `assets/items/${ch.equipped.weapon.art}.webp` : weaponArt(ch.classId, 0));
+  const foeArt = weaponArt(opts.enemy.classId, opts.enemy.weaponNo || 0);
+  requestAnimationFrame(() => { placeWeapon("a", myArt); placeWeapon("b", foeArt); });
 
   let skipped = false, ended = false;
   const finish = async () => {
@@ -91,6 +155,7 @@ async function play(opts) {
     if (res.hpA <= 0) setHp("a", 0, me.maxHp);
     if (res.hpB <= 0) setHp("b", 0, foe.maxHp);
     $(won ? "#ring-b" : "#ring-a").classList.add("dead");
+    wpnEl(won ? "b" : "a").classList.add("dead");
     const r = $("#fight-result"); r.hidden = false; r.classList.toggle("lose", !won);
     $("#fight-titlebar").hidden = true;
     $("#fight-result-text").textContent = t(won ? "fight.win" : "fight.lose");
@@ -111,7 +176,6 @@ async function play(opts) {
   };
   btn.onclick = () => { if (!ended) { skipped = true; finish(); } };
 
-  const projOk = ch.classId !== "warrior";
   (async () => {
     await wait(600);
     for (const e of log) {
@@ -121,13 +185,13 @@ async function play(opts) {
         floater(e.side, `-${e.dmg}`, "");
         setHp(e.side, e.hp, e.side === "a" ? me.maxHp : foe.maxHp);
       } else {
-        anim(ring, side === "a" ? "lunge-r" : "lunge-l");
         const f = side === "a" ? me : foe;
-        if (e.type === "hit" && f.classId !== "warrior") await shoot(side, f.classId, false); else await wait(200);
+        if (f.classId === "warrior") await swing(side, false); else await shoot(side, f.classId, false);
         if (skipped) return;
-        if (e.type === "dodge") floater(other, t("fight.dodge"), "dodge");
+        if (e.type === "dodge") { anim(otherRing, "dodge"); floater(other, t("fight.dodge"), "dodge"); }
         else {
           anim(otherRing, "hit");
+          impact(other, e.crit);
           floater(other, `-${nf.format(e.dmg)}`, e.crit ? "crit" : "");
           if (e.heal) floater(side, `+${nf.format(e.heal)}`, "heal");
         }
@@ -161,5 +225,5 @@ function lootIcon(classId) {
 export function enemyFor(id, fallbackSeed = 0) {
   const classId = CLASS_IDS[(fallbackSeed + 1) % CLASS_IDS.length];
   const race = RACES[(fallbackSeed * 3 + 2) % RACES.length];
-  return { classId, img: portraitUrl(classId, race.id, 1) };
+  return { classId, img: portraitUrl(classId, race.id, 1), weaponNo: 1 + ((fallbackSeed * 5 + 3) % 12) };
 }
