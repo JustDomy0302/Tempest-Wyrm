@@ -803,11 +803,23 @@ form .btn { margin-top: 14px; }
 .char-cols { flex: 1; align-items: stretch; }
 .char-right { align-content: start; }
 @media (max-width: 819px) {
-  .ring-wrap { width: min(62vw, 34dvh, 300px); }
+  .ring-wrap { width: min(78vw, 300px); }
+  #screen-character .stat-rows { gap: 4px; }
+  #screen-character .stat-row { min-height: 32px; padding: 1px 6px; }
+  #screen-character .stat-row img { width: 24px; height: 24px; }
+  #screen-character .plus-slot, #screen-character .plus { width: 30px; height: 30px; }
+  #screen-character .attr-title { margin-bottom: 6px; padding: 2px 22px; font-size: 0.9rem; }
+  #screen-character .points { margin-top: 6px; }
+  #screen-character .char-actions { margin-top: 8px; }
+  #screen-character .char-actions .btn { min-height: 38px; }
+  #screen-character .stat-name small { display: none; }
+  #screen-character .char-left .tool-btn { padding-top: 4px; padding-bottom: 4px; }
+  #screen-character .char-right { padding: 8px 8px 10px; }
   .char-cols { gap: 10px; }
   .char-left { gap: 8px; }
 }
 .char-right > #char-stats, .char-right > #char-inv { display: flex; flex-direction: column; }
 .char-right > #char-stats[hidden], .char-right > #char-inv[hidden] { display: flex !important; }
-#char-stats .stat-rows { flex: 1; justify-content: space-around; }
-#char-stats .stat-rows > li { flex: 1; max-height: 78px; }
+@media (max-width: 819px) {
+  .char-right > #char-stats[hidden], .char-right > #char-inv[hidden] { display: none !important; }
+}
