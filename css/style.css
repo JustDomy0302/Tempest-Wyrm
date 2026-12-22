@@ -805,7 +805,7 @@ form .btn { margin-top: 14px; }
 @media (max-width: 819px) {
   .ring-wrap { width: min(78vw, 300px); }
   #screen-character .stat-rows { gap: 4px; }
-  #screen-character .stat-row { min-height: 38px; padding: 1px 6px; }
+  #screen-character .stat-row { min-height: 44px; padding: 1px 6px; }
   #screen-character .stat-row img { width: 28px; height: 28px; }
   #screen-character .stat-name strong { font-size: 0.95rem; }
   #screen-character .stat-value { font-size: 1.15rem; }
@@ -814,7 +814,11 @@ form .btn { margin-top: 14px; }
   #screen-character .points { margin-top: 6px; }
   #screen-character .char-actions { margin-top: 8px; }
   #screen-character .char-actions .btn { min-height: 38px; }
-  #screen-character .stat-name small { font-size: 0.62rem; }
+  #screen-character .stat-name small { font-size: 0.78rem; color: #9fd4f5; font-weight: 600; }
+  #screen-character .inv-grid { gap: 4px; padding: 6px 4px; }
+  #screen-character .inv-tab { padding: 6px; }
+  #screen-character .bag-cap { margin-bottom: 2px; }
+  #screen-character .inv-money { margin: 2px 0; }
   #screen-character .char-left .tool-btn { padding-top: 4px; padding-bottom: 4px; }
   #screen-character .char-right { padding: 8px 8px 10px; }
   .char-cols { gap: 10px; }
@@ -822,6 +826,3 @@ form .btn { margin-top: 14px; }
 }
 .char-right > #char-stats, .char-right > #char-inv { display: flex; flex-direction: column; }
 .char-right > #char-stats[hidden], .char-right > #char-inv[hidden] { display: flex !important; }
-@media (max-width: 819px) {
-  .char-right > #char-stats[hidden], .char-right > #char-inv[hidden] { display: none !important; }
-}
