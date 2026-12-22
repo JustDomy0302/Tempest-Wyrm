@@ -805,14 +805,16 @@ form .btn { margin-top: 14px; }
 @media (max-width: 819px) {
   .ring-wrap { width: min(78vw, 300px); }
   #screen-character .stat-rows { gap: 4px; }
-  #screen-character .stat-row { min-height: 32px; padding: 1px 6px; }
-  #screen-character .stat-row img { width: 24px; height: 24px; }
+  #screen-character .stat-row { min-height: 38px; padding: 1px 6px; }
+  #screen-character .stat-row img { width: 28px; height: 28px; }
+  #screen-character .stat-name strong { font-size: 0.95rem; }
+  #screen-character .stat-value { font-size: 1.15rem; }
   #screen-character .plus-slot, #screen-character .plus { width: 30px; height: 30px; }
   #screen-character .attr-title { margin-bottom: 6px; padding: 2px 22px; font-size: 0.9rem; }
   #screen-character .points { margin-top: 6px; }
   #screen-character .char-actions { margin-top: 8px; }
   #screen-character .char-actions .btn { min-height: 38px; }
-  #screen-character .stat-name small { display: none; }
+  #screen-character .stat-name small { font-size: 0.62rem; }
   #screen-character .char-left .tool-btn { padding-top: 4px; padding-bottom: 4px; }
   #screen-character .char-right { padding: 8px 8px 10px; }
   .char-cols { gap: 10px; }
