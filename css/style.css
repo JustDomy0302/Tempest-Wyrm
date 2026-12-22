@@ -794,5 +794,20 @@ form .btn { margin-top: 14px; }
   #screen-shop .shop-scene > img, #screen-shop .shop-scene > img[data-shop=magic] { height: 64vw; max-height: 36dvh; object-position: 50% 18%; }
   #screen-shop .shop-body { gap: 8px; margin-top: 8px; }
   #screen-shop .shop-main { gap: 8px; }
-  #screen-shop .shop-grid { gap: 18px 10px; padding: 4px 15%; }
+  #screen-shop .shop-grid { gap: 26px 16px; padding: 4px 18%; }
+  #screen-shop .shop-main.inv .shop-grid { gap: 18px 14px; padding: 6px 22% 6px 15%; }
 }
+
+/* Character window fills its frame; phone: smaller portrait ring so the zoom stays readable */
+.char-panel { display: flex; flex-direction: column; }
+.char-cols { flex: 1; align-items: stretch; }
+.char-right { align-content: start; }
+@media (max-width: 819px) {
+  .ring-wrap { width: min(62vw, 34dvh, 300px); }
+  .char-cols { gap: 10px; }
+  .char-left { gap: 8px; }
+}
+.char-right > #char-stats, .char-right > #char-inv { display: flex; flex-direction: column; }
+.char-right > #char-stats[hidden], .char-right > #char-inv[hidden] { display: flex !important; }
+#char-stats .stat-rows { flex: 1; justify-content: space-around; }
+#char-stats .stat-rows > li { flex: 1; max-height: 78px; }

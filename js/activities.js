@@ -69,7 +69,7 @@ export function makeQuestBoard(rng = Math.random) {
 }
 
 export function ensureQuestBoard(ch) {
-  if (!Array.isArray(ch.questBoard) || !ch.questBoard.length || !ch.questBoard[0].minutes || ch.questBoard.some((q) => !QUEST_AREAS.some((a) => a.area === q.area))) ch.questBoard = makeQuestBoard();
+  if (!Array.isArray(ch.questBoard) || !ch.questBoard.length || !ch.questBoard[0].minutes || ch.questBoard.length !== BOARD_SIZE || ch.questBoard.some((q) => !QUEST_AREAS.some((a) => a.area === q.area))) ch.questBoard = makeQuestBoard();
   return ch.questBoard;
 }
 

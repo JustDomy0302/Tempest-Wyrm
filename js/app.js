@@ -19,6 +19,10 @@ const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "au
 // Game screens must fit one screen without scrolling: zoom the whole screen down when it is taller/wider.
 const FIT_SCREENS = ["create", "character", "shop", "guard", "tavern"];
 function fitScreen() {
+  // inner scroll positions survive the zoom reset (otherwise the shop bag jumps back to the top)
+  const saved = [...document.querySelectorAll(".shop-grid")].map((g) => [g, g.scrollTop]);
+  const cp = document.querySelector(".char-panel");
+  if (cp) cp.style.minHeight = "";
   for (const s of FIT_SCREENS) $(`#screen-${s}`).style.zoom = "";
   const name = FIT_SCREENS.find((s) => !$(`#screen-${s}`).hidden);
   if (!name) return;
@@ -30,6 +34,12 @@ function fitScreen() {
     if (root.scrollHeight <= innerHeight && root.scrollWidth <= innerWidth) break;
     k = Math.max(0.45, k * Math.min(innerHeight / root.scrollHeight, innerWidth / root.scrollWidth) * 0.995);
   }
+  // character window: stretch the frame so it fills the free height instead of leaving an empty strip below
+  if (name === "character" && cp) {
+    const free = innerHeight - cp.getBoundingClientRect().bottom - 30;
+    if (free > 4) cp.style.minHeight = `${cp.offsetHeight + free / k}px`;
+  }
+  for (const [g, top] of saved) g.scrollTop = top;
 }
 window.addEventListener("resize", fitScreen);
 setInterval(fitScreen, 700); // content changes (tabs, lists, timers) are picked up here
