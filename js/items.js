@@ -37,8 +37,8 @@ const WEAPON_ART = {
   ],
   hunter: [
     ["Worn Hunting Bow", "hunter_weapon_start", "hunter"], ["Oak Hunting Bow", "hunter_weapon_02", "hunter"], ["Darkwood Bow", "hunter_weapon_03", "hunter"],
-    ["Ironbound Bow", "hunter_weapon_04", "hunter"], ["Thornwood Bow", "hunter_weapon_05"], ["Bonegrip Bow", "hunter_weapon_06"],
-    ["Spiked Warbow", "hunter_weapon_07"], ["Bone-Plate Bow", "hunter_weapon_08"], ["Runed Steel Bow", "hunter_weapon_09"],
+    ["Ironbound Bow", "hunter_weapon_04", "hunter"], ["Thornwood Bow", "hunter_weapon_05", "hunter_2"], ["Bonegrip Bow", "hunter_weapon_06", "hunter_2"],
+    ["Spiked Warbow", "hunter_weapon_07", "hunter_2"], ["Bone-Plate Bow", "hunter_weapon_08", "hunter_2"], ["Runed Steel Bow", "hunter_weapon_09"],
     ["Elven Moonbow", "hunter_weapon_10"], ["Bladed Reflex Bow", "hunter_weapon_11"], ["Runed Stormbow", "hunter_weapon_12"]
   ],
   necromancer: [
