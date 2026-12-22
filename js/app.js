@@ -18,6 +18,7 @@ const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "au
 
 // Game screens must fit one screen without scrolling: zoom the whole screen down when it is taller/wider.
 const FIT_SCREENS = ["create", "character", "shop", "guard", "tavern"];
+let lastFit = {};
 function fitScreen() {
   // inner scroll positions survive the zoom reset (otherwise the shop bag jumps back to the top)
   const saved = [...document.querySelectorAll(".shop-grid")].map((g) => [g, g.scrollTop]);
@@ -34,6 +35,12 @@ function fitScreen() {
     if (root.scrollHeight <= innerHeight && root.scrollWidth <= innerWidth) break;
     k = Math.max(0.45, k * Math.min(innerHeight / root.scrollHeight, innerWidth / root.scrollWidth) * 0.995);
   }
+  // avoid visible 1% wobble between the periodic re-fits: keep the previous zoom if it still fits
+  if (lastFit.name === name && lastFit.w === innerWidth && lastFit.h === innerHeight && Math.abs(lastFit.k - k) < 0.02 && lastFit.k !== k) {
+    el.style.zoom = String(lastFit.k);
+    if (root.scrollHeight <= innerHeight && root.scrollWidth <= innerWidth) k = lastFit.k; else el.style.zoom = String(k);
+  }
+  lastFit = { name, w: innerWidth, h: innerHeight, k };
   // character window: stretch the frame so it fills the free height instead of leaving an empty strip below
   if (name === "character" && cp) {
     const free = innerHeight - cp.getBoundingClientRect().bottom - 30;

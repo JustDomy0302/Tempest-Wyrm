@@ -114,7 +114,7 @@ function paintMoney() {
 function paint() {
   hideTip();
   const inv = tab === "inventory";
-  const boxEl = $(".shop-box");
+  const boxEl = $("#screen-shop .shop-box");
   // The Inventory tab keeps exactly the height of the Shop tab (the bag scrolls inside), so the window never grows.
   const shopH = !inv ? 0 : boxEl.classList.contains("fixed") ? boxEl.offsetHeight : boxEl.offsetHeight;
   paintMoney();
