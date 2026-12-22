@@ -774,3 +774,25 @@ form .btn { margin-top: 14px; }
 @media (max-width: 760px) {
   .gw-pic, #screen-tavern .gw-pic { min-height: 0; min-width: 0; width: 100%; }
 }
+
+/* Character creation: one screen. Phones get 2 pages (look / class + name) with arrows. */
+.create-pager { display: none; align-items: center; justify-content: center; gap: 18px; margin: 6px 0 2px; color: var(--ice); font-weight: 700; }
+.pg-arrow { width: 44px; height: 36px; border: 1px solid var(--ice-dim); border-radius: 6px; background: rgba(6, 16, 34, 0.85); color: var(--ice); font-size: 1.1rem; cursor: pointer; }
+.pg-arrow:disabled { opacity: 0.35; }
+@media (max-width: 779px), (orientation: portrait) {
+  .create-pager { display: flex; }
+  .create-p1 .class-panel, .create-p1 .name-row, .create-p1 .actions { display: none; }
+  .create-p2 .stage, .create-p2 .race-panel { display: none; }
+  #screen-create .portrait { width: min(46vw, 36dvh, 220px); }
+  #screen-create .caption { margin-top: 8px; }
+  #screen-create .create-grid { gap: 8px; }
+}
+
+/* Shops on phones: bigger picture, more compact item list */
+@media (max-width: 819px) {
+  #screen-shop .shop-scene { aspect-ratio: auto; min-height: 0; }
+  #screen-shop .shop-scene > img, #screen-shop .shop-scene > img[data-shop=magic] { height: 64vw; max-height: 36dvh; object-position: 50% 18%; }
+  #screen-shop .shop-body { gap: 8px; margin-top: 8px; }
+  #screen-shop .shop-main { gap: 8px; }
+  #screen-shop .shop-grid { gap: 18px 10px; padding: 4px 15%; }
+}

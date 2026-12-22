@@ -50,7 +50,7 @@ export const QUEST_AREAS = [
   { area: "canyon", name: "Violet Chasm", art: "assets/places/q_canyon.webp" },
   { area: "crystals", name: "Amethyst Obelisks", art: "assets/places/q_crystals.webp" }
 ];
-export const BOARD_SIZE = 3;
+export const BOARD_SIZE = 2;
 
 export const questMinutes = (quest) => quest.minutes;
 

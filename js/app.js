@@ -17,7 +17,7 @@ const forms = { login: $("#form-login"), register: $("#form-register"), reset: $
 const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "auth.reset" };
 
 // Game screens must fit one screen without scrolling: zoom the whole screen down when it is taller/wider.
-const FIT_SCREENS = ["character", "shop", "guard", "tavern"];
+const FIT_SCREENS = ["create", "character", "shop", "guard", "tavern"];
 function fitScreen() {
   for (const s of FIT_SCREENS) $(`#screen-${s}`).style.zoom = "";
   const name = FIT_SCREENS.find((s) => !$(`#screen-${s}`).hidden);
@@ -254,8 +254,20 @@ async function init() {
     showScreen("select");
   }
 
+  function setCreatePage(n) {
+    const f = $("#form-create");
+    f.classList.toggle("create-p1", n === 1);
+    f.classList.toggle("create-p2", n === 2);
+    $("#create-page").textContent = `${n} / 2`;
+    $("#create-next").disabled = n === 2;
+    requestAnimationFrame(fitScreen);
+  }
+  $("#create-prev").addEventListener("click", () => ($("#form-create").classList.contains("create-p2") ? setCreatePage(1) : showMenu()));
+  $("#create-next").addEventListener("click", () => setCreatePage(2));
+
   function showCreate() {
     resetCreate();
+    setCreatePage(1);
     showScreen("create");
   }
 

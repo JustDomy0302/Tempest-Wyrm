@@ -83,7 +83,12 @@
     <!-- Character creation -->
     <section id="screen-create" class="screen wide" hidden>
       <h2 class="ribbon" data-i18n="create.title"></h2>
-      <form id="form-create" novalidate>
+      <form id="form-create" class="create-p1" novalidate>
+        <div class="create-pager">
+          <button type="button" class="pg-arrow" id="create-prev" aria-label="Previous">&#9664;</button>
+          <span id="create-page">1 / 2</span>
+          <button type="button" class="pg-arrow" id="create-next" aria-label="Next">&#9654;</button>
+        </div>
         <div class="create-grid">
           <div class="panel side race-panel">
             <h3 class="heading small" data-i18n="create.race"></h3>
