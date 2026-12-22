@@ -145,7 +145,7 @@ function setMode(next) {
   const inv = mode === "inventory";
   $("#char-stats").hidden = inv;
   $("#char-inv").hidden = !inv;
-  $("#char-title").textContent = t(inv ? "char.titleInv" : "char.title");
+  $("#char-title").textContent = t("char.title");
   $("#char-inv-btn").classList.toggle("active", inv);
   if (inv) {
     $("#bag-cap").textContent = `${(ch.bag || []).length} / ${BAG_SLOTS}`;
