@@ -49,6 +49,7 @@ function placeWeapon(side, art) {
   el.style.transformOrigin = side === "a" ? "18% 85%" : "82% 85%";
   $("img", el).src = art;
   el.classList.remove("dead");
+  el.style.opacity = 0;
   el.hidden = false;
 }
 
@@ -69,6 +70,8 @@ async function swing(side, fast) {
   const dx = (tr.left + tr.width / 2) - (me.left + me.width / 2), dy = (tr.top + tr.height * 0.45) - (me.top + me.height / 2);
   if (fast) return;
   const DUR = 520;
+  el.style.opacity = 1;
+  setTimeout(() => { el.style.opacity = 0; }, DUR - 60);
   el.animate([
     { transform: "translate(0,0) rotate(0deg) scale(1)", offset: 0 },
     { transform: `translate(${-14 * dir}px,${6}px) rotate(${-40 * dir}deg) scale(1.05)`, offset: 0.25, easing: "ease-in" },
@@ -85,6 +88,7 @@ async function shoot(side, classId, fast, art) {
   const box = $("#fight").getBoundingClientRect(), proj = $("#fight-proj");
   const wr = el.getBoundingClientRect(), tr = $(side === "a" ? "#ring-b" : "#ring-a").getBoundingClientRect();
   if (!fast) {
+    el.style.opacity = 1;
     const bow = classId === "hunter";
     el.animate(bow ? [
       { transform: "translate(0,0) scale(1)" },
@@ -98,6 +102,7 @@ async function shoot(side, classId, fast, art) {
       { transform: "translate(0,0) rotate(0deg)" }
     ], { duration: 460, easing: "ease-in-out" });
     await wait(300);
+    setTimeout(() => { el.style.opacity = 0; }, 140); // the weapon vanishes right after the shot
   }
   const x0 = wr.left - box.left + wr.width * (0.5 + 0.28 * dir) - 32, y0 = wr.top - box.top + wr.height * 0.25 - 32;
   const [tx, ty] = center(tr, box), x1 = tx - 32, y1 = ty - 32;
@@ -155,7 +160,7 @@ async function play(opts) {
     if (res.hpA <= 0) setHp("a", 0, me.maxHp);
     if (res.hpB <= 0) setHp("b", 0, foe.maxHp);
     $(won ? "#ring-b" : "#ring-a").classList.add("dead");
-    wpnEl(won ? "b" : "a").classList.add("dead");
+    wpnEl("a").style.opacity = 0; wpnEl("b").style.opacity = 0;
     const r = $("#fight-result"); r.hidden = false; r.classList.toggle("lose", !won);
     $("#fight-titlebar").hidden = true;
     $("#fight-result-text").textContent = t(won ? "fight.win" : "fight.lose");

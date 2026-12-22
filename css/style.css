@@ -856,7 +856,7 @@ form .btn { margin-top: 14px; }
 @media (max-width: 819px) { #char-inv .inv-box { padding-top: 22px; margin-top: 8px; } #char-inv .shop-bag { height: 32px; } }
 
 /* weapons in the fight */
-.wpn { position: absolute; z-index: 4; pointer-events: none; will-change: transform; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.85)); }
+.wpn { position: absolute; z-index: 4; pointer-events: none; will-change: transform; opacity: 0; transition: opacity 0.12s; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.85)); }
 .wpn img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .wpn.b img { transform: scaleX(-1); }
 .wpn.dead { opacity: 0.35; filter: grayscale(1); }
