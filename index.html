@@ -179,13 +179,14 @@
               <button type="button" class="link" id="char-debug" hidden>+5 test points</button>
             </div>
             <div id="char-inv" hidden>
-              <h3 class="attr-title" data-i18n="inv.title"></h3>
-              <p class="bag-cap"><span data-i18n="inv.capacity"></span> <b id="bag-cap"></b></p>
-              <div class="inv-tabs" role="tablist">
-                <button type="button" role="tab" class="inv-tab active" data-tab="equipment" data-i18n="inv.equipment"></button>
-                <button type="button" role="tab" class="inv-tab" data-tab="items" data-i18n="inv.items"></button>
+              <div class="inv-tabs shop-tabs" role="tablist">
+                <button type="button" role="tab" class="inv-tab shop-tab active" data-tab="equipment" data-i18n="inv.equipment"></button>
+                <button type="button" role="tab" class="inv-tab shop-tab" data-tab="items" data-i18n="inv.items"></button>
               </div>
-              <div id="inv-grid" class="inv-grid"></div>
+              <div class="shop-box inv-box">
+                <p class="bag-cap shop-plate shop-bag"><span data-i18n="inv.capacity"></span> <b id="bag-cap"></b></p>
+                <div id="inv-grid" class="inv-grid"></div>
+              </div>
               <div id="inv-detail" class="inv-detail" hidden></div>
               <div class="inv-money">
                 <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b id="inv-gold"></b></span>

@@ -837,4 +837,20 @@ form .btn { margin-top: 14px; }
 #char-inv .inv-grid::-webkit-scrollbar { display: none; }
 @media (min-width: 820px) { .char-right { min-height: 500px; } }
 @media (min-width: 820px) { #char-inv .inv-grid { grid-template-columns: repeat(5, minmax(0, 70px)); justify-content: center; gap: 8px; padding: 8px 4px; } }
-@media (max-width: 819px) { #char-inv .inv-grid { grid-template-columns: repeat(5, minmax(0, 50px)); justify-content: center; gap: 4px; padding: 4px; overflow: visible; } }
+@media (max-width: 819px) { #char-inv .inv-grid { grid-template-columns: repeat(5, minmax(0, 44px)); justify-content: center; gap: 4px; padding: 2px; overflow: visible; } }
+
+/* Character inventory = the same look as the shops' bag */
+#char-inv { gap: 8px; }
+#char-inv .inv-tabs { background: none; border: 0; gap: 4px; }
+#char-inv .inv-tab { height: 40px; padding: 0; border: 0; box-shadow: none; font: 700 0.95rem var(--font); color: #8e9aa9; background: url("../assets/ui/shop/tab_inactive.webp") center / 100% 100% no-repeat; }
+#char-inv .inv-tab.active { color: #fff; background: url("../assets/ui/shop/tab_active.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 0 6px rgba(90, 190, 255, 0.55)); }
+#char-inv .inv-tab:hover:not(.active) { background-color: transparent; }
+#char-inv .inv-box { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 26px 8px 8px; margin-top: 10px; }
+#char-inv .shop-bag { margin: 0; font-size: 0.85rem; height: 38px; min-width: 56%; background: url("../assets/ui/shop/plate_bag.webp") center / 100% 100% no-repeat; color: #b9c4d2; text-align: center; }
+#char-inv .shop-bag b { color: #fff; }
+#char-inv .inv-grid { flex: 1; min-height: 0; padding: 4px; background: none; }
+#char-inv .bag-slot { background-image: url("../assets/ui/shop/slot_empty.webp"); }
+#char-inv .bag-slot.has { background-image: url("../assets/ui/shop/slot_basic.webp"); }
+#char-inv .bag-slot.has.epic { background-image: url("../assets/ui/shop/slot_epic.webp"); }
+#char-inv .inv-money { background: url("../assets/ui/shop/plate_currency.webp") center / 100% 100% no-repeat; border: 0; padding: 8px 20px; width: min(88%, 300px); margin: 0 auto; }
+@media (max-width: 819px) { #char-inv .inv-box { padding-top: 22px; margin-top: 8px; } #char-inv .shop-bag { height: 32px; } }
