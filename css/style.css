@@ -837,3 +837,4 @@ form .btn { margin-top: 14px; }
 #char-inv .inv-grid::-webkit-scrollbar { display: none; }
 @media (min-width: 820px) { .char-right { min-height: 500px; } }
 @media (min-width: 820px) { #char-inv .inv-grid { grid-template-columns: repeat(5, minmax(0, 70px)); justify-content: center; gap: 8px; padding: 8px 4px; } }
+@media (max-width: 819px) { #char-inv .inv-grid { grid-template-columns: repeat(5, minmax(0, 50px)); justify-content: center; gap: 4px; padding: 4px; overflow: visible; } }
