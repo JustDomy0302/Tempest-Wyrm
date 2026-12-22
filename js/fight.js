@@ -6,6 +6,7 @@ import { fight, fighterFromCharacter, makeEnemy } from "./combat.js";
 import { getClass, CLASS_IDS } from "./classes.js";
 import { computeStats } from "./stats.js";
 import { portraitUrl, RACES } from "./races.js";
+import { projectileFor } from "./items.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -38,9 +39,12 @@ function anim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.class
 
 // ---- weapons: the fighter's own weapon picture sits in front of the ring; melee swings it, ranged raises it and fires from its tip ----
 const wpnEl = (side) => $(side === "a" ? "#wpn-a" : "#wpn-b");
-const weaponArt = (classId, n = 0) => `assets/items/${classId === "warrior" ? "warrior_weapon_" + String(n || 1).padStart(2, "0") : classId + "_weapon_" + (n > 1 ? String(n).padStart(2, "0") : "start")}.webp`;
+const weaponKey = (classId, n = 0) => (classId === "warrior" ? "warrior_weapon_" + String(n || 1).padStart(2, "0") : classId + "_weapon_" + (n > 1 ? String(n).padStart(2, "0") : "start"));
+const wpnKeys = { a: "", b: "" }; // art key of each side's current weapon (decides the projectile)
 
-function placeWeapon(side, art) {
+function placeWeapon(side, key) {
+  wpnKeys[side] = key;
+  const art = `assets/items/${key}.webp`;
   const ring = $(side === "a" ? "#ring-a" : "#ring-b"), box = $("#fight").getBoundingClientRect(), r = ring.getBoundingClientRect();
   const w = r.width * 0.62, el = wpnEl(side);
   el.style.width = el.style.height = `${w}px`;
@@ -109,7 +113,7 @@ async function shoot(side, classId, fast, art) {
   const [tx, ty] = center(tr, box), x1 = tx - 32, y1 = ty - 32;
   const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
   const img = $("img", proj);
-  img.src = `assets/projectiles/${classId}.webp`;
+  img.src = `assets/projectiles/${projectileFor(wpnKeys[side], classId)}.webp`;
   img.onerror = () => { proj.hidden = true; };
   img.style.transform = `rotate(${ang + 45}deg)`; // the pictures point to the upper right
   proj.style.transition = "none"; proj.style.left = `${x0}px`; proj.style.top = `${y0}px`; proj.hidden = false;
@@ -147,8 +151,8 @@ async function play(opts) {
   claim.setAttribute("aria-label", t("fight.claim"));
   setHp("a", me.maxHp, me.maxHp); setHp("b", foe.maxHp, foe.maxHp);
   showFn("fight");
-  const myArt = (ch.equipped && ch.equipped.weapon && ch.equipped.weapon.art ? `assets/items/${ch.equipped.weapon.art}.webp` : weaponArt(ch.classId, 0));
-  const foeArt = weaponArt(opts.enemy.classId, opts.enemy.weaponNo || 0);
+  const myArt = ch.equipped && ch.equipped.weapon && ch.equipped.weapon.art ? ch.equipped.weapon.art : weaponKey(ch.classId, 0);
+  const foeArt = weaponKey(opts.enemy.classId, opts.enemy.weaponNo || 0);
   requestAnimationFrame(() => { placeWeapon("a", myArt); placeWeapon("b", foeArt); });
 
   let skipped = false, ended = false;
