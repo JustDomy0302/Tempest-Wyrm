@@ -42,9 +42,9 @@ const WEAPON_ART = {
     ["Elven Moonbow", "hunter_weapon_10", "hunter_3"], ["Bladed Reflex Bow", "hunter_weapon_11", "hunter_3"], ["Runed Stormbow", "hunter_weapon_12", "hunter_3"]
   ],
   necromancer: [
-    ["Bone Staff", "necromancer_weapon_start"], ["Twig and Bone Staff", "necromancer_weapon_02"], ["Jadestone Club", "necromancer_weapon_03"],
-    ["Crow Skull Staff", "necromancer_weapon_04"], ["Crystal Femur", "necromancer_weapon_05"], ["Grave Scythe", "necromancer_weapon_06"],
-    ["Fanged Skull Staff", "necromancer_weapon_07"], ["Horned Skull Staff", "necromancer_weapon_08"], ["Hand of the Grave", "necromancer_weapon_09"],
+    ["Bone Staff", "necromancer_weapon_start"], ["Runed Femur", "necromancer_weapon_02"], ["Skull Crystal Staff", "necromancer_weapon_03"],
+    ["Twig and Bone Staff", "necromancer_weapon_04"], ["Horned Skull Staff", "necromancer_weapon_05"], ["Jadestone Club", "necromancer_weapon_06"],
+    ["Fanged Skull Staff", "necromancer_weapon_07"], ["Antlered Skull Staff", "necromancer_weapon_08"], ["Hand of the Grave", "necromancer_weapon_09"],
     ["Spine Reaper", "necromancer_weapon_10"], ["Lich Warden Staff", "necromancer_weapon_11"], ["Soul Harvester", "necromancer_weapon_12"]
   ],
   druid: [
