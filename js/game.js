@@ -186,6 +186,7 @@ const selectedItem = () => {
 function buildBag() {
   const grid = $("#inv-grid");
   grid.replaceChildren();
+  for (const b of document.querySelectorAll(".inv-tab")) b.classList.toggle("active", b.dataset.tab === bagTab);
   const items = ((ch && ch.bag) || []).filter((it) => (bagTab === "items" ? it.kind === "enchant" : it.kind === "gear"));
   for (let i = 0; i < BAG_SLOTS; i++) {
     const cell = document.createElement("div");

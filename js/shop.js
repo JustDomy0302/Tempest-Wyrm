@@ -118,7 +118,7 @@ function paint() {
   // The Inventory tab keeps exactly the height of the Shop tab (the bag scrolls inside), so the window never grows.
   const shopH = !inv ? 0 : boxEl.classList.contains("fixed") ? boxEl.offsetHeight : boxEl.offsetHeight;
   paintMoney();
-  for (const b of document.querySelectorAll(".shop-tab")) b.classList.toggle("active", b.dataset.tab === tab);
+  for (const b of document.querySelectorAll("#screen-shop .shop-tab")) b.classList.toggle("active", b.dataset.tab === tab);
   $("#shop-refresh").hidden = inv;
   $("#shop-bag").hidden = !inv;
   $("#shop-action").textContent = t(inv ? "shop.sell" : "shop.confirm");
@@ -227,7 +227,7 @@ export function initShop({ show, onSave, toast, onClose }) {
   grid.addEventListener("scroll", () => { hideTip(); syncScroll(); });
   window.addEventListener("resize", syncScroll);
 
-  for (const b of document.querySelectorAll(".shop-tab")) {
+  for (const b of document.querySelectorAll("#screen-shop .shop-tab")) {
     b.addEventListener("click", () => {
       if (tab === b.dataset.tab) return;
       tab = b.dataset.tab;
