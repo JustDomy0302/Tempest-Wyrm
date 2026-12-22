@@ -44,8 +44,8 @@ const WEAPON_ART = {
   necromancer: [
     ["Bone Staff", "necromancer_weapon_start"], ["Runed Femur", "necromancer_weapon_02"], ["Skull Crystal Staff", "necromancer_weapon_03"],
     ["Twig and Bone Staff", "necromancer_weapon_04"], ["Horned Skull Staff", "necromancer_weapon_05"], ["Jadestone Club", "necromancer_weapon_06"],
-    ["Fanged Skull Staff", "necromancer_weapon_07"], ["Antlered Skull Staff", "necromancer_weapon_08"], ["Hand of the Grave", "necromancer_weapon_09"],
-    ["Spine Reaper", "necromancer_weapon_10"], ["Lich Warden Staff", "necromancer_weapon_11"], ["Soul Harvester", "necromancer_weapon_12"]
+    ["Fanged Skull Staff", "necromancer_weapon_07", "necromancer_2"], ["Hand of the Grave", "necromancer_weapon_08", "necromancer_2"], ["Bone Crown Staff", "necromancer_weapon_09", "necromancer_2"],
+    ["Lich Warden Staff", "necromancer_weapon_10", "necromancer_2"], ["Grave Scythe", "necromancer_weapon_11", "necromancer_3"], ["Spine Reaper", "necromancer_weapon_12", "necromancer_3"]
   ],
   druid: [
     ["Gnarled Staff", "druid_weapon_start"], ["Birchstone Staff", "druid_weapon_02"], ["Sprout Crystal Staff", "druid_weapon_03"],
