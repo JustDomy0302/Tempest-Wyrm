@@ -826,3 +826,14 @@ form .btn { margin-top: 14px; }
 }
 .char-right > #char-stats, .char-right > #char-inv { display: flex; flex-direction: column; }
 .char-right > #char-stats[hidden], .char-right > #char-inv[hidden] { display: flex !important; }
+
+/* Character window: the stats pane decides the size; the bag overlays it and scrolls inside, so switching tabs never resizes anything */
+.char-right { display: block; position: relative; --pad: 12px; }
+@media (max-width: 819px) { .char-right { --pad: 8px; } }
+.char-right > #char-stats { display: flex; flex-direction: column; }
+.char-right > #char-inv { position: absolute; inset: var(--pad); display: flex; flex-direction: column; min-height: 0; }
+.char-right > #char-inv[hidden] { display: none !important; }
+#char-inv .inv-grid { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; align-content: start; }
+#char-inv .inv-grid::-webkit-scrollbar { display: none; }
+@media (min-width: 820px) { .char-right { min-height: 500px; } }
+@media (min-width: 820px) { #char-inv .inv-grid { grid-template-columns: repeat(5, minmax(0, 70px)); justify-content: center; gap: 8px; padding: 8px 4px; } }
