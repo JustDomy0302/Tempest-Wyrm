@@ -69,7 +69,8 @@ const ARMOR_SETS = {
   warrior: [
     { n: 1, min: 1, max: 20, name: "Scrapper", slots: { helmet: "Rusty Kettle Helm", shoulders: "Patched Pauldrons", chestplate: "Patchwork Tunic", gloves: "Stitched Gloves", pants: "Patched Trousers", boots: "Mended Boots", belt: "Hooked Rope Belt" } },
     { n: 2, min: 10, max: 40, name: "Guardsman", slots: { helmet: "Guardsman Helm", shoulders: "Banded Pauldrons", chestplate: "Guardsman Cuirass", gloves: "Plated Gauntlets", pants: "Plated Greaves", boots: "Plated Sabatons", belt: "Studded War Belt" } },
-    { n: 3, name: "Ironclad", slots: { helmet: "Ironclad Great Helm", shoulders: "Blackened Spaulder", chestplate: "Laced Plate Cuirass", gloves: "Ironclad Gauntlets", pants: "Ironclad Legguards", boots: "Ironclad Warboots", belt: "Brass Plated Belt" } }
+    { n: 3, name: "Ironclad", slots: { helmet: "Ironclad Great Helm", shoulders: "Blackened Spaulder", chestplate: "Laced Plate Cuirass", gloves: "Ironclad Gauntlets", pants: "Ironclad Legguards", boots: "Ironclad Warboots", belt: "Brass Plated Belt" } },
+    { n: 4, name: "Crowned Paladin", slots: { helmet: "Crowned Crusader Helm", shoulders: "Gilded Pauldrons", chestplate: "Gilded Cuirass", gloves: "Gilded Gauntlets", pants: "Gilded Legplates", boots: "Gilded Sabatons", belt: "Runed Plate Belt" } }
   ]
 };
 const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
