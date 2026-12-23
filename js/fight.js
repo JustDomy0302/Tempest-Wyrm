@@ -46,7 +46,7 @@ function placeWeapon(side, key) {
   wpnKeys[side] = key;
   const art = `assets/items/${key}.webp`;
   const ring = $(side === "a" ? "#ring-a" : "#ring-b"), box = $("#fight").getBoundingClientRect(), r = ring.getBoundingClientRect();
-  const w = r.width * 0.62, el = wpnEl(side);
+  const w = r.width * 0.47, el = wpnEl(side); // weapon picture size (25% smaller than before)
   el.style.width = el.style.height = `${w}px`;
   el.style.left = `${(side === "a" ? r.right - box.left - w * 0.8 : r.left - box.left - w * 0.2)}px`;
   el.style.top = `${r.bottom - box.top - w * 1.2}px`;
@@ -73,14 +73,17 @@ async function swing(side, fast) {
   const me = el.getBoundingClientRect(), tr = $(side === "a" ? "#ring-b" : "#ring-a").getBoundingClientRect();
   const dx = (tr.left + tr.width / 2) - (me.left + me.width / 2), dy = (tr.top + tr.height * 0.45) - (me.top + me.height / 2);
   if (fast) return;
-  const DUR = 600;
+  const DUR = 700;
   el.style.opacity = 1;
   setTimeout(() => { el.style.opacity = 0; }, DUR);
+  // overhead slash: lift the weapon high behind the head, swing it over in an arc and bring it down on the enemy
+  const up = me.height * 0.9;
   el.animate([
     { transform: "translate(0,0) rotate(0deg) scale(1)", offset: 0 },
-    { transform: `translate(${-14 * dir}px,${6}px) rotate(${-40 * dir}deg) scale(1.05)`, offset: 0.25, easing: "ease-in" },
-    { transform: `translate(${dx * 0.85}px,${dy * 0.85}px) rotate(${75 * dir}deg) scale(1.25)`, offset: 0.55 },
-    { transform: `translate(${dx * 0.85}px,${dy * 0.85}px) rotate(${75 * dir}deg) scale(1.25)`, offset: 0.65 },
+    { transform: `translate(${-10 * dir}px,${-up * 0.8}px) rotate(${-105 * dir}deg) scale(1.05)`, offset: 0.24, easing: "ease-in-out" },
+    { transform: `translate(${dx * 0.4}px,${-up * 0.95 + dy * 0.25}px) rotate(${-35 * dir}deg) scale(1.1)`, offset: 0.4, easing: "ease-in" },
+    { transform: `translate(${dx * 0.85}px,${dy * 0.85}px) rotate(${70 * dir}deg) scale(1.15)`, offset: 0.55 },
+    { transform: `translate(${dx * 0.85}px,${dy * 0.85}px) rotate(${70 * dir}deg) scale(1.15)`, offset: 0.65 },
     { transform: "translate(0,0) rotate(0deg) scale(1)", offset: 1 }
   ], { duration: DUR, easing: "ease-out" });
   await wait(DUR * 0.55);
@@ -178,7 +181,8 @@ async function play(opts) {
       panel.classList.toggle("nb", !rw.loot);
       $(".rw-bg", panel).src = rw.loot ? "assets/ui/fight/rewards_baked.webp" : "assets/ui/fight/rewards_nobonus.webp";
       slot($("#rw-b1"), null);
-      slot($("#rw-b2"), rw.loot ? lootIcon(ch.classId) : null, "+1");
+      slot($("#rw-b2"), null);
+      if (rw.loot) lootPreview($("#rw-b2"), rw.item, ch.classId);
       panel.hidden = false;
       $("#fight-center").classList.add("won");
       btn.hidden = true;
@@ -225,10 +229,15 @@ export function initFight({ show }) {
   return { play };
 }
 
-// Loot preview icon: a random weapon picture of the player's class (the real drop is rolled when claiming).
-function lootIcon(classId) {
-  const n = 1 + Math.floor(Math.random() * 12), nn = String(n).padStart(2, "0");
-  return `assets/items/${classId}_weapon_${classId === "warrior" ? nn : n === 1 ? "start" : nn}.webp`;
+// Loot preview: the picture of the item that will really land in the bag (same art lookup as the inventory).
+let _artSet = null;
+const artSet = () => (_artSet ||= fetch("assets/items/index.json").then((r) => (r.ok ? r.json() : [])).then((a) => new Set(a)).catch(() => new Set()));
+const LOOT_GLYPH = { weapon: "⚔", helmet: "⛑", chestplate: "🛡", shoulders: "◭", gloves: "✋", belt: "➰", pants: "▥", boots: "👢" };
+async function lootPreview(el, item, classId) {
+  const slotName = item ? item.slot : "weapon";
+  const key = item ? item.art || `${item.classId}_${item.slot}` : `${classId}_weapon`;
+  const have = await artSet();
+  el.innerHTML = have.has(key) ? `<img src="assets/items/${key}.webp" alt=""><span>+1</span>` : `<span style="font-size:1.6em">${LOOT_GLYPH[slotName] || "✦"}</span><span>+1</span>`;
 }
 
 // Placeholder enemy faces until the real monster art arrives: assets/enemies/<id>.webp if it exists.

@@ -6,6 +6,7 @@ import {
   startGuard, startQuest, claimActivity, isFinished, timeLeft, formatDuration
 } from "./activities.js";
 import { initFight, enemyFor } from "./fight.js";
+import { lootItem } from "./items.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -143,11 +144,12 @@ async function onAction() {
   if (ch.activity) {
     if (ch.activity.type === "quest") {
       const act = ch.activity;
+      if (act.loot && !act.item) act.item = lootItem(ch); // decided before the fight, so the preview and the real drop are the same item
       const areaIdx = Math.max(0, QUEST_AREAS.findIndex((a) => a.area === act.area));
       const { won } = await fightApi.play({
         character: ch, title: act.name.toUpperCase(), areaId: act.area,
         enemy: { ...enemyFor(act.area, areaIdx), name: act.name },
-        rewards: { xp: act.xp, gold: act.gold, loot: act.loot }
+        rewards: { xp: act.xp, gold: act.gold, loot: act.loot, item: act.item || null }
       });
       showFn("tavern");
       if (!won) { ch.activity = null; ch.questBoard = makeQuestBoard(); await persist(); say(t("fight.noRewards")); return paint(); }

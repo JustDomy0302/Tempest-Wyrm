@@ -136,9 +136,10 @@ function paint() {
     for (let i = 0; i < BAG_SIZE; i++) grid.append(slotEl(bag[i] || null, { priced: false }));
   } else {
     ensureStock();
-    for (const item of shopState()[shopId].items) grid.append(slotEl(item, { priced: true }));
+    const stock = shopState()[shopId].items;
+    for (let i = 0; i < Math.max(9, stock.length); i++) grid.append(slotEl(stock[i] || null, { priced: true }));
   }
-  const list = inv ? ch.bag || [] : shopState()[shopId].items;
+  const list = inv ? ch.bag || [] : shopState()[shopId].items.filter(Boolean);
   const picked = list.filter((it) => selected.has(it.uid));
   $("#shop-action").disabled = picked.length === 0;
   syncScroll();
@@ -167,14 +168,14 @@ async function save() {
 async function confirmAction() {
   if (tab === "shop") {
     const items = shopState()[shopId].items;
-    const picked = items.filter((it) => selected.has(it.uid));
+    const picked = items.filter((it) => it && selected.has(it.uid));
     const total = picked.reduce((sum, it) => sum + it.price, 0);
     ch.bag = ch.bag || [];
     if (ch.bag.length + picked.length > BAG_SIZE) return toastFn(t("shop.bagFull"));
     if (total > (ch.gold || 0)) return toastFn(t("shop.noGold"));
     ch.gold -= total;
     ch.bag.push(...picked);
-    shopState()[shopId].items = items.filter((it) => !selected.has(it.uid));
+    shopState()[shopId].items = items.map((it) => (it && selected.has(it.uid) ? null : it)); // bought slots stay empty
     selected.clear();
     toastFn(t("shop.bought", { n: picked.length }));
   } else {
@@ -207,7 +208,7 @@ export function initShop({ show, onSave, toast, onClose }) {
   grid.addEventListener("click", (event) => {
     const el = event.target.closest(".shop-item");
     if (!el || el.disabled) return;
-    const list = tab === "inventory" ? ch.bag || [] : shopState()[shopId].items;
+    const list = tab === "inventory" ? ch.bag || [] : shopState()[shopId].items.filter(Boolean);
     const item = itemById(el.dataset.uid, list);
     if (!item) return;
     if (selected.has(item.uid)) selected.delete(item.uid); else selected.add(item.uid);
@@ -219,7 +220,7 @@ export function initShop({ show, onSave, toast, onClose }) {
     if (event.pointerType !== "mouse") return;
     const el = event.target.closest(".shop-item");
     if (!el || el.disabled) return;
-    const list = tab === "inventory" ? ch.bag || [] : shopState()[shopId].items;
+    const list = tab === "inventory" ? ch.bag || [] : shopState()[shopId].items.filter(Boolean);
     const item = itemById(el.dataset.uid, list);
     if (item) showTip(item, el);
   });

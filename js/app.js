@@ -29,15 +29,18 @@ function fitScreen() {
   if (!name) return;
   const el = $(`#screen-${name}`);
   const root = document.documentElement;
-  let k = 1;
+  // Town Guard / Tavern are scaled UP proportionally on big (web) screens, as far as the window allows
+  let k = innerWidth > 760 && (name === "guard" || name === "tavern") ? 1.5 : 1;
   for (let i = 0; i < 8; i++) {
     el.style.zoom = String(k);
+    el.style.setProperty("--z", String(k));
     if (root.scrollHeight <= innerHeight && root.scrollWidth <= innerWidth) break;
     k = Math.max(0.45, k * Math.min(innerHeight / root.scrollHeight, innerWidth / root.scrollWidth) * 0.995);
   }
   // avoid visible 1% wobble between the periodic re-fits: keep the previous zoom if it still fits
   if (lastFit.name === name && lastFit.w === innerWidth && lastFit.h === innerHeight && Math.abs(lastFit.k - k) < 0.02 && lastFit.k !== k) {
     el.style.zoom = String(lastFit.k);
+    el.style.setProperty("--z", String(lastFit.k));
     if (root.scrollHeight <= innerHeight && root.scrollWidth <= innerWidth) k = lastFit.k; else el.style.zoom = String(k);
   }
   lastFit = { name, w: innerWidth, h: innerHeight, k };

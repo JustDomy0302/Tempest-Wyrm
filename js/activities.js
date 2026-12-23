@@ -159,7 +159,7 @@ export function claimActivity(ch, now = Date.now(), rng = Math.random) {
   let item = null;
   let soldFor = 0;
   if (act.loot) {
-    item = lootItem(ch, rng);
+    item = act.item || lootItem(ch, rng); // the item shown in the fight rewards is the one that lands in the bag
     if ((ch.bag || []).length < BAG_SIZE) ch.bag.push(item);
     else { soldFor = sellPrice(item); ch.gold += soldFor; }
   }

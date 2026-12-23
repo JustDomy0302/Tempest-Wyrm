@@ -880,3 +880,34 @@ form .btn { margin-top: 14px; }
 #screen-tavern .gw-stamina .label { display: none; }
 #screen-tavern .gw-sbar { aspect-ratio: auto; height: 42px; }
 #screen-tavern .gw-stamina { border-width: 12px; border-image-width: 12px; }
+
+/* ---------- 2026-12-23 UI pass ---------- */
+/* character window: no name/xp header, bigger portrait + ring */
+.ring-wrap { width: min(100%, 560px, 70vh); }
+@media (max-width: 760px) { .ring-wrap { width: min(100%, 440px, 62vh); } }
+.char-left { gap: 14px; }
+/* item art stays inside the slot frames */
+.slot.has img { width: 66%; height: 66%; }
+.bag-slot.has img { width: 66%; height: 66%; }
+.shop-item .art img { width: 66%; height: 66%; }
+/* close X of the item / scroll popup */
+.inv-x { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font: 700 1rem var(--font); color: var(--ice); background: rgba(14, 30, 58, 0.95); border: 1px solid var(--ice-dim); border-radius: 50%; cursor: pointer; z-index: 2; }
+.inv-x:hover { color: #fff; border-color: var(--ice); box-shadow: 0 0 10px rgba(120, 210, 255, 0.6); }
+#char-inv .inv-detail { padding-right: 40px; }
+@media (min-width: 820px) {
+  #screen-character { max-width: 1120px; }
+  .char-cols { grid-template-columns: 1.3fr 1fr; align-items: stretch; margin-top: 18px; }
+  .char-left { justify-content: center; }
+  .ring-wrap { width: min(100%, 640px, 78vh); }
+}
+@media (min-width: 820px) {
+  .char-left { gap: 6px; }
+  .char-right { display: flex; flex-direction: column; }
+  #char-stats, #char-inv { flex: 1; display: flex; flex-direction: column; }
+  #char-stats[hidden], #char-inv[hidden] { display: none; }
+  #char-stats .stat-rows { flex: 1; }
+  #char-stats .stat-row { flex: 1; max-height: 84px; }
+  #char-stats .char-actions { margin-top: auto; }
+}
+/* zoomed-up windows: the 100dvh minimum would be scaled too and make the page overflow */
+.gw-screen { min-height: 0; }

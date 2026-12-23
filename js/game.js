@@ -246,6 +246,16 @@ function flash(text) {
   if (note) note.textContent = text;
 }
 
+function closeButton(onClose) {
+  const x = document.createElement("button");
+  x.type = "button";
+  x.className = "inv-x";
+  x.setAttribute("aria-label", t("equip.cancel"));
+  x.textContent = "✕";
+  x.addEventListener("click", onClose);
+  return x;
+}
+
 function paintDetail() {
   const box = $("#inv-detail");
   box.replaceChildren();
@@ -259,12 +269,13 @@ function paintDetail() {
     cancel.className = "btn";
     cancel.textContent = t("equip.cancel");
     cancel.addEventListener("click", () => { applyUid = null; buildBag(); paintDetail(); });
-    box.append(p, cancel);
+    box.append(closeButton(() => { applyUid = null; buildBag(); paintDetail(); }), p, cancel);
     box.hidden = false;
     return;
   }
   if (!item) { box.hidden = true; return; }
   box.hidden = false;
+  box.append(closeButton(() => { sel = null; paintSlots(); buildBag(); paintDetail(); }));
   const title = document.createElement("strong");
   title.className = `name ${item.rarity}`;
   title.textContent = item.name;
@@ -324,10 +335,7 @@ export function renderCharacter(character, nextMode = "stats") {
   ch = character;
   cls = getClass(ch.classId);
   draft = { attack: ch.attack, endurance: ch.endurance, points: ch.unspentPoints || 0 };
-  $("#char-class-icon").src = cls ? cls.icon : "";
-  $("#char-head-text").textContent = t("char.head", { level: ch.level, name: ch.name });
   $("#char-portrait").src = portraitUrl(ch.classId, ch.raceId, ch.colorIdx);
-  fillBar($("#char-exp"), ch.xp || 0, xpForLevel(ch.level));
   $("#char-debug").hidden = !/[?&]debug\b/.test(location.search);
   ensureGear(ch);
   sel = null;
