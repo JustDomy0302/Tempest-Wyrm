@@ -48,10 +48,10 @@ const WEAPON_ART = {
     ["Lich Warden Staff", "necromancer_weapon_10", "necromancer_2"], ["Grave Scythe", "necromancer_weapon_11", "necromancer_3"], ["Spine Reaper", "necromancer_weapon_12", "necromancer_3"]
   ],
   druid: [
-    ["Gnarled Staff", "druid_weapon_start"], ["Birchstone Staff", "druid_weapon_02"], ["Sprout Crystal Staff", "druid_weapon_03"],
-    ["Antler Amber Staff", "druid_weapon_04"], ["Stormwire Staff", "druid_weapon_05"], ["Acorn Crystal Staff", "druid_weapon_06"],
-    ["Frostbirch Staff", "druid_weapon_07"], ["Clover Bloom Staff", "druid_weapon_08"], ["Bramble Ruby Staff", "druid_weapon_09"],
-    ["Verdant Gem Staff", "druid_weapon_10"], ["Runed Antler Staff", "druid_weapon_11"], ["Staff of the Elder Grove", "druid_weapon_12"]
+    ["Gnarled Staff", "druid_weapon_start"], ["Antler Amber Staff", "druid_weapon_02"], ["Sprout Crystal Staff", "druid_weapon_03"],
+    ["Birchstone Staff", "druid_weapon_04"], ["Acorn Crystal Staff", "druid_weapon_05", "druid_2"], ["Verdant Gem Staff", "druid_weapon_06", "druid_2"],
+    ["Runed Antler Staff", "druid_weapon_07", "druid_2"], ["Clover Bloom Staff", "druid_weapon_08", "druid_2"], ["Bramble Ruby Staff", "druid_weapon_09"],
+    ["Frostbirch Staff", "druid_weapon_10"], ["Stormwire Staff", "druid_weapon_11"], ["Staff of the Elder Grove", "druid_weapon_12"]
   ]
 };
 // Projectile picture (assets/projectiles/<key>.webp) a weapon shoots; weapons without a third entry use their class picture.
