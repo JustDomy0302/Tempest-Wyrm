@@ -50,8 +50,8 @@ const WEAPON_ART = {
   druid: [
     ["Gnarled Staff", "druid_weapon_start"], ["Antler Amber Staff", "druid_weapon_02"], ["Sprout Crystal Staff", "druid_weapon_03"],
     ["Birchstone Staff", "druid_weapon_04"], ["Acorn Crystal Staff", "druid_weapon_05", "druid_2"], ["Verdant Gem Staff", "druid_weapon_06", "druid_2"],
-    ["Runed Antler Staff", "druid_weapon_07", "druid_2"], ["Clover Bloom Staff", "druid_weapon_08", "druid_2"], ["Bramble Ruby Staff", "druid_weapon_09"],
-    ["Frostbirch Staff", "druid_weapon_10"], ["Stormwire Staff", "druid_weapon_11"], ["Staff of the Elder Grove", "druid_weapon_12"]
+    ["Runed Antler Staff", "druid_weapon_07", "druid_2"], ["Clover Bloom Staff", "druid_weapon_08", "druid_2"], ["Frostbirch Staff", "druid_weapon_09", "druid_3"],
+    ["Staff of the Elder Grove", "druid_weapon_10", "druid_3"], ["Bramble Ruby Staff", "druid_weapon_11", "druid_3"], ["Stormwire Staff", "druid_weapon_12", "druid_3"]
   ]
 };
 // Projectile picture (assets/projectiles/<key>.webp) a weapon shoots; weapons without a third entry use their class picture.
