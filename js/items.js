@@ -11,6 +11,8 @@ export const BAG_SIZE = 15;
 export const REFRESH_COST = 10; // Tempest Coin
 export const SHOP_SLOTS = 9;
 export const SELL_RATIO = 0.5;
+// Epic drops are switched off until the owner says otherwise.
+const EPIC_ENABLED = false;
 export const RARITIES = ["basic", "epic"];
 export const GEAR_SLOTS = ["weapon", "helmet", "chestplate", "shoulders", "gloves", "belt", "pants", "boots"];
 
@@ -62,17 +64,21 @@ export function projectileFor(artKey, classId) {
 
 // Fixed-art armor sets: 4 per class, each covers the 7 armor slots (art key = <class>_set<n>_<slot>).
 // A set is used from its tier band upward; bands with no uploaded set fall back to the newest one that exists.
+// Armor sets per class. minLevel/maxLevel = item requirement levels where the set may drop.
 const ARMOR_SETS = {
   warrior: [
-    { name: "Scrapper", slots: { helmet: "Rusty Kettle Helm", shoulders: "Patched Pauldrons", chestplate: "Patchwork Tunic", gloves: "Stitched Gloves", pants: "Patched Trousers", boots: "Mended Boots", belt: "Hooked Rope Belt" } }
+    { n: 1, min: 1, max: 20, name: "Scrapper", slots: { helmet: "Rusty Kettle Helm", shoulders: "Patched Pauldrons", chestplate: "Patchwork Tunic", gloves: "Stitched Gloves", pants: "Patched Trousers", boots: "Mended Boots", belt: "Hooked Rope Belt" } },
+    { n: 2, min: 10, max: 40, name: "Guardsman", slots: { helmet: "Guardsman Helm", shoulders: "Banded Pauldrons", chestplate: "Guardsman Cuirass", gloves: "Plated Gauntlets", pants: "Plated Greaves", boots: "Plated Sabatons", belt: "Studded War Belt" } }
   ]
 };
-function armorSet(classId, tierIndex) {
+const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
+function armorSet(classId, reqLevel, rng) {
   const sets = ARMOR_SETS[classId];
   if (!sets || !sets.length) return null;
-  const band = Math.min(3, Math.floor((tierIndex * 4) / TIERS.length));
-  const n = Math.min(band, sets.length - 1);
-  return { n: n + 1, set: sets[n] };
+  let fits = sets.filter((s) => reqLevel >= SET_BANDS[s.n][0] && reqLevel <= SET_BANDS[s.n][1]);
+  if (!fits.length) fits = [sets.reduce((best, s) => (Math.abs(SET_BANDS[s.n][1] - reqLevel) < Math.abs(SET_BANDS[best.n][1] - reqLevel) ? s : best))];
+  const set = fits[Math.floor(rng() * fits.length)];
+  return { n: set.n, set };
 }
 const ARMOR_STYLE = { warrior: "Plate", hunter: "Leather", necromancer: "Bone", druid: "Bark" };
 const SLOT_NAME = { helmet: "Helm", chestplate: "Chestplate", shoulders: "Pauldrons", gloves: "Gauntlets", belt: "Belt", pants: "Greaves", boots: "Boots" };
@@ -128,7 +134,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
   const art = slot === "weapon" && WEAPON_ART[classId] ? weaponArt(rng, classId, tierIndex) : null;
   const epic = rarity === "epic" && !art; // art weapons are all basic for now
   if (art) rarity = "basic";
-  const armorArt = slot !== "weapon" ? armorSet(classId, tierIndex) : null;
+  const armorArt = slot !== "weapon" ? armorSet(classId, reqLevel, rng) : null;
   const stats = {};
   let name;
   if (slot === "weapon") {
@@ -199,7 +205,7 @@ export function generateStock(shopId, character, rng = Math.random) {
       items.push(makeEnchant(rng, ENCHANTS[i % ENCHANTS.length], reqLevel));
     } else {
       const slot = GEAR_SLOTS[(i + Math.floor(rng() * 3)) % GEAR_SLOTS.length];
-      const rarity = rng() < 0.2 ? "epic" : "basic";
+      const rarity = EPIC_ENABLED && rng() < 0.2 ? "epic" : "basic";
       items.push(makeGear(rng, character.classId, slot, reqLevel, rarity));
     }
   }
@@ -235,5 +241,5 @@ export function lootItem(character, rng = Math.random) {
   const tiers = tiersForLevel(character.level);
   const reqLevel = tiers[tiers.length - 1] || 1;
   const slot = GEAR_SLOTS[Math.floor(rng() * GEAR_SLOTS.length)];
-  return makeGear(rng, character.classId, slot, reqLevel, rng() < 0.2 ? "epic" : "basic");
+  return makeGear(rng, character.classId, slot, reqLevel, EPIC_ENABLED && rng() < 0.2 ? "epic" : "basic");
 }
