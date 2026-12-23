@@ -59,6 +59,21 @@ export function projectileFor(artKey, classId) {
   for (const list of Object.values(WEAPON_ART)) { const w = list.find((x) => x[1] === artKey); if (w && w[2]) return w[2]; }
   return classId;
 }
+
+// Fixed-art armor sets: 4 per class, each covers the 7 armor slots (art key = <class>_set<n>_<slot>).
+// A set is used from its tier band upward; bands with no uploaded set fall back to the newest one that exists.
+const ARMOR_SETS = {
+  warrior: [
+    { name: "Scrapper", slots: { helmet: "Rusty Kettle Helm", shoulders: "Patched Pauldrons", chestplate: "Patchwork Tunic", gloves: "Stitched Gloves", pants: "Patched Trousers", boots: "Mended Boots", belt: "Hooked Rope Belt" } }
+  ]
+};
+function armorSet(classId, tierIndex) {
+  const sets = ARMOR_SETS[classId];
+  if (!sets || !sets.length) return null;
+  const band = Math.min(3, Math.floor((tierIndex * 4) / TIERS.length));
+  const n = Math.min(band, sets.length - 1);
+  return { n: n + 1, set: sets[n] };
+}
 const ARMOR_STYLE = { warrior: "Plate", hunter: "Leather", necromancer: "Bone", druid: "Bark" };
 const SLOT_NAME = { helmet: "Helm", chestplate: "Chestplate", shoulders: "Pauldrons", gloves: "Gauntlets", belt: "Belt", pants: "Greaves", boots: "Boots" };
 
@@ -113,13 +128,14 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
   const art = slot === "weapon" && WEAPON_ART[classId] ? weaponArt(rng, classId, tierIndex) : null;
   const epic = rarity === "epic" && !art; // art weapons are all basic for now
   if (art) rarity = "basic";
+  const armorArt = slot !== "weapon" ? armorSet(classId, tierIndex) : null;
   const stats = {};
   let name;
   if (slot === "weapon") {
     name = art ? art[0] : pick(rng, WEAPONS[classId]);
     stats.attack = Math.max(1, Math.round((2 + 1.1 * reqLevel) * (epic ? 1.35 : 1)));
   } else {
-    name = `${ARMOR_STYLE[classId]} ${SLOT_NAME[slot]}`;
+    name = armorArt && armorArt.set.slots[slot] ? armorArt.set.slots[slot] : `${ARMOR_STYLE[classId]} ${SLOT_NAME[slot]}`;
     stats.stamina = Math.max(1, Math.round((0.5 + 0.25 * reqLevel) * SLOT_WEIGHT[slot] * (epic ? 1.35 : 1)));
     if (SLOT_WEIGHT[slot] >= 1) stats.armorPct = Math.max(1, Math.round((0.7 + reqLevel * 0.12) * SLOT_WEIGHT[slot] * (epic ? 1.4 : 1)));
   }
@@ -135,7 +151,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
     if (key === "attack") stats.attack = Math.max(1, Math.round((1.1 + 0.55 * lv) * (epic ? 1.4 : 1)));
     if (key === "armorPct") stats.armorPct = Math.max(1, Math.round((0.6 + lv * 0.1) * (epic ? 1.4 : 1)));
   }
-  const prefix = art ? "" : `${TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1]} `;
+  const prefix = art || armorArt ? "" : `${TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1]} `;
   const suffix = epic ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
   const base = slot === "weapon" ? weaponPrice(reqLevel) : weaponPrice(reqLevel) * 0.64 * SLOT_WEIGHT[slot];
   const price = niceRound(base * (epic ? 3 : 1) * (1 + (Object.keys(stats).length - 1) * 0.15));
@@ -144,7 +160,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
     kind: "gear",
     id: `${classId}_${slot}`,
     name: `${prefix}${name}${suffix}`,
-    art: art ? art[1] : undefined,
+    art: art ? art[1] : armorArt && armorArt.set.slots[slot] ? `${classId}_set${armorArt.n}_${slot}` : undefined,
     slot,
     classId,
     rarity,
