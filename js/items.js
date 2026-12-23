@@ -73,6 +73,9 @@ const ARMOR_SETS = {
     { n: 4, name: "Crowned Paladin", slots: { helmet: "Crowned Crusader Helm", shoulders: "Gilded Pauldrons", chestplate: "Gilded Cuirass", gloves: "Gilded Gauntlets", pants: "Gilded Legplates", boots: "Gilded Sabatons", belt: "Runed Plate Belt" } }
   ]
 };
+ARMOR_SETS.hunter = [
+  { n: 1, name: "Wanderer", slots: { helmet: "Tattered Hood", shoulders: "Leather Spaulders", chestplate: "Wanderer's Jerkin", gloves: "Fingerless Gloves", pants: "Padded Leggings", boots: "Laced Trail Boots", belt: "Pouch Belt" } }
+];
 const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
 function armorSet(classId, reqLevel, rng) {
   const sets = ARMOR_SETS[classId];
