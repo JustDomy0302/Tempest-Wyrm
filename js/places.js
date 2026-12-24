@@ -148,7 +148,7 @@ async function onAction() {
       const areaIdx = Math.max(0, QUEST_AREAS.findIndex((a) => a.area === act.area));
       const { won } = await fightApi.play({
         character: ch, title: act.name.toUpperCase(), areaId: act.area,
-        enemy: { ...enemyFor(act.area, areaIdx), name: act.name },
+        enemy: enemyFor(act.area, areaIdx, act.id),
         rewards: { xp: act.xp, gold: act.gold, loot: act.loot, item: act.item || null }
       });
       showFn("tavern");

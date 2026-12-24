@@ -1,6 +1,7 @@
 // Fight screen: plays a fight from js/combat.js as an animation (rings, HP bars, floating numbers,
 // projectiles), with SKIP, then the WIN / DEFEAT result and the REWARDS panel. The background is the
 // area the player travelled to.
+import { pickEnemy, pickFightClass, enemyImg } from "./enemies.js";
 import { t } from "./i18n.js";
 import { fight, fighterFromCharacter, makeEnemy } from "./combat.js";
 import { getClass, CLASS_IDS } from "./classes.js";
@@ -240,9 +241,10 @@ async function lootPreview(el, item, classId) {
   el.innerHTML = have.has(key) ? `<img src="assets/items/${key}.webp" alt=""><span>+1</span>` : `<span style="font-size:1.6em">${LOOT_GLYPH[slotName] || "✦"}</span><span>+1</span>`;
 }
 
-// Placeholder enemy faces until the real monster art arrives: assets/enemies/<id>.webp if it exists.
-export function enemyFor(id, fallbackSeed = 0) {
-  const classId = CLASS_IDS[(fallbackSeed + 1) % CLASS_IDS.length];
-  const race = RACES[(fallbackSeed * 3 + 2) % RACES.length];
-  return { classId, img: portraitUrl(classId, race.id, 1), weaponNo: 1 + ((fallbackSeed * 5 + 3) % 12) };
+// Quest enemy: a monster from the catalog (js/enemies.js), fight style (class) random but stable per seed.
+export function enemyFor(id, fallbackSeed = 0, seed = null) {
+  const key = seed ?? `${id}${fallbackSeed}`;
+  const e = pickEnemy(key), classId = pickFightClass(key, CLASS_IDS);
+  return { classId, img: enemyImg(e), name: e.name, weaponNo: 1 + (hashNo(key) % 12) };
 }
+const hashNo = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
