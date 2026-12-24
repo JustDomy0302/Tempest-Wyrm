@@ -87,7 +87,8 @@ ARMOR_SETS.necromancer = [
 ];
 
 ARMOR_SETS.druid = [
-  { n: 1, name: "Moss Wanderer", slots: { helmet: "Leafstrewn Moss Hood", shoulders: "Mossy Hide Pauldron", chestplate: "Acorn Patchwork Tunic", gloves: "Wrapped Hide Mitts", pants: "Patchwork Wood Trousers", boots: "Mossy Trail Boots", belt: "Braided Vine Belt" } }
+  { n: 1, name: "Moss Wanderer", slots: { helmet: "Leafstrewn Moss Hood", shoulders: "Mossy Hide Pauldron", chestplate: "Acorn Patchwork Tunic", gloves: "Wrapped Hide Mitts", pants: "Patchwork Wood Trousers", boots: "Mossy Trail Boots", belt: "Braided Vine Belt" } },
+  { n: 2, name: "Antler Warden", slots: { helmet: "Antler Crowned Hood", shoulders: "Oakleaf Hide Pauldron", chestplate: "Acorn Leather Tunic", gloves: "Greenwrapped Hide Gauntlet", pants: "Kneeguard Wood Trousers", boots: "Hollow Oak Boots", belt: "Woven Heartwood Belt" } }
 ];
 
 const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
