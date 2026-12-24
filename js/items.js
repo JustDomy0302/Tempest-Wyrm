@@ -76,7 +76,8 @@ const ARMOR_SETS = {
 ARMOR_SETS.hunter = [
   { n: 1, name: "Wanderer", slots: { helmet: "Tattered Hood", shoulders: "Leather Spaulders", chestplate: "Wanderer's Jerkin", gloves: "Fingerless Gloves", pants: "Padded Leggings", boots: "Laced Trail Boots", belt: "Pouch Belt" } },
   { n: 2, name: "Masked Ranger", slots: { helmet: "Masked Hood", shoulders: "Reinforced Spaulders", chestplate: "Studded Plate Jerkin", gloves: "Steel Knuckle Gloves", pants: "Armored Leggings", boots: "Steel Toe Boots", belt: "Ranger's Utility Belt" } },
-  { n: 3, name: "Forest Warden", slots: { helmet: "Warden's Greenhelm", shoulders: "Scaled Spaulders", chestplate: "Scalemail Jerkin", gloves: "Barred Archer Gloves", pants: "Splinted Leggings", boots: "Spurred Trail Boots", belt: "Bedroll Belt" } }
+  { n: 3, name: "Forest Warden", slots: { helmet: "Warden's Greenhelm", shoulders: "Scaled Spaulders", chestplate: "Scalemail Jerkin", gloves: "Barred Archer Gloves", pants: "Splinted Leggings", boots: "Spurred Trail Boots", belt: "Bedroll Belt" } },
+  { n: 4, name: "Raven Stalker", slots: { helmet: "Raven Mask Hood", shoulders: "Gilded Steel Spaulder", chestplate: "Stalker's Cuirass", gloves: "Reinforced Archer Gauntlet", pants: "Stalker's Legguards", boots: "Plated Stalker Boots", belt: "Tusk Pouch Belt" } }
 ];
 const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
 function armorSet(classId, reqLevel, rng) {
