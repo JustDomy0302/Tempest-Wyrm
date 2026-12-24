@@ -1,5 +1,5 @@
 // Tavern enemy catalog: art in assets/enemies/<color>_<id>.webp. Not class specific - the fight style
-// (class) is rolled at random per quest. More colors (green, red, blue, yellow) are added as the art arrives.
+// (class) is rolled at random per quest. Colors: purple, green, red, blue, yellow (7 each).
 export const ENEMIES = [
   { id: "shade_wraith", name: "Shade Wraith", color: "purple" },
   { id: "gloom_bat", name: "Gloom Bat", color: "purple" },
@@ -28,7 +28,14 @@ export const ENEMIES = [
   { id: "glacier_wyrm", name: "Glacier Wyrm", color: "blue" },
   { id: "frost_chameleon", name: "Frost Chameleon", color: "blue" },
   { id: "wendigo_stag", name: "Wendigo Stag", color: "blue" },
-  { id: "icescale_pangolin", name: "Icescale Pangolin", color: "blue" }
+  { id: "icescale_pangolin", name: "Icescale Pangolin", color: "blue" },
+  { id: "amber_mantis", name: "Amber Mantis", color: "yellow" },
+  { id: "lantern_angler", name: "Lantern Angler", color: "yellow" },
+  { id: "tarnished_owl", name: "Tarnished Owl", color: "yellow" },
+  { id: "sulfur_bat", name: "Sulfur Bat", color: "yellow" },
+  { id: "aurum_stag", name: "Aurum Stag", color: "yellow" },
+  { id: "voltaic_axolotl", name: "Voltaic Axolotl", color: "yellow" },
+  { id: "gilded_crow", name: "Gilded Crow", color: "yellow" }
 ];
 export const enemyImg = (e) => `assets/enemies/${e.color}_${e.id}.webp`;
 
