@@ -7,7 +7,14 @@ export const ENEMIES = [
   { id: "rune_golem", name: "Rune Golem", color: "purple" },
   { id: "plague_hound", name: "Plague Hound", color: "purple" },
   { id: "duskhorn_beetle", name: "Duskhorn Beetle", color: "purple" },
-  { id: "mossback_gargoyle", name: "Mossback Gargoyle", color: "purple" }
+  { id: "mossback_gargoyle", name: "Mossback Gargoyle", color: "purple" },
+  { id: "bog_toad", name: "Bog Toad", color: "green" },
+  { id: "blight_mantis", name: "Blight Mantis", color: "green" },
+  { id: "thornwood_revenant", name: "Thornwood Revenant", color: "green" },
+  { id: "sewer_ratling", name: "Sewer Ratling", color: "green" },
+  { id: "venom_cobra", name: "Venom Cobra", color: "green" },
+  { id: "toxic_jellyfish", name: "Toxic Jellyfish", color: "green" },
+  { id: "mossback_tortoise", name: "Mossback Tortoise", color: "green" }
 ];
 export const enemyImg = (e) => `assets/enemies/${e.color}_${e.id}.webp`;
 
