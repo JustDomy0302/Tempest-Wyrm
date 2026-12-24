@@ -21,7 +21,14 @@ export const ENEMIES = [
   { id: "ashen_imp", name: "Ashen Imp", color: "red" },
   { id: "lava_wyrm", name: "Lava Wyrm", color: "red" },
   { id: "ember_raven", name: "Ember Raven", color: "red" },
-  { id: "hellfire_hound", name: "Hellfire Hound", color: "red" }
+  { id: "hellfire_hound", name: "Hellfire Hound", color: "red" },
+  { id: "frostbarnacle_brute", name: "Frostbarnacle Brute", color: "blue" },
+  { id: "rime_owl", name: "Rime Owl", color: "blue" },
+  { id: "abyss_angler", name: "Abyss Angler", color: "blue" },
+  { id: "glacier_wyrm", name: "Glacier Wyrm", color: "blue" },
+  { id: "frost_chameleon", name: "Frost Chameleon", color: "blue" },
+  { id: "wendigo_stag", name: "Wendigo Stag", color: "blue" },
+  { id: "icescale_pangolin", name: "Icescale Pangolin", color: "blue" }
 ];
 export const enemyImg = (e) => `assets/enemies/${e.color}_${e.id}.webp`;
 
