@@ -87,6 +87,18 @@ export default {
   "bar.character": "Character",
   "bar.settings": "Settings",
 
+  "set.title": "Settings",
+  "set.music": "Music volume",
+  "set.sfx": "SFX volume",
+  "set.language": "Language",
+  "set.notifications": "Notifications",
+  "set.close": "Close",
+  "set.faq": "FAQ",
+  "set.support": "Support",
+  "set.discord": "Discord",
+  "set.logout": "Log out",
+  "set.soon": "Coming soon",
+
   "char.title": "Character Info",
   "char.titleInv": "Character & Inventory",
   "inv.title": "Inventory",

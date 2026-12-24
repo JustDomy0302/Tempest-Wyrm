@@ -9,3 +9,10 @@ export const firebaseConfig = {
   projectId: "",
   appId: ""
 };
+
+// Hivatkozások a Settings képernyő gombjaihoz. Amíg üresek, a gomb "Coming soon" üzenetet mutat.
+export const LINKS = {
+  faq: "",
+  support: "",
+  discord: ""
+};

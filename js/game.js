@@ -6,6 +6,7 @@ import { portraitUrl } from "./races.js";
 import { computeStats, xpForLevel } from "./stats.js";
 import { initShop } from "./shop.js";
 import { initPlaces } from "./places.js";
+import { openSettings } from "./settings.js";
 import { BAG_SIZE } from "./items.js";
 import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js";
 
@@ -415,7 +416,8 @@ export function initGame({ show, onMenu, onSave }) {
       // inside the character screen the button toggles between the stats and the bag
       if (tool.id === "char-inv-btn") setMode(mode === "inventory" ? "stats" : "inventory");
       else openCharacter("inventory");
-    } else toast(t("city.soon")); // settings are built later
+    } else if (kind === "settings") openSettings(show);
+    else toast(t("city.soon"));
   });
 
   $("#stat-rows").addEventListener("click", (event) => {

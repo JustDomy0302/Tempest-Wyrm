@@ -11,13 +11,13 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
-const SCREENS = ["loading", "auth", "menu", "select", "create", "city", "character", "shop", "guard", "tavern", "fight", "error"];
+const SCREENS = ["loading", "auth", "menu", "select", "create", "city", "character", "settings", "shop", "guard", "tavern", "fight", "error"];
 
 const forms = { login: $("#form-login"), register: $("#form-register"), reset: $("#form-reset") };
 const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "auth.reset" };
 
 // Game screens must fit one screen without scrolling: zoom the whole screen down when it is taller/wider.
-const FIT_SCREENS = ["create", "character", "shop", "guard", "tavern"];
+const FIT_SCREENS = ["create", "character", "settings", "shop", "guard", "tavern"];
 let lastFit = {};
 function fitScreen() {
   // inner scroll positions survive the zoom reset (otherwise the shop bag jumps back to the top)

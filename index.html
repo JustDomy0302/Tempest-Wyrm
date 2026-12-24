@@ -345,6 +345,51 @@
     </section>
 
     <!-- Error -->
+    <!-- Settings -->
+    <section id="screen-settings" class="screen set-screen" hidden>
+      <img class="logo" src="assets/ui/logo_tempest_wyrm.webp" alt="Tempest Wyrm">
+      <div class="set-wrap">
+        <div class="set-frame"></div>
+        <div class="set-body">
+          <button type="button" class="set-close" id="set-close" data-i18n-label="set.close"><img src="assets/ui/settings/close.webp" alt=""></button>
+          <h2 class="set-title" data-i18n="set.title"></h2>
+          <div class="set-row">
+            <svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/></svg>
+            <span class="set-label" data-i18n="set.music"></span>
+            <b class="set-val" id="set-music-val"></b>
+            <div class="set-slider" id="set-music"><i class="set-fill"></i><img class="set-knob" src="assets/ui/settings/knob.webp" alt=""><input type="range" min="0" max="100" step="1" data-i18n-label="set.music"></div>
+          </div>
+          <div class="set-row">
+            <svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="set-label" data-i18n="set.sfx"></span>
+            <b class="set-val" id="set-sfx-val"></b>
+            <div class="set-slider" id="set-sfx"><i class="set-fill"></i><img class="set-knob" src="assets/ui/settings/knob.webp" alt=""><input type="range" min="0" max="100" step="1" data-i18n-label="set.sfx"></div>
+          </div>
+          <div class="set-row inline">
+            <svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g></svg>
+            <span class="set-label" data-i18n="set.language"></span>
+            <div class="set-lang">
+              <button type="button" id="set-lang-prev" aria-label="Previous">&#8249;</button>
+              <span id="set-lang-name"></span>
+              <button type="button" id="set-lang-next" aria-label="Next">&#8250;</button>
+            </div>
+          </div>
+          <div class="set-row inline">
+            <svg class="set-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0" fill="currentColor"/></svg>
+            <span class="set-label" data-i18n="set.notifications"></span>
+            <button type="button" class="set-toggle" id="set-notif" role="switch" aria-checked="true" data-i18n-label="set.notifications"><img src="assets/ui/settings/toggle.webp" alt=""></button>
+          </div>
+        </div>
+        <div class="set-btns">
+          <button type="button" class="set-btn" data-link="faq" data-i18n-label="set.faq"><img src="assets/ui/settings/btn_faq.webp" alt=""></button>
+          <button type="button" class="set-btn" data-link="support" data-i18n-label="set.support"><img src="assets/ui/settings/btn_support.webp" alt=""></button>
+          <button type="button" class="set-btn" data-link="discord" data-i18n-label="set.discord"><img src="assets/ui/settings/btn_discord.webp" alt=""></button>
+          <button type="button" class="set-btn" data-action="logout" data-i18n-label="set.logout"><img src="assets/ui/settings/btn_logout.webp" alt=""></button>
+        </div>
+      </div>
+      <p id="set-toast" class="toast" role="status" hidden></p>
+    </section>
+
     <section id="screen-error" class="screen" hidden>
       <div class="panel narrow">
         <h2 class="heading" data-i18n="error.title"></h2>
