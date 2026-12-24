@@ -79,6 +79,10 @@ ARMOR_SETS.hunter = [
   { n: 3, name: "Forest Warden", slots: { helmet: "Warden's Greenhelm", shoulders: "Scaled Spaulders", chestplate: "Scalemail Jerkin", gloves: "Barred Archer Gloves", pants: "Splinted Leggings", boots: "Spurred Trail Boots", belt: "Bedroll Belt" } },
   { n: 4, name: "Raven Stalker", slots: { helmet: "Raven Mask Hood", shoulders: "Gilded Steel Spaulder", chestplate: "Stalker's Cuirass", gloves: "Reinforced Archer Gauntlet", pants: "Stalker's Legguards", boots: "Plated Stalker Boots", belt: "Tusk Pouch Belt" } }
 ];
+ARMOR_SETS.necromancer = [
+  { n: 1, name: "Grave Scrap", slots: { helmet: "Stitched Burial Hood", shoulders: "Patched Shroud Mantle", chestplate: "Gravedigger's Tunic", gloves: "Wrapped Fingerless Gloves", pants: "Patched Rag Trousers", boots: "Bound Grave Boots", belt: "Frayed Rope Belt" } }
+];
+
 const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
 function armorSet(classId, reqLevel, rng) {
   const sets = ARMOR_SETS[classId];
