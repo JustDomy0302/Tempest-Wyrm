@@ -81,7 +81,8 @@ ARMOR_SETS.hunter = [
 ];
 ARMOR_SETS.necromancer = [
   { n: 1, name: "Grave Scrap", slots: { helmet: "Stitched Burial Hood", shoulders: "Patched Shroud Mantle", chestplate: "Gravedigger's Tunic", gloves: "Wrapped Fingerless Gloves", pants: "Patched Rag Trousers", boots: "Bound Grave Boots", belt: "Frayed Rope Belt" } },
-  { n: 2, name: "Bonecaller", slots: { helmet: "Riveted Bone Hood", shoulders: "Bone-Lashed Pauldron", chestplate: "Charnel Harness Tunic", gloves: "Bonebuckle Wrapped Gauntlet", pants: "Kneepatched Trousers", boots: "Buckled Crypt Boots", belt: "Braided Ossuary Belt" } }
+  { n: 2, name: "Bonecaller", slots: { helmet: "Riveted Bone Hood", shoulders: "Bone-Lashed Pauldron", chestplate: "Charnel Harness Tunic", gloves: "Bonebuckle Wrapped Gauntlet", pants: "Kneepatched Trousers", boots: "Buckled Crypt Boots", belt: "Braided Ossuary Belt" } },
+  { n: 3, name: "Crypt Acolyte", slots: { helmet: "Pale Acolyte Hood", shoulders: "Mulberry Plated Pauldron", chestplate: "Reliquary Corset Tunic", gloves: "Mulberry Leather Gloves", pants: "Laced Greave Trousers", boots: "Steel Capped Crypt Boots", belt: "Alchemist's Caged Belt" } }
 ];
 
 const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
