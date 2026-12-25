@@ -1014,3 +1014,4 @@ form .btn { margin-top: 14px; }
 .dg-actions { display: flex; gap: 10px; margin-top: 14px; justify-content: center; }
 .dg-actions .btn { flex: 1; margin: 0; }
 .dg-node.done { filter: saturate(1.1); }
+.gw-pic > picture > img[src*="townguard"] { object-position: 50% 20%; }
