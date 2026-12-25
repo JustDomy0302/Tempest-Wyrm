@@ -1,4 +1,5 @@
 // Town Guard and Tavern & Quests screens.
+import { isTestMode } from "./settings.js";
 import { t } from "./i18n.js";
 import {
   GUARD_POSTS, QUEST_AREAS, ensureQuestBoard, makeQuestBoard, MIN_HOURS, MAX_HOURS, STAMINA_MAX, STAMINA_REFILL_COST,
@@ -167,7 +168,7 @@ async function onAction() {
   const problem = screen === "guard" ? startGuard(ch, post, Number($("#guard-hours").value), now) : startQuest(ch, quest, now);
   if (problem) return say(t(problem === "noStamina" ? "act.noStamina" : "act.busy"));
   // TEST switch (Tavern): the quest is finished right away, so no waiting while testing the fights.
-  if (screen === "tavern" && ch.activity && $("#tavern-instant").checked) ch.activity.endsAt = Date.now();
+  if (screen === "tavern" && ch.activity && ($("#tavern-instant").checked || isTestMode())) ch.activity.endsAt = Date.now();
   await persist();
   paint();
 }

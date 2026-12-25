@@ -91,7 +91,7 @@ export default {
   "set.music": "Music volume",
   "set.sfx": "SFX volume",
   "set.language": "Language",
-  "set.notifications": "Notifications",
+  "set.testMode": "Test mode",
   "set.close": "Close",
   "set.faq": "FAQ",
   "set.support": "Support",

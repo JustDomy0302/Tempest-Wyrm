@@ -1,6 +1,7 @@
 // Town Guard and Tavern quests: timed activities that pay EXP, gold and loot. Pure logic, no UI.
 // All numbers here are placeholders to tune later.
 import { RULES } from "./stats.js";
+import { isTestMode } from "./settings.js";
 import { xpForLevel, xpPerStamina, goldPerStamina, MAX_LEVEL } from "./economy.js";
 import { bagHasRoom, bagKind, lootItem, sellPrice } from "./items.js";
 
@@ -85,6 +86,7 @@ export function ensureActivityState(ch, now = Date.now()) {
 
 // Stamina refills by itself over time.
 export function staminaNow(ch, now = Date.now()) {
+  if (isTestMode()) return STAMINA_MAX; // test mode: infinite stamina
   ensureActivityState(ch, now);
   const gained = Math.floor((now - ch.stamina.at) / (STAMINA_REGEN_MIN * 60000));
   return Math.min(STAMINA_MAX, ch.stamina.value + Math.max(0, gained));
@@ -95,6 +97,7 @@ function setStamina(ch, value, now) {
 }
 
 export function refillStamina(ch, now = Date.now()) {
+  if (isTestMode()) return "full";
   if ((ch.tempestCoins || 0) < STAMINA_REFILL_COST) return "noCoins";
   const cur = staminaNow(ch, now);
   if (cur >= STAMINA_MAX) return "full";
@@ -123,7 +126,7 @@ export function startQuest(ch, questId, now = Date.now(), rng = Math.random) {
   if (!quest || ch.activity) return "busy";
   const cur = staminaNow(ch, now);
   if (cur < quest.cost) return "noStamina";
-  setStamina(ch, cur - quest.cost, now);
+  if (!isTestMode()) setStamina(ch, cur - quest.cost, now);
   const rw = questRewards(quest, ch.level);
   ch.activity = { type: "quest", id: quest.id, area: quest.area, name: quest.name, startedAt: now, endsAt: now + questMinutes(quest) * 60000, xp: rw.xp, gold: rw.gold, loot: rng() * 100 < quest.lootPct };
   return "";

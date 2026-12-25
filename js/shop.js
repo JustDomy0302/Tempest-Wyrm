@@ -1,4 +1,5 @@
 // Weapon Shop and Magic Shop: one screen, two tabs (Shop / Inventory), shared logic.
+import { isTestMode } from "./settings.js";
 import { t } from "./i18n.js";
 import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, sellPrice } from "./items.js";
 
@@ -122,7 +123,7 @@ function paint() {
   $("#shop-refresh").hidden = inv;
   $("#shop-bag").hidden = !inv;
   $("#shop-action").textContent = t(inv ? "shop.sell" : "shop.confirm");
-  $("#shop-refresh-cost").textContent = String(REFRESH_COST);
+  $("#shop-refresh-cost").textContent = String(isTestMode() ? 0 : REFRESH_COST);
   $(".shop-main").classList.toggle("inv", inv);
 
   const grid = $("#shop-grid");
@@ -193,8 +194,10 @@ async function confirmAction() {
 }
 
 async function refresh() {
-  if ((ch.tempestCoins || 0) < REFRESH_COST) return toastFn(t("shop.noCoins"));
-  ch.tempestCoins -= REFRESH_COST;
+  if (!isTestMode()) {
+    if ((ch.tempestCoins || 0) < REFRESH_COST) return toastFn(t("shop.noCoins"));
+    ch.tempestCoins -= REFRESH_COST;
+  }
   shopState()[shopId] = { level: ch.level, items: generateStock(shopId, ch) };
   selected.clear();
   paint();

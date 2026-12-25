@@ -1,11 +1,11 @@
 import { t, setLanguage, applyStatic } from "./i18n.js";
 import { LINKS } from "./config.js";
 
-// Settings screen: music/SFX volume, language, notifications. Saved per device (localStorage).
+// Settings screen: music/SFX volume, language, test mode. Saved per device (localStorage).
 // The audio engine does not exist yet; getSettings() is what it will read later.
 
 const KEY = "tw_settings";
-const DEFAULTS = { music: 80, sfx: 90, lang: "en", notifications: true };
+const DEFAULTS = { music: 80, sfx: 90, lang: "en", testMode: false };
 export const LANGUAGES = [{ code: "en", name: "English" }];
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -19,7 +19,7 @@ function load() {
       music: clamp(raw.music, DEFAULTS.music),
       sfx: clamp(raw.sfx, DEFAULTS.sfx),
       lang: LANGUAGES.some((l) => l.code === raw.lang) ? raw.lang : DEFAULTS.lang,
-      notifications: typeof raw.notifications === "boolean" ? raw.notifications : DEFAULTS.notifications
+      testMode: raw.testMode === true
     };
   } catch {
     return { ...DEFAULTS };
@@ -35,6 +35,8 @@ function save() {
 }
 
 export const getSettings = () => ({ ...state });
+// Test mode: infinite stamina, free shop refresh / stamina refill, quests finish right away.
+export const isTestMode = () => state.testMode === true;
 
 let toastTimer = 0;
 function toast(message) {
@@ -57,9 +59,9 @@ function paint() {
   paintSlider("set-music", "set-music-val", state.music);
   paintSlider("set-sfx", "set-sfx-val", state.sfx);
   $("#set-lang-name").textContent = LANGUAGES.find((l) => l.code === state.lang).name;
-  const notif = $("#set-notif");
-  notif.setAttribute("aria-checked", String(state.notifications));
-  notif.classList.toggle("off", !state.notifications);
+  const test = $("#set-test");
+  test.setAttribute("aria-checked", String(state.testMode));
+  test.classList.toggle("off", !state.testMode);
 }
 
 let inited = false;
@@ -93,8 +95,8 @@ function init(show) {
   $("#set-lang-prev").addEventListener("click", () => stepLang(-1));
   $("#set-lang-next").addEventListener("click", () => stepLang(1));
 
-  $("#set-notif").addEventListener("click", () => {
-    state.notifications = !state.notifications;
+  $("#set-test").addEventListener("click", () => {
+    state.testMode = !state.testMode;
     paint();
     save();
   });
