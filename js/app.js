@@ -11,7 +11,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
-const SCREENS = ["loading", "auth", "menu", "select", "create", "city", "character", "settings", "shop", "guard", "tavern", "fight", "error"];
+const SCREENS = ["loading", "auth", "menu", "select", "create", "city", "character", "settings", "dungeons", "shop", "guard", "tavern", "fight", "error"];
 
 const forms = { login: $("#form-login"), register: $("#form-register"), reset: $("#form-reset") };
 const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "auth.reset" };

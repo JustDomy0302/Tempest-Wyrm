@@ -99,6 +99,18 @@ export default {
   "set.logout": "Log out",
   "set.soon": "Coming soon",
 
+  "dg.frostgate": "Frostgate Keep",
+  "dg.rimespire": "Rimespire",
+  "dg.mossgrave": "Mossgrave Ruins",
+  "dg.venomfire": "Venomfire Altar",
+  "dg.emberforge": "Emberforge",
+  "dg.magmahold": "Magmahold Citadel",
+  "dg.duskspire": "Duskspire Sanctum",
+  "dg.voidgate": "Voidgate",
+  "dg.stormcrown": "Stormcrown Keep",
+  "dg.locked": "{name} is locked. Clear {prev} first.",
+  "dg.open": "{name}: level {level}/{max}. The fights are coming soon.",
+
   "char.title": "Character Info",
   "char.titleInv": "Character & Inventory",
   "inv.title": "Inventory",

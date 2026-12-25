@@ -973,3 +973,35 @@ form .btn { margin-top: 14px; }
   .set-close { right: -12px; }
 }
 .set-screen .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: 90vw; }
+
+
+/* ---------- Dungeon map ---------- */
+.dg-screen { position: fixed; inset: 0; z-index: 2; max-width: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; gap: 0; align-items: center; justify-content: center; background: #050b16; overflow: hidden; }
+.dg-map {
+  position: relative; flex: none; width: max(100vw, calc(100dvh * 1449 / 2576)); aspect-ratio: 1449 / 2576;
+  background: url("../assets/dungeons/map_portrait.webp") center / 100% 100% no-repeat;
+}
+.dg-node {
+  --w: 8.4%; position: absolute; left: var(--px); top: var(--py); width: var(--w); aspect-ratio: 1; transform: translate(-50%, -50%);
+  padding: 0; border: 0; background: none; cursor: pointer; container-type: inline-size; -webkit-tap-highlight-color: transparent;
+}
+.dg-node img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7)); transition: transform 0.12s; }
+.dg-node:active img { transform: scale(0.94); }
+.dg-node .dg-tile, .dg-node .dg-prog { display: none; }
+.dg-node.open .dg-lock { display: none; }
+.dg-node.open .dg-tile { display: block; }
+.dg-node.open .dg-prog {
+  display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; font-family: Georgia, "Times New Roman", serif; font-weight: 700;
+  font-size: 38cqw; letter-spacing: -0.03em; color: #e8fbff; text-shadow: 0 0 10px var(--glow), 0 2px 2px rgba(0, 0, 0, 0.8); pointer-events: none;
+}
+.dg-node.open .dg-prog b { font-weight: 700; }
+.dg-node.blue { --glow: #4fd2ff; } .dg-node.purple { --glow: #b585ff; } .dg-node.red { --glow: #ff8a2a; } .dg-node.green { --glow: #52f0b0; }
+.dg-node.open { animation: dg-pulse 2.2s ease-in-out infinite; }
+@keyframes dg-pulse { 50% { filter: drop-shadow(0 0 10px var(--glow)); } }
+.dg-close { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; }
+.dg-close img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7)); }
+.dg-screen .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: 90vw; text-align: center; z-index: 4; }
+@media (orientation: landscape) {
+  .dg-map { width: max(100vw, calc(100dvh * 2576 / 1449)); aspect-ratio: 2576 / 1449; background-image: url("../assets/dungeons/map_landscape.webp"); }
+  .dg-node { --w: 3.8%; left: var(--lx); top: var(--ly); }
+}

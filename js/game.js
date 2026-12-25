@@ -7,6 +7,7 @@ import { computeStats, xpForLevel } from "./stats.js";
 import { initShop } from "./shop.js";
 import { initPlaces } from "./places.js";
 import { openSettings } from "./settings.js";
+import { openDungeons } from "./dungeons.js";
 import { BAG_SIZE } from "./items.js";
 import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js";
 
@@ -398,6 +399,7 @@ export function initGame({ show, onMenu, onSave }) {
     if (ch && (loc.dataset.loc === "weapon" || loc.dataset.loc === "magic")) shop.open(ch, loc.dataset.loc);
     else if (ch && loc.dataset.loc === "townguard") places.openGuard(ch);
     else if (ch && loc.dataset.loc === "tavern") places.openTavern(ch);
+    else if (ch && loc.dataset.loc === "dungeons") openDungeons(ch, show);
     else toast(t("city.soon"));
   });
 
