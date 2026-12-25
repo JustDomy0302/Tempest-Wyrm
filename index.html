@@ -394,6 +394,19 @@
     <section id="screen-dungeons" class="screen dg-screen" hidden>
       <div class="dg-map" id="dg-map"></div>
       <button type="button" class="dg-close" id="dg-close" data-i18n-label="set.close"><img src="assets/ui/settings/close.webp" alt=""></button>
+      <div class="dg-modal" id="dg-modal" hidden>
+        <div class="panel narrow dg-card">
+          <h3 class="heading" id="dg-m-title"></h3>
+          <p id="dg-m-level" class="dg-line"></p>
+          <p id="dg-m-enemy" class="dg-line muted"></p>
+          <p id="dg-m-reward" class="dg-line"></p>
+          <p id="dg-m-epic" class="dg-line epic"></p>
+          <div class="dg-actions">
+            <button type="button" class="btn primary" id="dg-fight" data-i18n="dg.fight"></button>
+            <button type="button" class="btn" id="dg-cancel" data-i18n="dg.close"></button>
+          </div>
+        </div>
+      </div>
       <p id="dg-toast" class="toast" role="status" hidden></p>
     </section>
 

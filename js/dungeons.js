@@ -1,51 +1,72 @@
 import { t } from "./i18n.js";
+import { enemyFor } from "./fight.js";
+import { addXp } from "./activities.js";
+import { xpPerStamina, goldPerStamina } from "./economy.js";
+import { epicLoot, sellPrice, BAG_SIZE } from "./items.js";
 
-// Dungeon map: 9 dungeons on one map, climbed from the bottom (frozen gate) to the top (dragon keep).
-// Each dungeon has MAX_LEVEL levels. Progress lives on the character (ch.dungeons[id] = { level, cleared }).
-// Rules for unlocking and for the fights themselves are not designed yet: for now a dungeon unlocks when the one before it is cleared.
+// Dungeon map: 9 dungeons, climbed from the bottom (frozen gate) to the top (dragon keep).
+// Dungeon k (1..9) unlocks at character level 10*k and has MAX_LEVEL levels, each one a fight against ONE enemy.
+// A level can be won once: winning moves you up one level; the dungeon is cleared after level 10.
+// Rewards: gold + XP every win; levels 5 and 10 always drop an epic item, the other levels 50%.
+// Progress lives on the character: ch.dungeons[id] = { level, cleared }.
 // p = position on the portrait map, l = on the landscape map (percent of the picture).
 
 export const MAX_LEVEL = 10;
+export const BOSS_LEVELS = [5, 10];
 
 const P = (x, y) => [+((x / 1449) * 100).toFixed(2), +((y / 2576) * 100).toFixed(2)];
 const L = (x, y) => [+((x / 2576) * 100).toFixed(2), +((y / 1449) * 100).toFixed(2)];
 
+// area = which Tavern area picture (and monster colour) the fights use
 export const DUNGEONS = [
-  { id: "frostgate", color: "blue", p: P(395, 2400), l: L(381, 1295) },
-  { id: "rimespire", color: "blue", p: P(351, 1888), l: L(593, 905) },
-  { id: "mossgrave", color: "green", p: P(988, 2218), l: L(1014, 1032) },
-  { id: "venomfire", color: "green", p: P(1168, 1760), l: L(1446, 949) },
-  { id: "emberforge", color: "red", p: P(577, 1548), l: L(1887, 1251) },
-  { id: "magmahold", color: "red", p: P(1050, 1330), l: L(2194, 907) },
-  { id: "duskspire", color: "purple", p: P(510, 1110), l: L(1830, 622) },
-  { id: "voidgate", color: "purple", p: P(1075, 854), l: L(1476, 568) },
-  { id: "stormcrown", color: "blue", p: P(808, 543), l: L(1085, 430) }
+  { id: "frostgate", color: "blue", area: "snow", p: P(395, 2400), l: L(381, 1295) },
+  { id: "rimespire", color: "blue", area: "icestorm", p: P(351, 1888), l: L(593, 905) },
+  { id: "mossgrave", color: "green", area: "swamp", p: P(988, 2218), l: L(1014, 1032) },
+  { id: "venomfire", color: "green", area: "greenstorm", p: P(1168, 1760), l: L(1446, 949) },
+  { id: "emberforge", color: "red", area: "lava", p: P(577, 1548), l: L(1887, 1251) },
+  { id: "magmahold", color: "red", area: "firearena", p: P(1050, 1330), l: L(2194, 907) },
+  { id: "duskspire", color: "purple", area: "crystals", p: P(510, 1110), l: L(1830, 622) },
+  { id: "voidgate", color: "purple", area: "vortex", p: P(1075, 854), l: L(1476, 568) },
+  { id: "stormcrown", color: "blue", area: "castle", p: P(808, 543), l: L(1085, 430) }
 ];
+DUNGEONS.forEach((d, i) => { d.unlock = 10 * (i + 1); });
+
+export const epicChance = (level) => (BOSS_LEVELS.includes(level) ? 100 : 50);
+export const enemyLevel = (index, level) => DUNGEONS[index].unlock + level - 1;
+export const enemyPower = (level) => (0.78 + 0.025 * (level - 1)) * (BOSS_LEVELS.includes(level) ? 1.06 : 1);
+
+// Reward worth about 26..73 stamina of questing (bosses x1.5), paid at the level of the dungeon's enemy.
+export function dungeonRewards(charLevel, level) {
+  const stamina = (20 + 4 * (level - 1)) * (BOSS_LEVELS.includes(level) ? 1.5 : 1) * 1.3;
+  return { xp: Math.max(1, Math.round(stamina * xpPerStamina(charLevel))), gold: Math.max(1, Math.round(stamina * goldPerStamina(charLevel))) };
+}
 
 export function dungeonState(ch, index) {
   const saved = (ch && ch.dungeons && ch.dungeons[DUNGEONS[index].id]) || {};
-  const level = Math.min(MAX_LEVEL, Math.max(1, Number(saved.level) || 1));
   const cleared = !!saved.cleared;
-  const unlocked = index === 0 || dungeonState(ch, index - 1).cleared;
+  const level = cleared ? MAX_LEVEL : Math.min(MAX_LEVEL, Math.max(1, Number(saved.level) || 1));
+  const unlocked = !!ch && (ch.level || 1) >= DUNGEONS[index].unlock;
   return { unlocked, level, cleared };
 }
 
 const $ = (sel, root = document) => root.querySelector(sel);
-let character = null;
-let inited = false;
-let toastTimer = 0;
-
-function toast(message) {
-  const el = $("#dg-toast");
-  el.textContent = message;
-  el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
-}
-
+const nf = new Intl.NumberFormat("en-US");
 const name = (i) => t(`dg.${DUNGEONS[i].id}`);
 
-function build() {
+export function initDungeons({ show, play, onSave, onClose }) {
+  let ch = null;
+  let current = -1;
+  let busy = false;
+  let toastTimer = 0;
+
+  const toast = (message) => {
+    const el = $("#dg-toast");
+    el.textContent = message;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+  };
+
   const map = $("#dg-map");
   DUNGEONS.forEach((d, i) => {
     const b = document.createElement("button");
@@ -59,34 +80,94 @@ function build() {
     b.innerHTML = `<img class="dg-lock" src="assets/dungeons/lock_${d.color}.webp" alt=""><img class="dg-tile" src="assets/dungeons/tile_${d.color}.webp" alt=""><span class="dg-prog"><b></b>/${MAX_LEVEL}</span>`;
     map.append(b);
   });
-}
 
-function paint() {
-  DUNGEONS.forEach((d, i) => {
-    const b = $(`.dg-node[data-i="${i}"]`);
-    const s = dungeonState(character, i);
-    b.classList.toggle("locked", !s.unlocked);
-    b.classList.toggle("open", s.unlocked);
-    $("b", b).textContent = String(s.level);
-    b.setAttribute("aria-label", `${name(i)}${s.unlocked ? ` ${s.level}/${MAX_LEVEL}` : ""}`);
-  });
-}
-
-export function openDungeons(ch, show) {
-  character = ch;
-  if (!inited) {
-    inited = true;
-    build();
-    $("#dg-close").addEventListener("click", () => show("city"));
-    $("#dg-map").addEventListener("click", (event) => {
-      const node = event.target.closest(".dg-node");
-      if (!node) return;
-      const i = Number(node.dataset.i);
-      const s = dungeonState(character, i);
-      if (!s.unlocked) toast(t("dg.locked", { name: name(i), prev: name(i - 1) }));
-      else toast(t("dg.open", { name: name(i), level: s.level, max: MAX_LEVEL }));
+  function paint() {
+    DUNGEONS.forEach((d, i) => {
+      const b = $(`.dg-node[data-i="${i}"]`);
+      const s = dungeonState(ch, i);
+      b.classList.toggle("locked", !s.unlocked);
+      b.classList.toggle("open", s.unlocked);
+      b.classList.toggle("done", s.cleared);
+      $("b", b).textContent = String(s.level);
+      b.setAttribute("aria-label", `${name(i)}${s.unlocked ? ` ${s.level}/${MAX_LEVEL}` : ""}`);
     });
   }
-  paint();
-  show("dungeons");
+
+  function openModal(i) {
+    current = i;
+    const s = dungeonState(ch, i);
+    $("#dg-m-title").textContent = name(i);
+    $("#dg-m-level").textContent = s.cleared ? t("dg.clearedAll") : t("dg.level", { level: s.level, max: MAX_LEVEL });
+    const fightBtn = $("#dg-fight");
+    fightBtn.hidden = s.cleared;
+    for (const id of ["#dg-m-enemy", "#dg-m-reward", "#dg-m-epic"]) $(id).hidden = s.cleared;
+    if (!s.cleared) {
+      const rw = dungeonRewards(enemyLevel(i, s.level), s.level);
+      const pct = epicChance(s.level);
+      $("#dg-m-enemy").textContent = t("dg.enemy", { lvl: enemyLevel(i, s.level) });
+      $("#dg-m-reward").textContent = t("dg.reward", { gold: nf.format(rw.gold), xp: nf.format(rw.xp) });
+      $("#dg-m-epic").textContent = pct >= 100 ? t("dg.epicSure") : t("dg.epicChance", { pct });
+    }
+    $("#dg-modal").hidden = false;
+  }
+
+  async function fightLevel() {
+    if (busy || current < 0) return;
+    const i = current, d = DUNGEONS[i], s = dungeonState(ch, i);
+    if (!s.unlocked || s.cleared) return;
+    busy = true;
+    $("#dg-modal").hidden = true;
+    try {
+      const rw = dungeonRewards(enemyLevel(i, s.level), s.level);
+      const item = Math.random() * 100 < epicChance(s.level) ? epicLoot(ch) : null; // decided before the fight, so the preview is the real drop
+      const base = enemyFor(d.area, i, `dg-${d.id}-${s.level}`);
+      const { won } = await play({
+        character: ch,
+        title: `${name(i)} ${s.level}/${MAX_LEVEL}`.toUpperCase(),
+        areaId: d.area,
+        enemy: { ...base, level: enemyLevel(i, s.level), power: enemyPower(s.level) },
+        rewards: { xp: rw.xp, gold: rw.gold, loot: !!item, item }
+      });
+      show("dungeons");
+      if (won) {
+        ch.gold = (ch.gold || 0) + rw.gold;
+        const levels = addXp(ch, rw.xp);
+        const parts = [t("dg.won", { gold: nf.format(rw.gold), xp: nf.format(rw.xp) })];
+        if (levels) parts.push(t("dg.levelUp", { level: ch.level }));
+        if (item) {
+          ch.bag = ch.bag || [];
+          if (ch.bag.length < BAG_SIZE) { ch.bag.push(item); parts.push(t("dg.loot", { name: item.name })); }
+          else { const gold = sellPrice(item); ch.gold += gold; parts.push(t("dg.lootSold", { gold: nf.format(gold) })); }
+        }
+        ch.dungeons = ch.dungeons || {};
+        ch.dungeons[d.id] = s.level >= MAX_LEVEL ? { level: MAX_LEVEL, cleared: true } : { level: s.level + 1, cleared: false };
+        try { await onSave(ch); } catch { parts.push(t("error.save")); }
+        if (s.level >= MAX_LEVEL) parts.push(t("dg.clearedAll"));
+        toast(parts.join(" · "));
+      }
+      paint();
+    } finally {
+      busy = false;
+    }
+  }
+
+  map.addEventListener("click", (event) => {
+    const node = event.target.closest(".dg-node");
+    if (!node || busy) return;
+    const i = Number(node.dataset.i);
+    if (!dungeonState(ch, i).unlocked) toast(t("dg.locked", { name: name(i), lvl: DUNGEONS[i].unlock }));
+    else openModal(i);
+  });
+  $("#dg-fight").addEventListener("click", fightLevel);
+  $("#dg-cancel").addEventListener("click", () => { $("#dg-modal").hidden = true; });
+  $("#dg-close").addEventListener("click", () => onClose());
+
+  return {
+    open(character) {
+      ch = character;
+      $("#dg-modal").hidden = true;
+      paint();
+      show("dungeons");
+    }
+  };
 }

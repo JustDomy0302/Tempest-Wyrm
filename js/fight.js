@@ -131,7 +131,7 @@ async function shoot(side, classId, fast, art) {
 async function play(opts) {
   const ch = opts.character, cls = getClass(ch.classId);
   const me = fighterFromCharacter(ch, cls, computeStats(ch, cls));
-  const foe = makeEnemy(opts.enemy.classId, ch.level, opts.enemy.power ?? 0.75);
+  const foe = makeEnemy(opts.enemy.classId, opts.enemy.level ?? ch.level, opts.enemy.power ?? 0.75);
   const log = [];
   const res = fight(me, foe, Math.random, log);
   const won = res.winner === "a";

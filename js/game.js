@@ -7,7 +7,7 @@ import { computeStats, xpForLevel } from "./stats.js";
 import { initShop } from "./shop.js";
 import { initPlaces } from "./places.js";
 import { openSettings } from "./settings.js";
-import { openDungeons } from "./dungeons.js";
+import { initDungeons } from "./dungeons.js";
 import { BAG_SIZE } from "./items.js";
 import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js";
 
@@ -393,13 +393,15 @@ export function initGame({ show, onMenu, onSave }) {
 
   const places = initPlaces({ show, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
 
+  const dungeons = initDungeons({ show, play: places.play, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
+
   $("#loc-list").addEventListener("click", (event) => {
     const loc = event.target.closest(".loc");
     if (!loc) return;
     if (ch && (loc.dataset.loc === "weapon" || loc.dataset.loc === "magic")) shop.open(ch, loc.dataset.loc);
     else if (ch && loc.dataset.loc === "townguard") places.openGuard(ch);
     else if (ch && loc.dataset.loc === "tavern") places.openTavern(ch);
-    else if (ch && loc.dataset.loc === "dungeons") openDungeons(ch, show);
+    else if (ch && loc.dataset.loc === "dungeons") dungeons.open(ch);
     else toast(t("city.soon"));
   });
 

@@ -215,5 +215,5 @@ export function initPlaces({ show, onSave, onClose }) {
       paint();
     });
   }
-  return { openGuard: (c) => open(c, "guard"), openTavern: (c) => open(c, "tavern") };
+  return { openGuard: (c) => open(c, "guard"), openTavern: (c) => open(c, "tavern"), play: (opts) => fightApi.play(opts) };
 }

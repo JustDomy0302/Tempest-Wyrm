@@ -265,3 +265,12 @@ export function lootItem(character, rng = Math.random) {
   const slot = GEAR_SLOTS[Math.floor(rng() * GEAR_SLOTS.length)];
   return makeGear(rng, character.classId, slot, reqLevel, EPIC_ENABLED && rng() < 0.2 ? "epic" : "basic");
 }
+
+// A guaranteed epic piece for the dungeons (works even while epic drops elsewhere are switched off).
+// Armour slots only: the weapon pictures are all basic for now.
+export function epicLoot(character, rng = Math.random) {
+  const tiers = tiersForLevel(character.level);
+  const reqLevel = tiers[tiers.length - 1] || 1;
+  const slots = GEAR_SLOTS.filter((slot) => slot !== "weapon");
+  return makeGear(rng, character.classId, slots[Math.floor(rng() * slots.length)], reqLevel, "epic");
+}
