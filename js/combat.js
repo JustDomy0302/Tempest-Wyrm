@@ -1,8 +1,8 @@
 // Pure combat engine: no UI, no storage, so the game and the simulator use the same code.
 // A fight is a series of rounds. In every round both sides hit once, one after the other
 // (who starts is drawn at random), then damage-over-time effects tick at the end of the round.
-import { getClass } from "./classes.js?v=202612252037";
-import { RULES, clamp } from "./stats.js?v=202612252037";
+import { getClass } from "./classes.js?v=202612252039";
+import { RULES, clamp } from "./stats.js?v=202612252039";
 
 export const COMBAT = {
   maxRounds: 50, // draw after this many rounds
