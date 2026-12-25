@@ -1,9 +1,9 @@
 // Town Guard and Tavern quests: timed activities that pay EXP, gold and loot. Pure logic, no UI.
 // All numbers here are placeholders to tune later.
-import { RULES } from "./stats.js";
-import { isTestMode } from "./settings.js";
-import { xpForLevel, xpPerStamina, goldPerStamina, MAX_LEVEL } from "./economy.js";
-import { bagHasRoom, bagKind, lootItem, sellPrice } from "./items.js";
+import { RULES } from "./stats.js?v=202612252037";
+import { isTestMode } from "./settings.js?v=202612252037";
+import { xpForLevel, xpPerStamina, goldPerStamina, MAX_LEVEL } from "./economy.js?v=202612252037";
+import { bagHasRoom, bagKind, lootItem, sellPrice } from "./items.js?v=202612252037";
 
 export { MAX_LEVEL };
 export const STAMINA_MAX = 300;
