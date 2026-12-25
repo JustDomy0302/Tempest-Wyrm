@@ -244,7 +244,7 @@ async function lootPreview(el, item, classId) {
 // Quest enemy: a monster from the catalog (js/enemies.js), fight style (class) random but stable per seed.
 export function enemyFor(id, fallbackSeed = 0, seed = null) {
   const key = seed ?? `${id}${fallbackSeed}`;
-  const e = pickEnemy(key), classId = pickFightClass(key, CLASS_IDS);
+  const e = pickEnemy(key, id), classId = pickFightClass(key, CLASS_IDS);
   return { classId, img: enemyImg(e), name: e.name, weaponNo: 1 + (hashNo(key) % 12) };
 }
 const hashNo = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };

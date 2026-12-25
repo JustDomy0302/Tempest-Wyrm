@@ -619,7 +619,7 @@ form .btn { margin-top: 14px; }
 .fight-center.won { justify-content: center; }
 .ring { position: relative; width: var(--fr); aspect-ratio: 640 / 614; }
 .ring > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ring .rportrait { position: absolute; left: 15%; top: 13.3%; width: 70%; height: 73%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #1b3550, #0a1520 80%); }
+.ring .rportrait { position: absolute; left: 12%; top: 8.6%; width: 76%; height: 78%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #1b3550, #0a1520 80%); }
 .ring .rportrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; transition: filter 0.6s; }
 .ring-arc { clip-path: inset(0 var(--r, 0%) 0 0); transition: clip-path 0.35s; }
 .ring-text { position: absolute; left: 0; right: 0; bottom: 2.2%; text-align: center; font: 700 clamp(0.7rem, 1.35vw, 1.2rem) var(--serif); color: #fff; text-shadow: 0 1px 3px #000, 0 0 6px #000; }

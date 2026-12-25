@@ -41,5 +41,20 @@ export const enemyImg = (e) => `assets/enemies/${e.color}_${e.id}.webp`;
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 // Stable pick for a given seed (the quest id), so the board preview and the fight show the same monster.
-export const pickEnemy = (seed) => ENEMIES[hash(seed) % ENEMIES.length];
+// Each Tavern quest area belongs to one monster colour (matches the colour of its background); fireice is a mix of two.
+export const AREA_COLORS = {
+  canyon: ["purple"], crystals: ["purple"], vortex: ["purple"],
+  bamboo: ["green"], greenlava: ["green"], greenstorm: ["green"], jungle: ["green"], swamp: ["green"],
+  firearena: ["red"], lava: ["red"],
+  castle: ["blue"], crystalcave: ["blue"], geyser: ["blue"], icestorm: ["blue"], quarry: ["blue"], seacave: ["blue"], snow: ["blue"],
+  autumn: ["yellow"], desert: ["yellow"],
+  fireice: ["blue", "red"]
+};
+
+// area (optional): only monsters of that area's colour; unknown areas use all 35
+export function pickEnemy(seed, area = null) {
+  const colors = AREA_COLORS[area];
+  const pool = colors ? ENEMIES.filter((e) => colors.includes(e.color)) : ENEMIES;
+  return pool[hash(seed) % pool.length];
+}
 export const pickFightClass = (seed, classIds) => classIds[hash(`cls${seed}`) % classIds.length];
