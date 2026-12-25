@@ -2,7 +2,7 @@
 // All numbers here are placeholders to tune later.
 import { RULES } from "./stats.js";
 import { xpForLevel, xpPerStamina, goldPerStamina, MAX_LEVEL } from "./economy.js";
-import { BAG_SIZE, lootItem, sellPrice } from "./items.js";
+import { bagHasRoom, bagKind, lootItem, sellPrice } from "./items.js";
 
 export { MAX_LEVEL };
 export const STAMINA_MAX = 300;
@@ -160,7 +160,7 @@ export function claimActivity(ch, now = Date.now(), rng = Math.random) {
   let soldFor = 0;
   if (act.loot) {
     item = act.item || lootItem(ch, rng); // the item shown in the fight rewards is the one that lands in the bag
-    if ((ch.bag || []).length < BAG_SIZE) ch.bag.push(item);
+    if (bagHasRoom(ch, bagKind(item))) ch.bag.push(item);
     else { soldFor = sellPrice(item); ch.gold += soldFor; }
   }
   if (act.type === "quest") ch.questBoard = makeQuestBoard(); // a fresh board after every quest

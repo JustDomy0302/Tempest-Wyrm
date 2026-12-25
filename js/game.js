@@ -8,7 +8,7 @@ import { initShop } from "./shop.js";
 import { initPlaces } from "./places.js";
 import { openSettings } from "./settings.js";
 import { initDungeons } from "./dungeons.js";
-import { BAG_SIZE } from "./items.js";
+import { BAG_SIZE, bagCount } from "./items.js";
 import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -150,7 +150,6 @@ function setMode(next) {
   $("#char-title").textContent = t("char.title");
   $("#char-inv-btn").classList.toggle("active", inv);
   if (inv) {
-    $("#bag-cap").textContent = `${(ch.bag || []).length} / ${BAG_SLOTS}`;
     $("#inv-gold").textContent = nf.format(ch.gold || 0);
     $("#inv-tempest").textContent = nf.format(ch.tempestCoins || 0);
     buildBag();
@@ -190,6 +189,7 @@ function buildBag() {
   grid.replaceChildren();
   for (const b of document.querySelectorAll(".inv-tab")) b.classList.toggle("active", b.dataset.tab === bagTab);
   const items = ((ch && ch.bag) || []).filter((it) => (bagTab === "items" ? it.kind === "enchant" : it.kind === "gear"));
+  $("#bag-cap").textContent = `${bagCount(ch, bagTab === "items" ? "enchant" : "gear")} / ${BAG_SLOTS}`;
   for (let i = 0; i < BAG_SLOTS; i++) {
     const cell = document.createElement("div");
     const item = items[i];
@@ -203,7 +203,32 @@ function buildBag() {
     }
     grid.append(cell);
   }
+  fitInvGrid();
 }
+
+// 15 places as 5 columns x 3 rows or 3 columns x 5 rows, whichever gives the bigger icons in the box that is there.
+function fitInvGrid() {
+  const grid = $("#inv-grid");
+  if (!grid || !grid.clientWidth || !grid.clientHeight) return;
+  const cs = getComputedStyle(grid);
+  const gap = 6;
+  const w = grid.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  let best = { size: 0, cols: 5 };
+  for (const cols of [5, 3]) {
+    const rows = BAG_SLOTS / cols;
+    const size = Math.floor(Math.min((w - (cols - 1) * gap) / cols, (h - (rows - 1) * gap) / rows));
+    if (size > best.size) best = { size, cols };
+  }
+  const size = Math.max(24, best.size);
+  grid.style.gap = `${gap}px`;
+  grid.style.gridTemplateColumns = `repeat(${best.cols}, ${size}px)`;
+  grid.style.gridAutoRows = `${size}px`;
+  grid.style.justifyContent = "center";
+  grid.style.alignContent = "center";
+  grid.style.overflow = "hidden";
+}
+window.addEventListener("resize", () => { if (mode === "inventory") fitInvGrid(); });
 
 async function persist() {
   try { await saveFn(ch); } catch { /* shown by the caller's save handler */ }
@@ -214,7 +239,6 @@ function refreshInv() {
   paintSlots();
   buildBag();
   paintDetail();
-  $("#bag-cap").textContent = `${(ch.bag || []).length} / ${BAG_SLOTS}`;
 }
 
 function onBagClick(item) {

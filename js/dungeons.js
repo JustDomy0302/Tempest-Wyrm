@@ -2,7 +2,7 @@ import { t } from "./i18n.js";
 import { enemyFor } from "./fight.js";
 import { addXp } from "./activities.js";
 import { xpPerStamina, goldPerStamina } from "./economy.js";
-import { epicLoot, sellPrice, BAG_SIZE } from "./items.js";
+import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js";
 
 // Dungeon map: 9 dungeons, climbed from the bottom (frozen gate) to the top (dragon keep).
 // Dungeon k (1..9) unlocks at character level 10*k and has MAX_LEVEL levels, each one a fight against ONE enemy.
@@ -136,7 +136,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
         if (levels) parts.push(t("dg.levelUp", { level: ch.level }));
         if (item) {
           ch.bag = ch.bag || [];
-          if (ch.bag.length < BAG_SIZE) { ch.bag.push(item); parts.push(t("dg.loot", { name: item.name })); }
+          if (bagHasRoom(ch, bagKind(item))) { ch.bag.push(item); parts.push(t("dg.loot", { name: item.name })); }
           else { const gold = sellPrice(item); ch.gold += gold; parts.push(t("dg.lootSold", { gold: nf.format(gold) })); }
         }
         ch.dungeons = ch.dungeons || {};

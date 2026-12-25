@@ -1,6 +1,6 @@
 // Weapon Shop and Magic Shop: one screen, two tabs (Shop / Inventory), shared logic.
 import { t } from "./i18n.js";
-import { BAG_SIZE, REFRESH_COST, generateStock, sellPrice } from "./items.js";
+import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, sellPrice } from "./items.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -131,7 +131,7 @@ function paint() {
   else if (!box.classList.contains("fixed")) { box.style.height = `${shopH}px`; box.classList.add("fixed"); }
   grid.replaceChildren();
   if (inv) {
-    const bag = ch.bag || [];
+    const bag = shopBag();
     $("#shop-bag-text").textContent = t("shop.bag", { n: bag.length, max: BAG_SIZE });
     for (let i = 0; i < BAG_SIZE; i++) grid.append(slotEl(bag[i] || null, { priced: false }));
   } else {
@@ -139,7 +139,7 @@ function paint() {
     const stock = shopState()[shopId].items;
     for (let i = 0; i < Math.max(9, stock.length); i++) grid.append(slotEl(stock[i] || null, { priced: true }));
   }
-  const list = inv ? ch.bag || [] : shopState()[shopId].items.filter(Boolean);
+  const list = inv ? shopBag() : shopState()[shopId].items.filter(Boolean);
   const picked = list.filter((it) => selected.has(it.uid));
   $("#shop-action").disabled = picked.length === 0;
   syncScroll();
@@ -165,13 +165,16 @@ async function save() {
   try { await saveFn(ch); } catch { toastFn(t("error.save")); }
 }
 
+// The bag part this shop deals with: the Weapon Shop gear, the Magic Shop scrolls.
+const shopBag = () => (ch.bag || []).filter((it) => bagKind(it) === (shopId === "magic" ? "enchant" : "gear"));
+
 async function confirmAction() {
   if (tab === "shop") {
     const items = shopState()[shopId].items;
     const picked = items.filter((it) => it && selected.has(it.uid));
     const total = picked.reduce((sum, it) => sum + it.price, 0);
     ch.bag = ch.bag || [];
-    if (ch.bag.length + picked.length > BAG_SIZE) return toastFn(t("shop.bagFull"));
+    if (!bagHasRoom(ch, shopId === "magic" ? "enchant" : "gear", picked.length)) return toastFn(t("shop.bagFull"));
     if (total > (ch.gold || 0)) return toastFn(t("shop.noGold"));
     ch.gold -= total;
     ch.bag.push(...picked);
@@ -179,10 +182,9 @@ async function confirmAction() {
     selected.clear();
     toastFn(t("shop.bought", { n: picked.length }));
   } else {
-    const bag = ch.bag || [];
-    const picked = bag.filter((it) => selected.has(it.uid));
+    const picked = shopBag().filter((it) => selected.has(it.uid));
     ch.gold = (ch.gold || 0) + picked.reduce((sum, it) => sum + sellPrice(it), 0);
-    ch.bag = bag.filter((it) => !selected.has(it.uid));
+    ch.bag = (ch.bag || []).filter((it) => !selected.has(it.uid));
     selected.clear();
     toastFn(t("shop.sold", { n: picked.length }));
   }
@@ -208,7 +210,7 @@ export function initShop({ show, onSave, toast, onClose }) {
   grid.addEventListener("click", (event) => {
     const el = event.target.closest(".shop-item");
     if (!el || el.disabled) return;
-    const list = tab === "inventory" ? ch.bag || [] : shopState()[shopId].items.filter(Boolean);
+    const list = tab === "inventory" ? shopBag() : shopState()[shopId].items.filter(Boolean);
     const item = itemById(el.dataset.uid, list);
     if (!item) return;
     if (selected.has(item.uid)) selected.delete(item.uid); else selected.add(item.uid);
@@ -220,7 +222,7 @@ export function initShop({ show, onSave, toast, onClose }) {
     if (event.pointerType !== "mouse") return;
     const el = event.target.closest(".shop-item");
     if (!el || el.disabled) return;
-    const list = tab === "inventory" ? ch.bag || [] : shopState()[shopId].items.filter(Boolean);
+    const list = tab === "inventory" ? shopBag() : shopState()[shopId].items.filter(Boolean);
     const item = itemById(el.dataset.uid, list);
     if (item) showTip(item, el);
   });

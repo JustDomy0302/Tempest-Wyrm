@@ -29,8 +29,7 @@ function fitScreen() {
   if (!name) return;
   const el = $(`#screen-${name}`);
   const root = document.documentElement;
-  // Town Guard / Tavern are scaled UP proportionally on big (web) screens, as far as the window allows
-  let k = innerWidth > 760 && (name === "guard" || name === "tavern") ? 1.5 : 1;
+  let k = 1; // screens only ever shrink to fit (the 1.5x scale-up of Town Guard / Tavern on web was taken back)
   for (let i = 0; i < 8; i++) {
     el.style.zoom = String(k);
     el.style.setProperty("--z", String(k));

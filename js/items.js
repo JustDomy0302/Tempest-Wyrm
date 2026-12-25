@@ -7,7 +7,11 @@
 import { CLASS_IDS } from "./classes.js";
 import { weaponPrice, niceRound } from "./economy.js";
 
+// The bag has two separate parts, each with BAG_SIZE places: equipment (gear) and items (scrolls).
 export const BAG_SIZE = 15;
+export const bagKind = (item) => (item && item.kind === "enchant" ? "enchant" : "gear");
+export const bagCount = (ch, kind) => ((ch && ch.bag) || []).filter((it) => bagKind(it) === kind).length;
+export const bagHasRoom = (ch, kind, extra = 1) => bagCount(ch, kind) + extra <= BAG_SIZE;
 export const REFRESH_COST = 10; // Tempest Coin
 export const SHOP_SLOTS = 9;
 export const SELL_RATIO = 0.5;
