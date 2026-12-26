@@ -8,6 +8,10 @@ export const DUNGEON_ENEMIES = {
   rimespire: [
     "Frostcrown Wyrmling", "Citadel Colossus", "Rimespire Hydra", "Winterfang Chimera", "Crystalback Crusher",
     "Shardmask Phantom", "Rime Queen", "Gearbound Golem", "Blizzard Alpha", "Rimespire Overlord"
+  ],
+  mossgrave: [
+    "Mossbound Sentinel", "Blightfire Drake", "Graveborn Runelord", "Ruinheart Golem", "Mossgrave Gorgon",
+    "Shackled Minotaur", "Runed Watcher", "Mossback Hydra", "Ruin Gargoyle", "Mossgrave Archfiend"
   ]
 };
 export const dungeonEnemyArt = (dungeonId, level) => {
