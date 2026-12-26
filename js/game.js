@@ -8,7 +8,7 @@ import { initShop } from "./shop.js?v=202612261500";
 import { initPlaces } from "./places.js?v=202612261500";
 import { openSettings } from "./settings.js?v=202612261500";
 import { initDungeons } from "./dungeons.js?v=202612261500";
-import { BAG_SIZE, bagCount } from "./items.js?v=202612261500";
+import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202612261500";
 import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202612261500";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -174,9 +174,25 @@ function fillArt(el, item) {
     if (!list.has(key)) return;
     const img = new Image();
     img.alt = "";
-    img.onload = () => { el.textContent = ""; el.append(img); };
+    img.onload = () => { img.style.transform = centreShift(img); el.textContent = ""; el.append(img); };
     img.src = `assets/items/${key}.webp`;
   });
+}
+
+// The art is not always centred inside its own image: measure the visible part and shift it to the middle of the slot.
+function centreShift(img) {
+  try {
+    const n = 64, c = document.createElement("canvas");
+    c.width = c.height = n;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0, n, n);
+    const d = g.getImageData(0, 0, n, n).data;
+    let x0 = n, y0 = n, x1 = -1, y1 = -1;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return "";
+    const dx = (n - 1 - (x0 + x1)) / 2 / n * 100, dy = (n - 1 - (y0 + y1)) / 2 / n * 100;
+    return `translate(${dx.toFixed(1)}%, ${dy.toFixed(1)}%)`;
+  } catch (e) { return ""; }
 }
 
 const selectedItem = () => {
@@ -193,7 +209,7 @@ function buildBag() {
   for (let i = 0; i < BAG_SLOTS; i++) {
     const cell = document.createElement("div");
     const item = items[i];
-    cell.className = `bag-slot${item ? ` has ${item.rarity}` : ""}`;
+    cell.className = `bag-slot${item ? ` has ${rarityOf(item)}` : ""}`;
     if (item) {
       fillArt(cell, item);
       cell.title = item.name;
@@ -303,7 +319,7 @@ function paintDetail() {
   box.hidden = false;
   box.append(closeButton(() => { sel = null; paintSlots(); buildBag(); paintDetail(); }));
   const title = document.createElement("strong");
-  title.className = `name ${item.rarity}`;
+  title.className = `name ${rarityOf(item)}`;
   title.textContent = item.name;
   const list = document.createElement("ul");
   for (const [key, value] of Object.entries(item.stats || {})) {
@@ -371,19 +387,21 @@ export function renderCharacter(character, nextMode = "stats") {
   setMode(nextMode);
 }
 
+// Centres of the 8 sockets painted into assets/ui/ring_equipment.webp (measured, % of the picture), clockwise from the top.
+const SLOT_POS = [[49.9, 14.2], [77.4, 25.2], [86.9, 50.6], [77.4, 76.1], [49.9, 85.7], [22.5, 76.1], [12.9, 50.6], [22.5, 25.2]];
+
 function paintSlots() {
   const wrap = $("#ring-slots");
   wrap.replaceChildren();
   SLOTS.forEach((id, i) => {
-    const angle = (i * Math.PI) / 4; // 0 = top, clockwise
     const slot = document.createElement("button");
     slot.type = "button";
     slot.className = "slot";
-    slot.style.left = `${50 + 36 * Math.sin(angle)}%`;
-    slot.style.top = `${50 - 36 * Math.cos(angle)}%`;
+    slot.style.left = `${SLOT_POS[i][0]}%`;
+    slot.style.top = `${SLOT_POS[i][1]}%`;
     const item = ch && ch.equipped && ch.equipped[id];
     if (item) {
-      slot.classList.add("has", item.rarity);
+      slot.classList.add("has", rarityOf(item));
       fillArt(slot, item);
       slot.title = item.name;
     } else {

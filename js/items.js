@@ -9,6 +9,8 @@ import { weaponPrice, niceRound } from "./economy.js?v=202612261500";
 
 // The bag has two separate parts, each with BAG_SIZE places: equipment (gear) and items (scrolls).
 export const BAG_SIZE = 15;
+// scrolls are never epic (also for old saves that stored them as epic)
+export const rarityOf = (item) => (item && item.kind === "enchant" ? "basic" : item.rarity);
 export const bagKind = (item) => (item && item.kind === "enchant" ? "enchant" : "gear");
 export const bagCount = (ch, kind) => ((ch && ch.bag) || []).filter((it) => bagKind(it) === kind).length;
 export const bagHasRoom = (ch, kind, extra = 1) => bagCount(ch, kind) + extra <= BAG_SIZE;
@@ -214,7 +216,7 @@ function makeEnchant(rng, template, reqLevel) {
     name: template.name,
     slot: "enchant",
     classId: null,
-    rarity: tier >= 3 ? "epic" : "basic",
+    rarity: "basic", // scrolls have no epic version
     reqLevel,
     stats: { [template.stat]: value },
     price: niceRound(weaponPrice(reqLevel) * template.priceMul)

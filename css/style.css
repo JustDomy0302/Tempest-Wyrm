@@ -1033,3 +1033,29 @@ form .btn { margin-top: 14px; }
 .dgm-attack[hidden], .dgm-pic[hidden] { display: none; }
 .dg-node.done { filter: saturate(1.1); }
 .gw-pic > picture > img[src*="townguard"] { object-position: 50% 20%; }
+
+/* ---------- 2026-12-26 fix list ---------- */
+/* settings: the four buttons show at the same height */
+.set-btns { align-items: center; }
+.set-btn img { margin: 0 auto; }
+.set-btn[data-link="discord"] img { width: 78.6%; }
+.set-btn[data-link="faq"] img { width: 88.2%; }
+.set-btn[data-go="menu"] img { width: 90.8%; }
+/* equipped items: no epic marker around the slot */
+.slot.has.epic { box-shadow: none; }
+/* fight: the end screen (WIN / reward panel) never moves the rings or changes their size */
+#fight-titlebar[hidden] { display: block !important; visibility: hidden; }
+.fight > .fight-win { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 4; }
+@media (max-width: 760px) { .fight > .fight-win { top: 8px; } }
+/* enemy portraits: whole model visible, standing on the bottom of the frame; backdrop in a dark tone of the enemy colour */
+.ring.enemy .rportrait img { object-fit: contain; object-position: 50% 100%; }
+.ring.enemy[data-color="blue"] .rportrait { background: radial-gradient(circle at 50% 40%, #1b3a5a, #08121f 82%); }
+.ring.enemy[data-color="green"] .rportrait { background: radial-gradient(circle at 50% 40%, #1d4a2c, #07150c 82%); }
+.ring.enemy[data-color="red"] .rportrait { background: radial-gradient(circle at 50% 40%, #5a2218, #180806 82%); }
+.ring.enemy[data-color="purple"] .rportrait { background: radial-gradient(circle at 50% 40%, #3f2468, #0f0819 82%); }
+.ring.enemy[data-color="yellow"] .rportrait { background: radial-gradient(circle at 50% 40%, #5a4a14, #181205 82%); }
+/* dungeon popup: ATTACK clear of the frame; boss stands out from the scene */
+.dgm-attack { bottom: 7.6%; width: 42%; }
+.dgm-pic { bottom: 24%; background-image: linear-gradient(rgba(3, 8, 18, 0.55), rgba(3, 8, 18, 0.4)), var(--dgbg); background-size: 100% 100%, cover; background-position: center; background-repeat: no-repeat; background-origin: border-box; }
+.dgm-pic::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 62% 70% at 50% 62%, color-mix(in srgb, var(--acc) 48%, transparent), transparent 72%); }
+.dgm-pic > img { padding: 0; object-position: 50% 100%; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 2.2cqw var(--acc)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); }

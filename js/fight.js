@@ -144,6 +144,7 @@ async function play(opts) {
   $("#fight-center").classList.remove("won");
   $("#fight-img-a").src = portraitUrl(ch.classId, ch.raceId, ch.colorIdx);
   $("#fight-img-b").src = opts.enemy.img;
+  { const m = /enemies\/([a-z]+)_/.exec(opts.enemy.img || ""); $("#ring-b").dataset.color = m ? m[1] : "blue"; } // portrait backdrop follows the enemy colour
   $("#fstats-a").innerHTML = statsHtml(me);
   $("#fstats-b").innerHTML = statsHtml(foe);
   for (const r of ["#ring-a", "#ring-b"]) $(r).classList.remove("dead");

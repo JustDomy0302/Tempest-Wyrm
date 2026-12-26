@@ -1,7 +1,7 @@
 // Weapon Shop and Magic Shop: one screen, two tabs (Shop / Inventory), shared logic.
 import { isTestMode } from "./settings.js?v=202612261500";
 import { t } from "./i18n.js?v=202612261500";
-import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, sellPrice } from "./items.js?v=202612261500";
+import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, rarityOf, sellPrice } from "./items.js?v=202612261500";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -54,7 +54,7 @@ function showTip(item, anchor) {
   const price = tab === "inventory"
     ? t("shop.sellFor", { gold: nf.format(sellPrice(item)) })
     : t("shop.priceLine", { gold: nf.format(item.price) });
-  tip.className = `shop-tip ${item.rarity}`;
+  tip.className = `shop-tip ${rarityOf(item)}`;
   tip.innerHTML = `<strong></strong><ul>${lines}</ul><p class="req"></p><p class="cost"><img src="assets/ui/icons/coin_gold.webp" alt=""><span></span></p>`;
   $("strong", tip).textContent = item.name;
   $(".req", tip).textContent = t("shop.reqLevel", { level: item.reqLevel });
@@ -78,7 +78,7 @@ const hideTip = () => { $("#shop-tip").hidden = true; };
 function slotEl(item, { priced }) {
   const el = document.createElement("button");
   el.type = "button";
-  el.className = `shop-item ${item ? item.rarity : "empty"}`;
+  el.className = `shop-item ${item ? rarityOf(item) : "empty"}`;
   if (!item) { el.disabled = true; return el; }
   el.dataset.uid = item.uid;
   el.setAttribute("aria-label", item.name);
