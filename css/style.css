@@ -1059,3 +1059,13 @@ form .btn { margin-top: 14px; }
 .dgm-pic { bottom: 24%; background-image: linear-gradient(rgba(3, 8, 18, 0.55), rgba(3, 8, 18, 0.4)), var(--dgbg); background-size: 100% 100%, cover; background-position: center; background-repeat: no-repeat; background-origin: border-box; }
 .dgm-pic::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 62% 70% at 50% 62%, color-mix(in srgb, var(--acc) 48%, transparent), transparent 72%); }
 .dgm-pic > img { padding: 0; object-position: 50% 100%; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 2.2cqw var(--acc)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); }
+
+/* ---------- 2026-12-26 pass 2 ---------- */
+/* fight ring: portrait fills the whole opening of the frame */
+.ring .rportrait { left: 8.4%; top: 5.6%; width: 83.2%; height: 83.2%; }
+/* enemies: a bit smaller so nothing is cut off at the top (the bottom may touch the frame) */
+.ring.enemy .rportrait img { width: 88%; height: 88%; margin: 12% 6% 0; }
+.dgm-pic { bottom: 29%; }
+.dgm-pic > img { inset: auto 4% 0 4%; width: 92%; height: 93%; }
+.dgm-attack { top: 78.4%; bottom: auto; width: 36%; transform: translate(-50%, -50%); }
+.dgm-attack:active { transform: translate(-50%, -50%) scale(0.97); }
