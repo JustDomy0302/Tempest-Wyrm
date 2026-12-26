@@ -1,4 +1,4 @@
-import { firebaseConfig } from "./config.js?v=202612261458";
+import { firebaseConfig } from "./config.js?v=202612261500";
 
 const FIREBASE_VERSION = "10.14.1";
 export const FIREBASE_BASE = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
