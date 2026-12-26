@@ -4,6 +4,10 @@ export const DUNGEON_ENEMIES = {
   frostgate: [
     "Rimefang Drakeling", "Frostbound Revenant", "Permafrost Boar", "Hoarfrost Cultist", "Antlered Frost King",
     "Winter Banshee", "Runebound Lich", "Frostmaw Direwolf", "Glacier Ogre", "Frostgate Warlord"
+  ],
+  rimespire: [
+    "Frostcrown Wyrmling", "Citadel Colossus", "Rimespire Hydra", "Winterfang Chimera", "Crystalback Crusher",
+    "Shardmask Phantom", "Rime Queen", "Gearbound Golem", "Blizzard Alpha", "Rimespire Overlord"
   ]
 };
 export const dungeonEnemyArt = (dungeonId, level) => {
