@@ -1071,3 +1071,6 @@ form .btn { margin-top: 14px; }
 .dgm-attack:active { transform: translate(-50%, -50%) scale(0.97); }
 .dgm-pic > img { height: 99%; }
 .dgm-title { left: 20.5%; right: 20.5%; }
+
+/* fight (web): the centre column has a fixed width, so the rings do not slide outwards when the reward panel replaces the button */
+@media (min-width: 761px) { .fight { grid-template-columns: minmax(0, 1fr) min(23vw, 340px, 48dvh) minmax(0, 1fr); } }
