@@ -1,15 +1,15 @@
 // City screen (main game screen) and the character info screen.
 // The web layout comes first, the phone (portrait) layout is derived from it in css/style.css.
-import { t } from "./i18n.js?v=202612261514";
-import { getClass } from "./classes.js?v=202612261514";
-import { portraitUrl } from "./races.js?v=202612261514";
-import { computeStats, xpForLevel } from "./stats.js?v=202612261514";
-import { initShop } from "./shop.js?v=202612261514";
-import { initPlaces } from "./places.js?v=202612261514";
-import { openSettings } from "./settings.js?v=202612261514";
-import { initDungeons } from "./dungeons.js?v=202612261514";
-import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202612261514";
-import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202612261514";
+import { t } from "./i18n.js?v=202612261521";
+import { getClass } from "./classes.js?v=202612261521";
+import { portraitUrl } from "./races.js?v=202612261521";
+import { computeStats, xpForLevel } from "./stats.js?v=202612261521";
+import { initShop } from "./shop.js?v=202612261521";
+import { initPlaces } from "./places.js?v=202612261521";
+import { openSettings } from "./settings.js?v=202612261521";
+import { initDungeons } from "./dungeons.js?v=202612261521";
+import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202612261521";
+import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202612261521";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
