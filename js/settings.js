@@ -1,5 +1,5 @@
-import { t, setLanguage, applyStatic } from "./i18n.js?v=202612261952";
-import { LINKS } from "./config.js?v=202612261952";
+import { t, setLanguage, applyStatic } from "./i18n.js?v=202612261958";
+import { LINKS } from "./config.js?v=202612261958";
 
 // Settings screen: music/SFX volume, language, test mode. Saved per device (localStorage).
 // The audio engine does not exist yet; getSettings() is what it will read later.
