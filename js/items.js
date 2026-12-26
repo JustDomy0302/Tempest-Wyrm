@@ -4,8 +4,8 @@
 //   { uid, kind: "gear" | "enchant", id, name, slot, classId, rarity: "basic" | "epic",
 //     reqLevel, stats: { attack, stamina, critPct, critDmgPct, armorPct }, price }
 // Sell price is always half of the price. Stats go to character.bonuses (see bonusesFromItems).
-import { CLASS_IDS } from "./classes.js?v=202612261040";
-import { weaponPrice, niceRound } from "./economy.js?v=202612261040";
+import { CLASS_IDS } from "./classes.js?v=202612261042";
+import { weaponPrice, niceRound } from "./economy.js?v=202612261042";
 
 // The bag has two separate parts, each with BAG_SIZE places: equipment (gear) and items (scrolls).
 export const BAG_SIZE = 15;
