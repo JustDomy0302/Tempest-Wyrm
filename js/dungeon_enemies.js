@@ -12,6 +12,10 @@ export const DUNGEON_ENEMIES = {
   mossgrave: [
     "Mossbound Sentinel", "Blightfire Drake", "Graveborn Runelord", "Ruinheart Golem", "Mossgrave Gorgon",
     "Shackled Minotaur", "Runed Watcher", "Mossback Hydra", "Ruin Gargoyle", "Mossgrave Archfiend"
+  ],
+  venomfire: [
+    "Cauldron Bonelord", "Runebound Lich King", "Antlered Bogbeast", "Caged Flame Warden", "Venomscale Wyrm",
+    "Gearbound Colossus", "Masked Pyre Brute", "Stormfeather Harpy", "Ironjaw Reaver", "Venomfire Overlord"
   ]
 };
 export const dungeonEnemyArt = (dungeonId, level) => {
