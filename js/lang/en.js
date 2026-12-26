@@ -117,6 +117,7 @@ export default {
   "dg.fight": "Fight",
   "dg.close": "Close",
   "dg.clearedAll": "Dungeon cleared!",
+  "dg.completed": "You have completed this dungeon",
   "dg.won": "Level cleared! +{gold} gold · +{xp} XP",
   "dg.levelUp": "Level up! You are now level {level}.",
   "dg.loot": "Loot: {name}",

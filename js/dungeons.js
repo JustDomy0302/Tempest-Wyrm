@@ -1,9 +1,9 @@
-import { t } from "./i18n.js?v=202612260940";
-import { getClass } from "./classes.js?v=202612260940";
-import { enemyFor } from "./fight.js?v=202612260940";
-import { addXp } from "./activities.js?v=202612260940";
-import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612260940";
-import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612260940";
+import { t } from "./i18n.js?v=202612261040";
+import { getClass } from "./classes.js?v=202612261040";
+import { enemyFor } from "./fight.js?v=202612261040";
+import { addXp } from "./activities.js?v=202612261040";
+import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612261040";
+import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612261040";
 
 // Dungeon map: 9 dungeons, climbed from the bottom (frozen gate) to the top (dragon keep).
 // Dungeon k (1..9) unlocks at character level 10*k and has MAX_LEVEL levels, each one a fight against ONE enemy.
@@ -78,7 +78,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
     b.style.setProperty("--py", `${d.p[1]}%`);
     b.style.setProperty("--lx", `${d.l[0]}%`);
     b.style.setProperty("--ly", `${d.l[1]}%`);
-    b.innerHTML = `<img class="dg-lock" src="assets/dungeons/lock_${d.color}.webp" alt=""><img class="dg-tile" src="assets/dungeons/tile_${d.color}.webp" alt=""><span class="dg-prog"><b></b>/${MAX_LEVEL}</span>`;
+    b.innerHTML = `<img class="dg-lock" src="assets/dungeons/lock_${d.color}.webp" alt=""><img class="dg-tile" src="assets/dungeons/tile_${d.color}.webp" alt=""><span class="dg-prog"><b></b>/${MAX_LEVEL}</span><span class="dg-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     map.append(b);
   });
 
@@ -101,6 +101,8 @@ export function initDungeons({ show, play, onSave, onClose }) {
     modal.className = `dg-modal ${d.color}`;
     modal.style.backgroundImage = `url("assets/ui/fight/bg_dg_${d.id}.webp")`;
     $("#dgm-frame").src = `assets/dungeons/modal/frame_${d.color}.webp`;
+    modal.style.setProperty("--frame", `url("../assets/dungeons/modal/frame_${d.color}.webp")`);
+    modal.style.setProperty("--dgbg", `url("../assets/ui/fight/bg_dg_${d.id}.webp")`);
     $("#dgm-btn").src = `assets/dungeons/modal/btn_${d.color}.webp`;
     $("#dg-m-badge").textContent = `${s.level}/${MAX_LEVEL}`;
     $("#dg-fight").hidden = s.cleared;
@@ -111,13 +113,9 @@ export function initDungeons({ show, play, onSave, onClose }) {
     } else {
       const base = enemyFor(d.area, i, `dg-${d.id}-${s.level}`);
       const cls = getClass(base.classId);
-      const rw = dungeonRewards(enemyLevel(i, s.level), s.level);
-      const pct = epicChance(s.level);
       $("#dg-m-title").textContent = base.name;
       $("#dg-m-level").textContent = `${cls ? t(cls.nameKey) + " - " : ""}${t("dg.enemy", { lvl: enemyLevel(i, s.level) })}`;
       $("#dg-m-img").src = base.img;
-      $("#dg-m-reward").textContent = t("dg.reward", { gold: nf.format(rw.gold), xp: nf.format(rw.xp) });
-      $("#dg-m-epic").textContent = pct >= 100 ? t("dg.epicSure") : t("dg.epicChance", { pct });
     }
     modal.hidden = false;
     // long enemy names: shrink the title until it fits on one line
@@ -171,7 +169,9 @@ export function initDungeons({ show, play, onSave, onClose }) {
     const node = event.target.closest(".dg-node");
     if (!node || busy) return;
     const i = Number(node.dataset.i);
-    if (!dungeonState(ch, i).unlocked) toast(t("dg.locked", { name: name(i), lvl: DUNGEONS[i].unlock }));
+    const st = dungeonState(ch, i);
+    if (!st.unlocked) toast(t("dg.locked", { name: name(i), lvl: DUNGEONS[i].unlock }));
+    else if (st.cleared) toast(t("dg.completed"));
     else openModal(i);
   });
   $("#dg-fight").addEventListener("click", fightLevel);
