@@ -1,0 +1,13 @@
+// Dungeon enemies: one handmade monster per dungeon level (art in assets/enemies/dungeon/<dungeon>_<NN>.webp).
+// Dungeons that are not listed here still use random Tavern monsters of their colour.
+export const DUNGEON_ENEMIES = {
+  frostgate: [
+    "Rimefang Drakeling", "Frostbound Revenant", "Permafrost Boar", "Hoarfrost Cultist", "Antlered Frost King",
+    "Winter Banshee", "Runebound Lich", "Frostmaw Direwolf", "Glacier Ogre", "Frostgate Warlord"
+  ]
+};
+export const dungeonEnemyArt = (dungeonId, level) => {
+  const list = DUNGEON_ENEMIES[dungeonId];
+  if (!list || !list[level - 1]) return null;
+  return { name: list[level - 1], img: `assets/enemies/dungeon/${dungeonId}_${String(level).padStart(2, "0")}.webp` };
+};

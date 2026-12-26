@@ -1,5 +1,6 @@
 import { t } from "./i18n.js?v=202612261952";
 import { getClass } from "./classes.js?v=202612261952";
+import { dungeonEnemyArt } from "./dungeon_enemies.js?v=1";
 import { enemyFor } from "./fight.js?v=202612261952";
 import { addXp } from "./activities.js?v=202612261952";
 import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612261952";
@@ -34,7 +35,14 @@ DUNGEONS.forEach((d, i) => { d.unlock = 10 * (i + 1); });
 
 export const epicChance = (level) => (BOSS_LEVELS.includes(level) ? 100 : 50);
 export const enemyLevel = (index, level) => DUNGEONS[index].unlock + level - 1;
-export const enemyPower = (level) => (0.78 + 0.025 * (level - 1)) * (BOSS_LEVELS.includes(level) ? 1.06 : 1);
+// x2 on top of the old curve: dungeon monsters have double health and double damage.
+export const enemyPower = (level) => 2 * (0.78 + 0.025 * (level - 1)) * (BOSS_LEVELS.includes(level) ? 1.06 : 1);
+
+// the monster of a dungeon level: handmade art when it exists (class / weapon still come from the stable seed)
+function dungeonEnemy(i, level) {
+  const d = DUNGEONS[i], base = enemyFor(d.area, i, `dg-${d.id}-${level}`);
+  return { ...base, ...(dungeonEnemyArt(d.id, level) || {}) };
+}
 
 // Reward worth about 26..73 stamina of questing (bosses x1.5), paid at the level of the dungeon's enemy.
 export function dungeonRewards(charLevel, level) {
@@ -113,7 +121,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
       $("#dg-m-title").textContent = name(i);
       $("#dg-m-level").textContent = t("dg.clearedAll");
     } else {
-      const base = enemyFor(d.area, i, `dg-${d.id}-${s.level}`);
+      const base = dungeonEnemy(i, s.level);
       const cls = getClass(base.classId);
       $("#dg-m-title").textContent = base.name;
       $("#dg-m-level").textContent = `${cls ? t(cls.nameKey) + " - " : ""}${t("dg.enemy", { lvl: enemyLevel(i, s.level) })}`;
@@ -135,7 +143,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
     try {
       const rw = dungeonRewards(enemyLevel(i, s.level), s.level);
       const item = Math.random() * 100 < epicChance(s.level) ? epicLoot(ch) : null; // decided before the fight, so the preview is the real drop
-      const base = enemyFor(d.area, i, `dg-${d.id}-${s.level}`);
+      const base = dungeonEnemy(i, s.level);
       const { won } = await play({
         character: ch,
         title: `${name(i)} ${s.level}/${MAX_LEVEL}`.toUpperCase(),

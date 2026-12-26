@@ -1069,3 +1069,5 @@ form .btn { margin-top: 14px; }
 .dgm-pic > img { inset: auto 4% 0 4%; width: 92%; height: 93%; }
 .dgm-attack { top: 78.4%; bottom: auto; width: 36%; transform: translate(-50%, -50%); }
 .dgm-attack:active { transform: translate(-50%, -50%) scale(0.97); }
+.dgm-pic > img { height: 99%; }
+.dgm-title { left: 20.5%; right: 20.5%; }
