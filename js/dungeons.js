@@ -125,6 +125,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
         character: ch,
         title: `${name(i)} ${s.level}/${MAX_LEVEL}`.toUpperCase(),
         areaId: d.area,
+        bgUrl: `assets/ui/fight/bg_dg_${d.id}.webp`,
         enemy: { ...base, level: enemyLevel(i, s.level), power: enemyPower(s.level) },
         rewards: { xp: rw.xp, gold: rw.gold, loot: !!item, item }
       });

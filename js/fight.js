@@ -137,7 +137,7 @@ async function play(opts) {
   const won = res.winner === "a";
 
   // Background: the area's own picture (assets/ui/fight/bg_<areaId>.webp) if it exists, else the default one.
-  const bgs = [AREA_BGS.has(opts.areaId) ? `url("assets/ui/fight/bg_${opts.areaId}.webp")` : null, 'url("assets/ui/fight/bg_default.webp")'].filter(Boolean);
+  const bgs = [opts.bgUrl ? `url("${opts.bgUrl}")` : null, AREA_BGS.has(opts.areaId) ? `url("assets/ui/fight/bg_${opts.areaId}.webp")` : null, 'url("assets/ui/fight/bg_default.webp")'].filter(Boolean);
   $("#fight-bg").style.backgroundImage = bgs.join(", ");
   $("#fight-title").textContent = opts.title;
   $("#fight-titlebar").hidden = false;
