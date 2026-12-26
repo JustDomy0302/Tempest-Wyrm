@@ -1,9 +1,9 @@
-import { t } from "./i18n.js?v=202612261059";
-import { getClass } from "./classes.js?v=202612261059";
-import { enemyFor } from "./fight.js?v=202612261059";
-import { addXp } from "./activities.js?v=202612261059";
-import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612261059";
-import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612261059";
+import { t } from "./i18n.js?v=202612261101";
+import { getClass } from "./classes.js?v=202612261101";
+import { enemyFor } from "./fight.js?v=202612261101";
+import { addXp } from "./activities.js?v=202612261101";
+import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612261101";
+import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612261101";
 
 // Dungeon map: 9 dungeons, climbed from the bottom (frozen gate) to the top (dragon keep).
 // Dungeon k (1..9) unlocks at character level 10*k and has MAX_LEVEL levels, each one a fight against ONE enemy.
@@ -102,7 +102,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
     modal.style.backgroundImage = `url("assets/ui/fight/bg_dg_${d.id}.webp")`;
     $("#dgm-frame").src = `assets/dungeons/modal/frame_${d.color}.webp`;
     modal.style.setProperty("--frame", `url("../assets/dungeons/modal/frame_${d.color}.webp")`);
-    modal.style.setProperty("--dgbg", `url("../assets/ui/fight/bg_dg_${d.id}.webp")`);
+    modal.style.setProperty("--dgbg", `url("../assets/ui/fight/bg_in_${Math.floor(i / 2) + 1}.webp")`); // inner picture background: one simple scene per dungeon pair (1-2, 3-4, 5-6, 7-8, 9)
     $("#dgm-xi").src = `assets/dungeons/modal/x_${d.color}.webp`;
     modal.style.setProperty("--tile", `url("../assets/dungeons/tile_${d.color}.webp")`);
     $("#dgm-btn").src = `assets/dungeons/modal/btn_${d.color}.webp`;
