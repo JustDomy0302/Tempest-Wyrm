@@ -110,7 +110,7 @@ export default {
   "dg.stormcrown": "Stormcrown Keep",
   "dg.locked": "{name} unlocks at level {lvl}.",
   "dg.level": "Level {level}/{max}",
-  "dg.enemy": "Enemy level {lvl}",
+  "dg.enemy": "Level {lvl}",
   "dg.reward": "Reward: {gold} gold · {xp} XP",
   "dg.epicSure": "Guaranteed epic item",
   "dg.epicChance": "{pct}% chance for an epic item",

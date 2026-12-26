@@ -1,8 +1,9 @@
-import { t } from "./i18n.js?v=202612260933";
-import { enemyFor } from "./fight.js?v=202612260933";
-import { addXp } from "./activities.js?v=202612260933";
-import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612260933";
-import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612260933";
+import { t } from "./i18n.js?v=202612260938";
+import { getClass } from "./classes.js?v=202612260938";
+import { enemyFor } from "./fight.js?v=202612260938";
+import { addXp } from "./activities.js?v=202612260938";
+import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612260938";
+import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612260938";
 
 // Dungeon map: 9 dungeons, climbed from the bottom (frozen gate) to the top (dragon keep).
 // Dungeon k (1..9) unlocks at character level 10*k and has MAX_LEVEL levels, each one a fight against ONE enemy.
@@ -95,20 +96,34 @@ export function initDungeons({ show, play, onSave, onClose }) {
 
   function openModal(i) {
     current = i;
-    const s = dungeonState(ch, i);
-    $("#dg-m-title").textContent = name(i);
-    $("#dg-m-level").textContent = s.cleared ? t("dg.clearedAll") : t("dg.level", { level: s.level, max: MAX_LEVEL });
-    const fightBtn = $("#dg-fight");
-    fightBtn.hidden = s.cleared;
-    for (const id of ["#dg-m-enemy", "#dg-m-reward", "#dg-m-epic"]) $(id).hidden = s.cleared;
-    if (!s.cleared) {
+    const d = DUNGEONS[i], s = dungeonState(ch, i);
+    const modal = $("#dg-modal");
+    modal.className = `dg-modal ${d.color}`;
+    modal.style.backgroundImage = `url("assets/ui/fight/bg_dg_${d.id}.webp")`;
+    $("#dgm-frame").src = `assets/dungeons/modal/frame_${d.color}.webp`;
+    $("#dgm-btn").src = `assets/dungeons/modal/btn_${d.color}.webp`;
+    $("#dg-m-badge").textContent = `${s.level}/${MAX_LEVEL}`;
+    $("#dg-fight").hidden = s.cleared;
+    $(".dgm-pic").hidden = s.cleared;
+    if (s.cleared) {
+      $("#dg-m-title").textContent = name(i);
+      $("#dg-m-level").textContent = t("dg.clearedAll");
+    } else {
+      const base = enemyFor(d.area, i, `dg-${d.id}-${s.level}`);
+      const cls = getClass(base.classId);
       const rw = dungeonRewards(enemyLevel(i, s.level), s.level);
       const pct = epicChance(s.level);
-      $("#dg-m-enemy").textContent = t("dg.enemy", { lvl: enemyLevel(i, s.level) });
+      $("#dg-m-title").textContent = base.name;
+      $("#dg-m-level").textContent = `${cls ? t(cls.nameKey) + " - " : ""}${t("dg.enemy", { lvl: enemyLevel(i, s.level) })}`;
+      $("#dg-m-img").src = base.img;
       $("#dg-m-reward").textContent = t("dg.reward", { gold: nf.format(rw.gold), xp: nf.format(rw.xp) });
       $("#dg-m-epic").textContent = pct >= 100 ? t("dg.epicSure") : t("dg.epicChance", { pct });
     }
-    $("#dg-modal").hidden = false;
+    modal.hidden = false;
+    // long enemy names: shrink the title until it fits on one line
+    const ti = $("#dg-m-title");
+    ti.style.fontSize = "";
+    for (let k = 0; k < 14 && ti.scrollWidth > ti.clientWidth + 1; k++) ti.style.fontSize = `${(parseFloat(getComputedStyle(ti).fontSize) * 0.92).toFixed(2)}px`;
   }
 
   async function fightLevel() {

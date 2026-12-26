@@ -1005,13 +1005,27 @@ form .btn { margin-top: 14px; }
   .dg-map { width: min(100vw, calc(100dvh * 2576 / 1104)); aspect-ratio: 2576 / 1104; background-image: url("../assets/dungeons/map_landscape.webp"); }
   .dg-node { --w: 3.5%; left: var(--lx); top: var(--ly); }
 }
-.dg-modal { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 8, 18, 0.62); }
-.dg-card { width: min(92vw, 360px); text-align: center; }
-.dg-card .heading { margin: 4px 0 0; }
-.dg-line { margin: 6px 0 0; font-weight: 700; }
-.dg-line.muted { color: var(--muted); font-weight: 400; }
-.dg-line.epic { color: #c58bff; }
-.dg-actions { display: flex; gap: 10px; margin-top: 14px; justify-content: center; }
-.dg-actions .btn { flex: 1; margin: 0; }
+.dg-modal { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 8px; background: #050b16 center / cover no-repeat; --acc: #52f0b0; --txt: #c9ff9a; --inbg: #0b1a14; }
+.dg-modal[hidden] { display: none; }
+.dg-modal.blue { --acc: #6fd6ff; --txt: #bfeaff; --inbg: #0a1621; }
+.dg-modal.red { --acc: #ff8a2a; --txt: #ffc27a; --inbg: #1a0d0a; }
+.dg-modal.purple { --acc: #b585ff; --txt: #dcc4ff; --inbg: #120d1c; }
+.dgm-card { position: relative; width: min(96vw, calc(100dvh - 16px), 760px); aspect-ratio: 1; container-type: inline-size; }
+.dgm-in { position: absolute; inset: 9.6%; background: var(--inbg); opacity: 0.96; }
+.dgm-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6)); }
+.dgm-card > :not(.dgm-in):not(.dgm-frame) { position: absolute; z-index: 4; }
+.dgm-badge, .dgm-x { top: 6%; width: 9.4%; aspect-ratio: 1; display: grid; place-items: center; box-sizing: border-box; border: 2px solid var(--acc); background: linear-gradient(#1b3a33, #0d1f1b); color: var(--txt); font-family: Georgia, "Times New Roman", serif; font-weight: 700; text-shadow: 0 2px 3px #000; }
+.dgm-badge { left: 6.2%; font-size: 4.4cqw; }
+.dgm-x { right: 6.2%; padding: 0; font-size: 7cqw; line-height: 1; cursor: pointer; }
+.dgm-title { left: 18%; right: 18%; top: 13.5%; margin: 0; text-align: center; white-space: nowrap; font-family: Georgia, "Times New Roman", serif; font-size: 6.6cqw; line-height: 1.1; letter-spacing: 0.03em; text-transform: uppercase; color: var(--txt); text-shadow: 0 2px 4px #000, 0 0 14px var(--acc); }
+.dgm-sub { left: 15%; right: 15%; top: 23.5%; margin: 0; text-align: center; font-size: 3.6cqw; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #cfd8d2; text-shadow: 0 2px 3px #000; }
+.dgm-pic { left: 15%; right: 15%; top: 30%; bottom: 17%; overflow: hidden; box-sizing: border-box; border: 0.6cqw solid var(--acc); outline: 0.5cqw solid #05080a; background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--acc) 30%, #05080a), #05080a 80%); }
+.dgm-pic > img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 70%; display: block; }
+.dgm-reward { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 3cqw 2cqw 1.2cqw; display: flex; flex-direction: column; align-items: center; gap: 0.4cqw; font-size: 2.9cqw; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; background: linear-gradient(transparent, rgba(0, 0, 0, 0.78)); }
+.dgm-reward #dg-m-epic { color: #d6a6ff; }
+.dgm-attack { left: 50%; bottom: 3.2%; width: 52%; transform: translateX(-50%); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)); }
+.dgm-attack img { width: 100%; display: block; }
+.dgm-attack:active { transform: translateX(-50%) scale(0.97); }
+.dgm-attack[hidden], .dgm-pic[hidden] { display: none; }
 .dg-node.done { filter: saturate(1.1); }
 .gw-pic > picture > img[src*="townguard"] { object-position: 50% 20%; }
