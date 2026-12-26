@@ -1007,7 +1007,7 @@ form .btn { margin-top: 14px; }
 .dg-close img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7)); }
 .dg-screen .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: 90vw; text-align: center; z-index: 4; }
 @media (orientation: landscape) {
-  .dg-map { width: min(100vw, calc(100dvh * 2576 / 1104)); aspect-ratio: 2576 / 1104; background-image: url("../assets/dungeons/map_landscape.webp"); }
+  .dg-map { width: max(100vw, calc(100dvh * 1344 / 756)); aspect-ratio: 1344 / 756; background-image: url("../assets/dungeons/map_landscape.webp"); }
   .dg-node { --w: 3.5%; left: var(--lx); top: var(--ly); }
 }
 .dg-modal { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 8px; background: #050b16 center / cover no-repeat; --acc: #52f0b0; --txt: #c9ff9a; --inbg: #0b1a14; }
