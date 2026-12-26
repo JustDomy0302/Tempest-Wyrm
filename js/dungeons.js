@@ -1,8 +1,8 @@
-import { t } from "./i18n.js?v=202612252043";
-import { enemyFor } from "./fight.js?v=202612252043";
-import { addXp } from "./activities.js?v=202612252043";
-import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612252043";
-import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612252043";
+import { t } from "./i18n.js?v=202612260923";
+import { enemyFor } from "./fight.js?v=202612260923";
+import { addXp } from "./activities.js?v=202612260923";
+import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612260923";
+import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612260923";
 
 // Dungeon map: 9 dungeons, climbed from the bottom (frozen gate) to the top (dragon keep).
 // Dungeon k (1..9) unlocks at character level 10*k and has MAX_LEVEL levels, each one a fight against ONE enemy.
@@ -15,19 +15,19 @@ export const MAX_LEVEL = 10;
 export const BOSS_LEVELS = [5, 10];
 
 const P = (x, y) => [+((x / 1449) * 100).toFixed(2), +((y / 2576) * 100).toFixed(2)];
-const L = (x, y) => [+((x / 2576) * 100).toFixed(2), +((y / 1449) * 100).toFixed(2)];
+const L = (x, y) => [+((x / 2576) * 100).toFixed(2), +((y / 1104) * 100).toFixed(2)];
 
 // area = which Tavern area picture (and monster colour) the fights use
 export const DUNGEONS = [
-  { id: "frostgate", color: "blue", area: "snow", p: P(395, 2400), l: L(381, 1295) },
-  { id: "rimespire", color: "blue", area: "icestorm", p: P(351, 1888), l: L(593, 905) },
-  { id: "mossgrave", color: "green", area: "swamp", p: P(988, 2218), l: L(1014, 1032) },
-  { id: "venomfire", color: "green", area: "greenstorm", p: P(1168, 1760), l: L(1446, 949) },
-  { id: "emberforge", color: "red", area: "lava", p: P(577, 1548), l: L(1887, 1251) },
-  { id: "magmahold", color: "red", area: "firearena", p: P(1050, 1330), l: L(2194, 907) },
-  { id: "duskspire", color: "purple", area: "crystals", p: P(510, 1110), l: L(1830, 622) },
-  { id: "voidgate", color: "purple", area: "vortex", p: P(1075, 854), l: L(1476, 568) },
-  { id: "stormcrown", color: "blue", area: "castle", p: P(808, 543), l: L(1085, 430) }
+  { id: "frostgate", color: "blue", area: "snow", p: P(395, 2400), l: L(557, 1000) },
+  { id: "rimespire", color: "blue", area: "icestorm", p: P(351, 1888), l: L(724, 692) },
+  { id: "mossgrave", color: "green", area: "swamp", p: P(988, 2218), l: L(1062, 782) },
+  { id: "venomfire", color: "green", area: "greenstorm", p: P(1168, 1760), l: L(1410, 720) },
+  { id: "emberforge", color: "red", area: "lava", p: P(577, 1548), l: L(1768, 938) },
+  { id: "magmahold", color: "red", area: "firearena", p: P(1050, 1330), l: L(2013, 688) },
+  { id: "duskspire", color: "purple", area: "crystals", p: P(510, 1110), l: L(1733, 472) },
+  { id: "voidgate", color: "purple", area: "vortex", p: P(1075, 854), l: L(1425, 415) },
+  { id: "stormcrown", color: "blue", area: "castle", p: P(808, 543), l: L(1128, 330) }
 ];
 DUNGEONS.forEach((d, i) => { d.unlock = 10 * (i + 1); });
 
