@@ -29,6 +29,7 @@ export default {
   "main.start": "Start adventure",
   "main.select": "Character select",
   "main.logout": "Log out",
+  "main.install": "Install app",
 
   "select.title": "Character select",
   "select.new": "New character",
