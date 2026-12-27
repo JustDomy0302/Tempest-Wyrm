@@ -24,6 +24,10 @@ export const DUNGEON_ENEMIES = {
   magmahold: [
     "Crowned Ashbone", "Fallen Slag Seraph", "Cinderplate Knight", "Magmashell Crawler", "Emberrune Hexer",
     "Belltower Juggernaut", "Scorchfang Warlord", "Hollow Pyre Reaper", "Cogplague Doctor", "Magmahold Colossus"
+  ],
+  duskspire: [
+    "Amethyst Golem King", "Shardscale Drake", "Dusk Crown Lich", "Spirebound Gargoyle", "Veilshard Mystic",
+    "Crystalhorn Minotaur", "Spire Beholder", "Voidweb Crawler", "Cathedral Sentinel", "Duskspire Archangel"
   ]
 };
 export const dungeonEnemyArt = (dungeonId, level) => {
