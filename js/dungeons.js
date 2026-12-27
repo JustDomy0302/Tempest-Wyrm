@@ -37,11 +37,13 @@ export const epicChance = (level) => (BOSS_LEVELS.includes(level) ? 100 : 50);
 // Dungeon enemies crit more than normal ones; it grows with the dungeon and the level, bosses (5, 10) get a bonus.
 export const enemyCrit = (index, level) => {
   const boss = BOSS_LEVELS.includes(level);
-  return { critPct: Math.min(45, Math.round(5 + 2.5 * index + 1.2 * level + (boss ? 8 : 0))), critDmgPct: Math.min(180, Math.round(20 + 8 * index + 4 * level + (boss ? 20 : 0))) };
+  return { critPct: Math.min(45, Math.round(5 + 2.5 * index + 1.2 * level + (boss ? 8 : 0))), critDmgPct: Math.min(200, Math.round(100 + 10 + 6 * index + 3 * level + (boss ? 15 : 0))) }; // Crit DMG % counts from the base 100%, cap 200%
 };
 export const enemyLevel = (index, level) => DUNGEONS[index].unlock + level - 1;
 // x2 on top of the old curve: dungeon monsters have double health and double damage.
-export const enemyPower = (level) => 2 * (0.78 + 0.025 * (level - 1)) * (BOSS_LEVELS.includes(level) ? 1.06 : 1);
+// Bosses (levels 5 and 10) have far more health and hit much harder than the normal levels (level 10 is the dungeon boss).
+const BOSS_POWER = { 5: 1.5, 10: 2.0 };
+export const enemyPower = (level) => 2 * (0.78 + 0.025 * (level - 1)) * (BOSS_POWER[level] || 1);
 
 // the monster of a dungeon level: handmade art when it exists (class / weapon still come from the stable seed)
 function dungeonEnemy(i, level) {
