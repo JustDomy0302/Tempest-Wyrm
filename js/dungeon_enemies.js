@@ -20,6 +20,10 @@ export const DUNGEON_ENEMIES = {
   emberforge: [
     "Furnace Warden", "Magmascale Drake", "Crane Reaver", "Cogwork Sentinel", "Cinderhorn Demon",
     "Pyre Lich King", "Slagwing Gargoyle", "Cyclops Smelter", "Ashhide Minotaur", "Emberforge Overlord"
+  ],
+  magmahold: [
+    "Crowned Ashbone", "Fallen Slag Seraph", "Cinderplate Knight", "Magmashell Crawler", "Emberrune Hexer",
+    "Belltower Juggernaut", "Scorchfang Warlord", "Hollow Pyre Reaper", "Cogplague Doctor", "Magmahold Colossus"
   ]
 };
 export const dungeonEnemyArt = (dungeonId, level) => {
