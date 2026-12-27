@@ -28,6 +28,10 @@ export const DUNGEON_ENEMIES = {
   duskspire: [
     "Amethyst Golem King", "Shardscale Drake", "Dusk Crown Lich", "Spirebound Gargoyle", "Veilshard Mystic",
     "Crystalhorn Minotaur", "Spire Beholder", "Voidweb Crawler", "Cathedral Sentinel", "Duskspire Archangel"
+  ],
+  voidgate: [
+    "Gatekeeper Golem", "Voidshroud Reaper", "Riftmane Beast", "Runering Lich", "Voidbound Warlord",
+    "Cogvoid Automaton", "Rift Plague Doctor", "Shardwing Raven", "Riftscale Hydra", "Voidgate Devourer"
   ]
 };
 export const dungeonEnemyArt = (dungeonId, level) => {
