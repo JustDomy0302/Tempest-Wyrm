@@ -111,6 +111,9 @@ const EPIC_SETS = {
     { n: 3, name: "Magmaforged", slots: { helmet: "Magmaforged Horned Helm", shoulders: "Magmaforged Crystal Pauldron", chestplate: "Magmaforged Furnace Cuirass", gloves: "Magmaforged Gauntlets", pants: "Magmaforged Greaves", boots: "Magmaforged Warboots", belt: "Magmaforged Rune Belt" } },
     { n: 4, name: "Voidstorm", slots: { helmet: "Voidstorm Horned Helm", shoulders: "Voidstorm Crystal Pauldron", chestplate: "Voidstorm Rift Cuirass", gloves: "Voidstorm Gauntlets", pants: "Voidstorm Greaves", boots: "Voidstorm Warboots", belt: "Voidstorm Rune Belt" } },
     { n: 5, name: "Stormcrown", slots: { helmet: "Stormcrown Crystal Helm", shoulders: "Stormcrown Crystal Pauldron", chestplate: "Stormcrown Tempest Cuirass", gloves: "Stormcrown Gauntlets", pants: "Stormcrown Greaves", boots: "Stormcrown Warboots", belt: "Stormcrown Rune Belt" } }
+  ],
+  hunter: [
+    { n: 1, name: "Frostwild", slots: { helmet: "Frostwild Antlered Hood", shoulders: "Frostwild Rune Mantle", chestplate: "Frostwild Stalker Vest", gloves: "Frostwild Shardclaw Gauntlets", pants: "Frostwild Runed Leggings", boots: "Frostwild Trackerboots", belt: "Frostwild Quiver Belt" } }
   ]
 };
 export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
