@@ -42,8 +42,9 @@ export const enemyCrit = (index, level) => {
 export const enemyLevel = (index, level) => DUNGEONS[index].unlock + level - 1;
 // x2 on top of the old curve: dungeon monsters have double health and double damage.
 // Bosses (levels 5 and 10) have far more health and hit much harder than the normal levels (level 10 is the dungeon boss).
-const BOSS_POWER = { 5: 1.5, 10: 2.0 };
-export const enemyPower = (level) => 2 * (0.78 + 0.025 * (level - 1)) * (BOSS_POWER[level] || 1);
+// Health and damage both scale with this, so the real difficulty grows roughly with its square.
+const NORMAL_POWER = 1.2, BOSS_POWER = { 5: 1.8, 10: 2.1 };
+export const enemyPower = (level) => 2 * (0.78 + 0.025 * (level - 1)) * (BOSS_POWER[level] || NORMAL_POWER);
 
 // the monster of a dungeon level: handmade art when it exists (class / weapon still come from the stable seed)
 function dungeonEnemy(i, level) {

@@ -190,11 +190,11 @@ function makeGear(rng, classId, slot, reqLevel, rarity, epicSet = null) {
   let name;
   if (slot === "weapon") {
     name = art ? art[0] : pick(rng, WEAPONS[classId]);
-    stats.attack = Math.max(1, Math.round((2 + 1.1 * reqLevel) * (epic ? 1.35 : 1)));
+    stats.attack = Math.max(1, Math.round((2 + 1.1 * reqLevel) * (epic ? 1.2 : 1)));
   } else {
     name = armorArt && armorArt.set.slots[slot] ? armorArt.set.slots[slot] : `${ARMOR_STYLE[classId]} ${SLOT_NAME[slot]}`;
-    stats.stamina = Math.max(1, Math.round((0.5 + 0.25 * reqLevel) * SLOT_WEIGHT[slot] * (epic ? 1.35 : 1)));
-    if (SLOT_WEIGHT[slot] >= 1) stats.armorPct = Math.max(1, Math.round((0.7 + reqLevel * 0.12) * SLOT_WEIGHT[slot] * (epic ? 1.4 : 1)));
+    stats.stamina = Math.max(1, Math.round((0.5 + 0.25 * reqLevel) * SLOT_WEIGHT[slot] * (epic ? 1.2 : 1)));
+    if (SLOT_WEIGHT[slot] >= 1) stats.armorPct = Math.max(1, Math.round((0.7 + reqLevel * 0.12) * SLOT_WEIGHT[slot] * (epic ? 1.25 : 1)));
   }
   // Basic: 1-2 stats, Epic: 3-5 stats. Extra stats come from this pool.
   const extra = ["critPct", "critDmgPct", "stamina", "attack", "armorPct"].filter((key) => !(key in stats) && !(slot === "weapon" && key === "armorPct")); // weapons never roll Armor %
@@ -202,11 +202,11 @@ function makeGear(rng, classId, slot, reqLevel, rarity, epicSet = null) {
   while (Object.keys(stats).length < want && extra.length) {
     const key = extra.splice(Math.floor(rng() * extra.length), 1)[0];
     const lv = reqLevel;
-    if (key === "critPct") stats.critPct = Math.max(1, Math.round((1 + lv * 0.12) * (epic ? 1.4 : 1)));
-    if (key === "critDmgPct") stats.critDmgPct = roundTo((4 + lv * 0.9) * (epic ? 1.4 : 1), 1);
-    if (key === "stamina") stats.stamina = Math.max(1, Math.round((0.35 + 0.16 * lv) * (epic ? 1.4 : 1)));
-    if (key === "attack") stats.attack = Math.max(1, Math.round((1.1 + 0.55 * lv) * (epic ? 1.4 : 1)));
-    if (key === "armorPct") stats.armorPct = Math.max(1, Math.round((0.6 + lv * 0.1) * (epic ? 1.4 : 1)));
+    if (key === "critPct") stats.critPct = Math.max(1, Math.round((1 + lv * 0.12) * (epic ? 1.25 : 1)));
+    if (key === "critDmgPct") stats.critDmgPct = roundTo((4 + lv * 0.9) * (epic ? 0.7 : 1), 1); // epic crit damage is halved compared with the old x1.4
+    if (key === "stamina") stats.stamina = Math.max(1, Math.round((0.35 + 0.16 * lv) * (epic ? 1.25 : 1)));
+    if (key === "attack") stats.attack = Math.max(1, Math.round((1.1 + 0.55 * lv) * (epic ? 1.25 : 1)));
+    if (key === "armorPct") stats.armorPct = Math.max(1, Math.round((0.6 + lv * 0.1) * (epic ? 1.25 : 1)));
   }
   const prefix = art || armorArt ? "" : `${TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1]} `;
   const suffix = epic && !(armorArt && armorArt.epicSet) ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
