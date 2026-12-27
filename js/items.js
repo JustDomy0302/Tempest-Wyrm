@@ -114,7 +114,8 @@ const EPIC_SETS = {
   ],
   hunter: [
     { n: 1, name: "Frostwild", slots: { helmet: "Frostwild Antlered Hood", shoulders: "Frostwild Rune Mantle", chestplate: "Frostwild Stalker Vest", gloves: "Frostwild Shardclaw Gauntlets", pants: "Frostwild Runed Leggings", boots: "Frostwild Trackerboots", belt: "Frostwild Quiver Belt" } },
-    { n: 2, name: "Mossfang", slots: { helmet: "Mossfang Antlered Hood", shoulders: "Mossfang Rune Mantle", chestplate: "Mossfang Stalker Vest", gloves: "Mossfang Shardclaw Gauntlets", pants: "Mossfang Runed Leggings", boots: "Mossfang Trackerboots", belt: "Mossfang Quiver Belt" } }
+    { n: 2, name: "Mossfang", slots: { helmet: "Mossfang Antlered Hood", shoulders: "Mossfang Rune Mantle", chestplate: "Mossfang Stalker Vest", gloves: "Mossfang Shardclaw Gauntlets", pants: "Mossfang Runed Leggings", boots: "Mossfang Trackerboots", belt: "Mossfang Quiver Belt" } },
+    { n: 3, name: "Emberfang", slots: { helmet: "Emberfang Antlered Hood", shoulders: "Emberfang Rune Mantle", chestplate: "Emberfang Stalker Vest", gloves: "Emberfang Shardclaw Gauntlets", pants: "Emberfang Runed Leggings", boots: "Emberfang Trackerboots", belt: "Emberfang Quiver Belt" } }
   ]
 };
 export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
