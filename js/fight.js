@@ -132,6 +132,8 @@ async function play(opts) {
   const ch = opts.character, cls = getClass(ch.classId);
   const me = fighterFromCharacter(ch, cls, computeStats(ch, cls));
   const foe = makeEnemy(opts.enemy.classId, opts.enemy.level ?? ch.level, opts.enemy.power ?? 0.75);
+  if (opts.enemy.critPct != null) foe.critPct = opts.enemy.critPct;       // dungeon enemies hit critically more often / harder
+  if (opts.enemy.critDmgPct != null) foe.critMult = 1 + opts.enemy.critDmgPct / 100;
   const log = [];
   const res = fight(me, foe, Math.random, log);
   const won = res.winner === "a";
@@ -144,7 +146,7 @@ async function play(opts) {
   $("#fight-center").classList.remove("won");
   $("#fight-img-a").src = portraitUrl(ch.classId, ch.raceId, ch.colorIdx);
   $("#fight-img-b").src = opts.enemy.img;
-  { const m = /enemies\/([a-z]+)_/.exec(opts.enemy.img || ""); $("#ring-b").dataset.color = m ? m[1] : "blue"; } // portrait backdrop follows the enemy colour
+  { const m = /enemies\/([a-z]+)_/.exec(opts.enemy.img || ""); $("#ring-b").dataset.color = opts.enemy.color || (m ? m[1] : "blue"); } // portrait backdrop follows the enemy colour
   $("#fstats-a").innerHTML = statsHtml(me);
   $("#fstats-b").innerHTML = statsHtml(foe);
   for (const r of ["#ring-a", "#ring-b"]) $(r).classList.remove("dead");

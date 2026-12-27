@@ -102,8 +102,8 @@ ARMOR_SETS.druid = [
 // Epic sets: 5 per class, one per pair of dungeons (the last one for dungeon 9). Art key = <class>_epic<n>_<slot>.
 // A set is only used once its art exists (add it to EPIC_SETS). Dungeons drop their own set, shops rarely sell it.
 export const EPIC_SET_DUNGEONS = [["frostgate", "rimespire"], ["mossgrave", "venomfire"], ["emberforge", "magmahold"], ["duskspire", "voidgate"], ["stormcrown"]];
-const EPIC_BANDS = { 1: [10, 29], 2: [30, 49], 3: [50, 69], 4: [70, 89], 5: [90, 100] };
 const SHOP_EPIC_CHANCE = 0.04;
+const SHOP_EPIC_PRICE = 6; // shop epics cost this many times the basic price (the dungeon drops of the same set are found, not bought)
 const EPIC_SETS = {
   warrior: [
     { n: 1, name: "Stormfrost", slots: { helmet: "Stormfrost Crown Helm", shoulders: "Stormfrost Pauldrons", chestplate: "Stormfrost Cuirass", gloves: "Stormfrost Gauntlets", pants: "Stormfrost Greaves", boots: "Stormfrost Warboots", belt: "Stormfrost Chain Belt" } }
@@ -111,7 +111,11 @@ const EPIC_SETS = {
 };
 export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
 const epicSetFor = (classId, n) => (EPIC_SETS[classId] || []).find((s) => s.n === n) || null;
-const epicSetForLevel = (classId, reqLevel) => (EPIC_SETS[classId] || []).find((s) => reqLevel >= EPIC_BANDS[s.n][0] && reqLevel <= EPIC_BANDS[s.n][1]) || null;
+// Shop: only a set whose dungeons the character has fully cleared.
+const epicSetForShop = (character, rng) => {
+  const open = (EPIC_SETS[character.classId] || []).filter((s) => EPIC_SET_DUNGEONS[s.n - 1].every((id) => character.dungeons && character.dungeons[id] && character.dungeons[id].cleared));
+  return open.length ? open[Math.floor(rng() * open.length)] : null;
+};
 
 const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
 function armorSet(classId, reqLevel, rng) {
@@ -189,7 +193,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity, epicSet = null) {
     if (SLOT_WEIGHT[slot] >= 1) stats.armorPct = Math.max(1, Math.round((0.7 + reqLevel * 0.12) * SLOT_WEIGHT[slot] * (epic ? 1.4 : 1)));
   }
   // Basic: 1-2 stats, Epic: 3-5 stats. Extra stats come from this pool.
-  const extra = ["critPct", "critDmgPct", "stamina", "attack", "armorPct"].filter((key) => !(key in stats));
+  const extra = ["critPct", "critDmgPct", "stamina", "attack", "armorPct"].filter((key) => !(key in stats) && !(slot === "weapon" && key === "armorPct")); // weapons never roll Armor %
   const want = epic ? 3 + Math.floor(rng() * 3) : 1 + Math.floor(rng() * 2);
   while (Object.keys(stats).length < want && extra.length) {
     const key = extra.splice(Math.floor(rng() * extra.length), 1)[0];
@@ -249,9 +253,11 @@ export function generateStock(shopId, character, rng = Math.random) {
       items.push(makeEnchant(rng, ENCHANTS[i % ENCHANTS.length], reqLevel));
     } else {
       const slot = GEAR_SLOTS[(i + Math.floor(rng() * 3)) % GEAR_SLOTS.length];
-      const set = slot !== "weapon" && rng() < SHOP_EPIC_CHANCE ? epicSetForLevel(character.classId, reqLevel) : null; // rare epic set piece
+      const set = slot !== "weapon" && rng() < SHOP_EPIC_CHANCE ? epicSetForShop(character, rng) : null; // rare epic set piece
       const rarity = EPIC_ENABLED && rng() < 0.2 ? "epic" : "basic";
-      items.push(makeGear(rng, character.classId, slot, reqLevel, rarity, set));
+      const piece = makeGear(rng, character.classId, slot, reqLevel, rarity, set);
+      if (set) piece.price = niceRound((piece.price / 3) * SHOP_EPIC_PRICE); // shop epic set pieces are dear
+      items.push(piece);
     }
   }
   if (shopId === "magic") {
@@ -272,6 +278,7 @@ export function bonusesFromItems(items) {
   const total = { attack: 0, stamina: 0, critPct: 0, critDmgPct: 0, defensePct: 0 };
   for (const item of items) {
     for (const [key, value] of Object.entries(item.stats || {})) {
+      if (key === "armorPct" && item.slot === "weapon") continue; // old saves: weapons give no Armor %
       const k = key === "armorPct" ? "defensePct" : key;
       if (k in total) total[k] += value;
     }

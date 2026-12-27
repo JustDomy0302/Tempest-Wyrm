@@ -34,6 +34,11 @@ export const DUNGEONS = [
 DUNGEONS.forEach((d, i) => { d.unlock = 10 * (i + 1); });
 
 export const epicChance = (level) => (BOSS_LEVELS.includes(level) ? 100 : 50);
+// Dungeon enemies crit more than normal ones; it grows with the dungeon and the level, bosses (5, 10) get a bonus.
+export const enemyCrit = (index, level) => {
+  const boss = BOSS_LEVELS.includes(level);
+  return { critPct: Math.min(45, Math.round(5 + 2.5 * index + 1.2 * level + (boss ? 8 : 0))), critDmgPct: Math.min(180, Math.round(20 + 8 * index + 4 * level + (boss ? 20 : 0))) };
+};
 export const enemyLevel = (index, level) => DUNGEONS[index].unlock + level - 1;
 // x2 on top of the old curve: dungeon monsters have double health and double damage.
 export const enemyPower = (level) => 2 * (0.78 + 0.025 * (level - 1)) * (BOSS_LEVELS.includes(level) ? 1.06 : 1);
@@ -149,7 +154,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
         title: `${name(i)} ${s.level}/${MAX_LEVEL}`.toUpperCase(),
         areaId: d.area,
         bgUrl: `assets/ui/fight/bg_dg_${d.id}.webp`,
-        enemy: { ...base, level: enemyLevel(i, s.level), power: enemyPower(s.level) },
+        enemy: { ...base, level: enemyLevel(i, s.level), power: enemyPower(s.level), color: d.color, ...enemyCrit(i, s.level) },
         rewards: { xp: rw.xp, gold: rw.gold, loot: !!item, item }
       });
       show("dungeons");

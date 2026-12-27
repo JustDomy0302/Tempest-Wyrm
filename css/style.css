@@ -1074,3 +1074,6 @@ form .btn { margin-top: 14px; }
 
 /* fight (web): the centre column has a fixed width, so the rings do not slide outwards when the reward panel replaces the button */
 @media (min-width: 761px) { .fight { grid-template-columns: minmax(0, 1fr) min(23vw, 340px, 48dvh) minmax(0, 1fr); } }
+
+/* the hero picture in the fight ring is 25% smaller, standing on the bottom of the ring */
+#ring-a .rportrait img { transform: scale(0.75); transform-origin: 50% 100%; }
