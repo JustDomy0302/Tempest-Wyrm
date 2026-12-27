@@ -1,10 +1,10 @@
-import { t } from "./i18n.js?v=202612271049";
-import { getClass } from "./classes.js?v=202612271049";
-import { dungeonEnemyArt } from "./dungeon_enemies.js?v=202612271049";
-import { enemyFor } from "./fight.js?v=202612271049";
-import { addXp } from "./activities.js?v=202612271049";
-import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612271049";
-import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612271049";
+import { t } from "./i18n.js?v=202612271131";
+import { getClass } from "./classes.js?v=202612271131";
+import { dungeonEnemyArt } from "./dungeon_enemies.js?v=202612271131";
+import { enemyFor } from "./fight.js?v=202612271131";
+import { addXp } from "./activities.js?v=202612271131";
+import { xpPerStamina, goldPerStamina } from "./economy.js?v=202612271131";
+import { epicLoot, sellPrice, bagHasRoom, bagKind } from "./items.js?v=202612271131";
 
 // Dungeon map: 9 dungeons, climbed from the bottom (frozen gate) to the top (dragon keep).
 // Dungeon k (1..9) unlocks at character level 10*k and has MAX_LEVEL levels, each one a fight against ONE enemy.
