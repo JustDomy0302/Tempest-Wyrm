@@ -1,8 +1,8 @@
-import { t, setLanguage, applyStatic } from "./i18n.js?v=202612272230";
-import { LINKS } from "./config.js?v=202612272230";
+import { t, setLanguage, applyStatic } from "./i18n.js?v=202612272332";
+import { LINKS } from "./config.js?v=202612272332";
 
 // Settings screen: music/SFX volume, language, test mode. Saved per device (localStorage).
-// The audio engine does not exist yet; getSettings() is what it will read later.
+// js/audio.js reads getSettings() and listens for the "tw-volume" event.
 
 const KEY = "tw_settings";
 const DEFAULTS = { music: 80, sfx: 90, lang: "en", testMode: false };
@@ -81,6 +81,7 @@ function init(show) {
       state[key] = Number(event.target.value);
       paint();
       save();
+      window.dispatchEvent(new Event("tw-volume"));
     });
   }
 

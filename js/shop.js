@@ -1,7 +1,8 @@
 // Weapon Shop and Magic Shop: one screen, two tabs (Shop / Inventory), shared logic.
-import { isTestMode } from "./settings.js?v=202612272230";
-import { t } from "./i18n.js?v=202612272230";
-import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, rarityOf, sellPrice } from "./items.js?v=202612272230";
+import { isTestMode } from "./settings.js?v=202612272332";
+import { t } from "./i18n.js?v=202612272332";
+import { playSound } from "./audio.js?v=202612272332";
+import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, rarityOf, sellPrice } from "./items.js?v=202612272332";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -181,12 +182,14 @@ async function confirmAction() {
     ch.bag.push(...picked);
     shopState()[shopId].items = items.map((it) => (it && selected.has(it.uid) ? null : it)); // bought slots stay empty
     selected.clear();
+    if (picked.length) playSound("coin");
     toastFn(t("shop.bought", { n: picked.length }));
   } else {
     const picked = shopBag().filter((it) => selected.has(it.uid));
     ch.gold = (ch.gold || 0) + picked.reduce((sum, it) => sum + sellPrice(it), 0);
     ch.bag = (ch.bag || []).filter((it) => !selected.has(it.uid));
     selected.clear();
+    if (picked.length) playSound("coin");
     toastFn(t("shop.sold", { n: picked.length }));
   }
   paint();

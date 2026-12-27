@@ -1,13 +1,15 @@
 // Fight screen: plays a fight from js/combat.js as an animation (rings, HP bars, floating numbers,
 // projectiles), with SKIP, then the WIN / DEFEAT result and the REWARDS panel. The background is the
 // area the player travelled to.
-import { pickEnemy, pickFightClass, enemyImg } from "./enemies.js?v=202612272230";
-import { t } from "./i18n.js?v=202612272230";
-import { fight, fighterFromCharacter, makeEnemy } from "./combat.js?v=202612272230";
-import { getClass, CLASS_IDS } from "./classes.js?v=202612272230";
-import { computeStats } from "./stats.js?v=202612272230";
-import { portraitUrl, RACES } from "./races.js?v=202612272230";
-import { projectileFor } from "./items.js?v=202612272230";
+import { pickEnemy, pickFightClass, enemyImg } from "./enemies.js?v=202612272332";
+import { t } from "./i18n.js?v=202612272332";
+import { fight, fighterFromCharacter, makeEnemy } from "./combat.js?v=202612272332";
+import { getClass, CLASS_IDS } from "./classes.js?v=202612272332";
+import { computeStats } from "./stats.js?v=202612272332";
+import { portraitUrl, RACES } from "./races.js?v=202612272332";
+import { projectileFor } from "./items.js?v=202612272332";
+
+import { playSound } from "./audio.js?v=202612272332";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -175,6 +177,7 @@ async function play(opts) {
     wpnEl("a").style.opacity = 0; wpnEl("b").style.opacity = 0;
     const r = $("#fight-result"); r.hidden = false; r.classList.toggle("lose", !won);
     $("#fight-titlebar").hidden = true;
+    playSound(won ? "win" : "lose");
     $("#fight-result-text").textContent = t(won ? "fight.win" : "fight.lose");
     const rw = opts.rewards;
     const panel = $("#fight-rewards");
@@ -201,17 +204,20 @@ async function play(opts) {
       const side = e.side, ring = $(side === "a" ? "#ring-a" : "#ring-b"), other = side === "a" ? "b" : "a", otherRing = $(other === "a" ? "#ring-a" : "#ring-b");
       if (e.type === "dot") {
         floater(e.side, `-${e.dmg}`, "");
+        playSound("dot");
         setHp(e.side, e.hp, e.side === "a" ? me.maxHp : foe.maxHp);
       } else {
         const f = side === "a" ? me : foe;
+        playSound(f.classId === "warrior" ? "swing" : f.classId === "hunter" ? "bow" : "magic");
         if (f.classId === "warrior") await swing(side, false); else await shoot(side, f.classId, false);
         if (skipped) return;
-        if (e.type === "dodge") { anim(otherRing, "dodge"); floater(other, t("fight.dodge"), "dodge"); }
+        if (e.type === "dodge") { anim(otherRing, "dodge"); floater(other, t("fight.dodge"), "dodge"); playSound("dodge"); }
         else {
           anim(otherRing, "hit");
           impact(other, e.crit);
+          playSound(e.crit ? "crit" : "hit");
           floater(other, `-${nf.format(e.dmg)}`, e.crit ? "crit" : "");
-          if (e.heal) floater(side, `+${nf.format(e.heal)}`, "heal");
+          if (e.heal) { floater(side, `+${nf.format(e.heal)}`, "heal"); playSound("heal"); }
         }
         setHp("a", e.hpA, me.maxHp); setHp("b", e.hpB, foe.maxHp);
       }

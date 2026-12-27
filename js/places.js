@@ -1,13 +1,14 @@
 // Town Guard and Tavern & Quests screens.
-import { isTestMode } from "./settings.js?v=202612272230";
-import { t } from "./i18n.js?v=202612272230";
+import { isTestMode } from "./settings.js?v=202612272332";
+import { t } from "./i18n.js?v=202612272332";
 import {
   GUARD_POSTS, QUEST_AREAS, ensureQuestBoard, makeQuestBoard, MIN_HOURS, MAX_HOURS, STAMINA_MAX, STAMINA_REFILL_COST,
   guardRates, questRewards, questMinutes, cancelGuard, ensureActivityState, staminaNow, refillStamina,
   startGuard, startQuest, claimActivity, isFinished, timeLeft, formatDuration
-} from "./activities.js?v=202612272230";
-import { initFight, enemyFor } from "./fight.js?v=202612272230";
-import { lootItem } from "./items.js?v=202612272230";
+} from "./activities.js?v=202612272332";
+import { playSound } from "./audio.js?v=202612272332";
+import { initFight, enemyFor } from "./fight.js?v=202612272332";
+import { lootItem } from "./items.js?v=202612272332";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -159,6 +160,7 @@ async function onAction() {
     if (!result) return;
     await persist();
     const parts = [t("act.got", { xp: nf.format(result.xp), gold: nf.format(result.gold) })];
+    playSound(result.levels ? "levelup" : "coin");
     if (result.levels) parts.push(t("act.levelUp", { level: ch.level }));
     if (result.item) parts.push(t("act.loot", { name: result.item.name }));
     if (result.soldFor) parts.push(t("act.lootSold", { gold: nf.format(result.soldFor) }));
