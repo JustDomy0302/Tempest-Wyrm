@@ -32,6 +32,10 @@ export const DUNGEON_ENEMIES = {
   voidgate: [
     "Gatekeeper Golem", "Voidshroud Reaper", "Riftmane Beast", "Runering Lich", "Voidbound Warlord",
     "Cogvoid Automaton", "Rift Plague Doctor", "Shardwing Raven", "Riftscale Hydra", "Voidgate Devourer"
+  ],
+  stormcrown: [
+    "Stormrune Gargoyle", "Thunder Axe Reaper", "Tempest Drake", "Cloudcastle Titan", "Stormhorn Knight",
+    "Bastion Golem", "Belfry Lich King", "Thunder Serpent", "Stormcrown Warlord", "Tempest Wyrm"
   ]
 };
 export const dungeonEnemyArt = (dungeonId, level) => {
