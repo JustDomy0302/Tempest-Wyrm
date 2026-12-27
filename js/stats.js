@@ -14,7 +14,7 @@ export const RULES = {
 };
 
 // EXP needed to go from `level` to the next one: see js/economy.js.
-export { xpForLevel } from "./economy.js?v=202612271733";
+export { xpForLevel } from "./economy.js?v=202612272217";
 
 export const EMPTY_BONUSES = Object.freeze({
   attack: 0,
