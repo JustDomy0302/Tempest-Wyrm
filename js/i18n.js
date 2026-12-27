@@ -1,6 +1,6 @@
-import en from "./lang/en.js?v=202612271719";
+import en from "./lang/en.js?v=202612271722";
 
-// Registered languages. Add new ones here (e.g. import hu from "./lang/hu.js?v=202612271719").
+// Registered languages. Add new ones here (e.g. import hu from "./lang/hu.js?v=202612271722").
 const LANGS = { en };
 let current = "en";
 
