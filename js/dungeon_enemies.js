@@ -16,6 +16,10 @@ export const DUNGEON_ENEMIES = {
   venomfire: [
     "Cauldron Bonelord", "Runebound Lich King", "Antlered Bogbeast", "Caged Flame Warden", "Venomscale Wyrm",
     "Gearbound Colossus", "Masked Pyre Brute", "Stormfeather Harpy", "Ironjaw Reaver", "Venomfire Overlord"
+  ],
+  emberforge: [
+    "Furnace Warden", "Magmascale Drake", "Crane Reaver", "Cogwork Sentinel", "Cinderhorn Demon",
+    "Pyre Lich King", "Slagwing Gargoyle", "Cyclops Smelter", "Ashhide Minotaur", "Emberforge Overlord"
   ]
 };
 export const dungeonEnemyArt = (dungeonId, level) => {
