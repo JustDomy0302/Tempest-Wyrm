@@ -106,7 +106,8 @@ const SHOP_EPIC_CHANCE = 0.04;
 const SHOP_EPIC_PRICE = 6; // shop epics cost this many times the basic price (the dungeon drops of the same set are found, not bought)
 const EPIC_SETS = {
   warrior: [
-    { n: 1, name: "Stormfrost", slots: { helmet: "Stormfrost Crown Helm", shoulders: "Stormfrost Pauldrons", chestplate: "Stormfrost Cuirass", gloves: "Stormfrost Gauntlets", pants: "Stormfrost Greaves", boots: "Stormfrost Warboots", belt: "Stormfrost Chain Belt" } }
+    { n: 1, name: "Stormfrost", slots: { helmet: "Stormfrost Crown Helm", shoulders: "Stormfrost Pauldrons", chestplate: "Stormfrost Cuirass", gloves: "Stormfrost Gauntlets", pants: "Stormfrost Greaves", boots: "Stormfrost Warboots", belt: "Stormfrost Chain Belt" } },
+    { n: 2, name: "Wraithflame", slots: { helmet: "Wraithflame Horned Helm", shoulders: "Wraithflame Crystal Pauldron", chestplate: "Wraithflame Soulcage Cuirass", gloves: "Wraithflame Gauntlets", pants: "Wraithflame Greaves", boots: "Wraithflame Warboots", belt: "Wraithflame Ringed Belt" } }
   ]
 };
 export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
