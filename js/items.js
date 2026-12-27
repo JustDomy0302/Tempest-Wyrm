@@ -99,6 +99,20 @@ ARMOR_SETS.druid = [
   { n: 4, name: "Heartwood Stag", slots: { helmet: "Great Stag Oak Hood", shoulders: "Mossbark Tiered Pauldron", chestplate: "Acorn Medallion Tunic", gloves: "Carved Oakvine Gauntlet", pants: "Oakleaf Guard Trousers", boots: "Mossgrip Trail Boots", belt: "Antler Clasp Woven Belt" } }
 ];
 
+// Epic sets: 5 per class, one per pair of dungeons (the last one for dungeon 9). Art key = <class>_epic<n>_<slot>.
+// A set is only used once its art exists (add it to EPIC_SETS). Dungeons drop their own set, shops rarely sell it.
+export const EPIC_SET_DUNGEONS = [["frostgate", "rimespire"], ["mossgrave", "venomfire"], ["emberforge", "magmahold"], ["duskspire", "voidgate"], ["stormcrown"]];
+const EPIC_BANDS = { 1: [10, 29], 2: [30, 49], 3: [50, 69], 4: [70, 89], 5: [90, 100] };
+const SHOP_EPIC_CHANCE = 0.04;
+const EPIC_SETS = {
+  warrior: [
+    { n: 1, name: "Stormfrost", slots: { helmet: "Stormfrost Crown Helm", shoulders: "Stormfrost Pauldrons", chestplate: "Stormfrost Cuirass", gloves: "Stormfrost Gauntlets", pants: "Stormfrost Greaves", boots: "Stormfrost Warboots", belt: "Stormfrost Chain Belt" } }
+  ]
+};
+export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
+const epicSetFor = (classId, n) => (EPIC_SETS[classId] || []).find((s) => s.n === n) || null;
+const epicSetForLevel = (classId, reqLevel) => (EPIC_SETS[classId] || []).find((s) => reqLevel >= EPIC_BANDS[s.n][0] && reqLevel <= EPIC_BANDS[s.n][1]) || null;
+
 const SET_BANDS = { 1: [1, 20], 2: [10, 40], 3: [10, 40], 4: [40, 100] };
 function armorSet(classId, reqLevel, rng) {
   const sets = ARMOR_SETS[classId];
@@ -157,12 +171,13 @@ function weaponArt(rng, classId, tierIndex) {
   return pick(rng, fits.length ? fits : list);
 }
 
-function makeGear(rng, classId, slot, reqLevel, rarity) {
+function makeGear(rng, classId, slot, reqLevel, rarity, epicSet = null) {
   const tierIndex = Math.max(0, TIERS.indexOf(reqLevel));
   const art = slot === "weapon" && WEAPON_ART[classId] ? weaponArt(rng, classId, tierIndex) : null;
-  const epic = rarity === "epic" && !art; // art weapons are all basic for now
   if (art) rarity = "basic";
-  const armorArt = slot !== "weapon" ? armorSet(classId, reqLevel, rng) : null;
+  if (epicSet && slot !== "weapon") rarity = "epic";
+  const epic = rarity === "epic" && !art; // art weapons are all basic for now
+  const armorArt = slot === "weapon" ? null : epicSet ? { n: epicSet.n, set: epicSet, epicSet: true } : armorSet(classId, reqLevel, rng);
   const stats = {};
   let name;
   if (slot === "weapon") {
@@ -186,7 +201,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
     if (key === "armorPct") stats.armorPct = Math.max(1, Math.round((0.6 + lv * 0.1) * (epic ? 1.4 : 1)));
   }
   const prefix = art || armorArt ? "" : `${TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1]} `;
-  const suffix = epic ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
+  const suffix = epic && !(armorArt && armorArt.epicSet) ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
   const base = slot === "weapon" ? weaponPrice(reqLevel) : weaponPrice(reqLevel) * 0.64 * SLOT_WEIGHT[slot];
   const price = niceRound(base * (epic ? 3 : 1) * (1 + (Object.keys(stats).length - 1) * 0.15));
   return {
@@ -194,7 +209,8 @@ function makeGear(rng, classId, slot, reqLevel, rarity) {
     kind: "gear",
     id: `${classId}_${slot}`,
     name: `${prefix}${name}${suffix}`,
-    art: art ? art[1] : armorArt && armorArt.set.slots[slot] ? `${classId}_set${armorArt.n}_${slot}` : undefined,
+    art: art ? art[1] : armorArt && armorArt.set.slots[slot] ? `${classId}_${armorArt.epicSet ? "epic" : "set"}${armorArt.n}_${slot}` : undefined,
+    epicSet: armorArt && armorArt.epicSet ? armorArt.n : undefined,
     slot,
     classId,
     rarity,
@@ -233,8 +249,9 @@ export function generateStock(shopId, character, rng = Math.random) {
       items.push(makeEnchant(rng, ENCHANTS[i % ENCHANTS.length], reqLevel));
     } else {
       const slot = GEAR_SLOTS[(i + Math.floor(rng() * 3)) % GEAR_SLOTS.length];
+      const set = slot !== "weapon" && rng() < SHOP_EPIC_CHANCE ? epicSetForLevel(character.classId, reqLevel) : null; // rare epic set piece
       const rarity = EPIC_ENABLED && rng() < 0.2 ? "epic" : "basic";
-      items.push(makeGear(rng, character.classId, slot, reqLevel, rarity));
+      items.push(makeGear(rng, character.classId, slot, reqLevel, rarity, set));
     }
   }
   if (shopId === "magic") {
@@ -274,9 +291,18 @@ export function lootItem(character, rng = Math.random) {
 
 // A guaranteed epic piece for the dungeons (works even while epic drops elsewhere are switched off).
 // Armour slots only: the weapon pictures are all basic for now.
-export function epicLoot(character, rng = Math.random) {
+// With a dungeon id the piece comes from that dungeon's epic set (when its art exists), never repeating a slot
+// until all 7 were dropped (character.epicDrops[n] lists the slots already won).
+export function epicLoot(character, dungeonId, rng = Math.random) {
   const tiers = tiersForLevel(character.level);
   const reqLevel = tiers[tiers.length - 1] || 1;
   const slots = GEAR_SLOTS.filter((slot) => slot !== "weapon");
-  return makeGear(rng, character.classId, slots[Math.floor(rng() * slots.length)], reqLevel, "epic");
+  const set = epicSetFor(character.classId, epicSetOfDungeon(dungeonId));
+  let pool = slots;
+  if (set) {
+    const got = (character.epicDrops && character.epicDrops[set.n]) || [];
+    const fresh = slots.filter((slot) => !got.includes(slot));
+    if (fresh.length) pool = fresh;
+  }
+  return makeGear(rng, character.classId, pool[Math.floor(rng() * pool.length)], reqLevel, "epic", set);
 }

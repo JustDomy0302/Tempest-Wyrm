@@ -142,7 +142,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
     $("#dg-modal").hidden = true;
     try {
       const rw = dungeonRewards(enemyLevel(i, s.level), s.level);
-      const item = Math.random() * 100 < epicChance(s.level) ? epicLoot(ch) : null; // decided before the fight, so the preview is the real drop
+      const item = Math.random() * 100 < epicChance(s.level) ? epicLoot(ch, d.id) : null; // decided before the fight, so the preview is the real drop
       const base = dungeonEnemy(i, s.level);
       const { won } = await play({
         character: ch,
@@ -159,6 +159,7 @@ export function initDungeons({ show, play, onSave, onClose }) {
         const parts = [t("dg.won", { gold: nf.format(rw.gold), xp: nf.format(rw.xp) })];
         if (levels) parts.push(t("dg.levelUp", { level: ch.level }));
         if (item) {
+          if (item.epicSet) { ch.epicDrops = ch.epicDrops || {}; (ch.epicDrops[item.epicSet] ||= []).push(item.slot); }
           ch.bag = ch.bag || [];
           if (bagHasRoom(ch, bagKind(item))) { ch.bag.push(item); parts.push(t("dg.loot", { name: item.name })); }
           else { const gold = sellPrice(item); ch.gold += gold; parts.push(t("dg.lootSold", { gold: nf.format(gold) })); }
