@@ -1,10 +1,10 @@
-import { createAuth, errorKey } from "./auth.js?v=202612271713";
-import { createStorage } from "./storage.js?v=202612271713";
-import { CLASSES, getClass } from "./classes.js?v=202612271713";
-import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js?v=202612271713";
-import { initGame } from "./game.js?v=202612271713";
-import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js?v=202612271713";
-import { t, has, setLanguage, applyStatic } from "./i18n.js?v=202612271713";
+import { createAuth, errorKey } from "./auth.js?v=202612271716";
+import { createStorage } from "./storage.js?v=202612271716";
+import { CLASSES, getClass } from "./classes.js?v=202612271716";
+import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js?v=202612271716";
+import { initGame } from "./game.js?v=202612271716";
+import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js?v=202612271716";
+import { t, has, setLanguage, applyStatic } from "./i18n.js?v=202612271716";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 

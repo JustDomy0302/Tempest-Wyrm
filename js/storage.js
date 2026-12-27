@@ -1,4 +1,4 @@
-import { FIREBASE_BASE } from "./auth.js?v=202612271713";
+import { FIREBASE_BASE } from "./auth.js?v=202612271716";
 
 // Characters are stored per account, several per account.
 // Two backends: Firestore (live) and localStorage (demo).
