@@ -109,7 +109,8 @@ const EPIC_SETS = {
     { n: 1, name: "Stormfrost", slots: { helmet: "Stormfrost Crown Helm", shoulders: "Stormfrost Pauldrons", chestplate: "Stormfrost Cuirass", gloves: "Stormfrost Gauntlets", pants: "Stormfrost Greaves", boots: "Stormfrost Warboots", belt: "Stormfrost Chain Belt" } },
     { n: 2, name: "Wraithflame", slots: { helmet: "Wraithflame Horned Helm", shoulders: "Wraithflame Crystal Pauldron", chestplate: "Wraithflame Soulcage Cuirass", gloves: "Wraithflame Gauntlets", pants: "Wraithflame Greaves", boots: "Wraithflame Warboots", belt: "Wraithflame Ringed Belt" } },
     { n: 3, name: "Magmaforged", slots: { helmet: "Magmaforged Horned Helm", shoulders: "Magmaforged Crystal Pauldron", chestplate: "Magmaforged Furnace Cuirass", gloves: "Magmaforged Gauntlets", pants: "Magmaforged Greaves", boots: "Magmaforged Warboots", belt: "Magmaforged Rune Belt" } },
-    { n: 4, name: "Voidstorm", slots: { helmet: "Voidstorm Horned Helm", shoulders: "Voidstorm Crystal Pauldron", chestplate: "Voidstorm Rift Cuirass", gloves: "Voidstorm Gauntlets", pants: "Voidstorm Greaves", boots: "Voidstorm Warboots", belt: "Voidstorm Rune Belt" } }
+    { n: 4, name: "Voidstorm", slots: { helmet: "Voidstorm Horned Helm", shoulders: "Voidstorm Crystal Pauldron", chestplate: "Voidstorm Rift Cuirass", gloves: "Voidstorm Gauntlets", pants: "Voidstorm Greaves", boots: "Voidstorm Warboots", belt: "Voidstorm Rune Belt" } },
+    { n: 5, name: "Stormcrown", slots: { helmet: "Stormcrown Crystal Helm", shoulders: "Stormcrown Crystal Pauldron", chestplate: "Stormcrown Tempest Cuirass", gloves: "Stormcrown Gauntlets", pants: "Stormcrown Greaves", boots: "Stormcrown Warboots", belt: "Stormcrown Rune Belt" } }
   ]
 };
 export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
