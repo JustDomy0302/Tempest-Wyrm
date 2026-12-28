@@ -123,6 +123,9 @@ const EPIC_SETS = {
     { n: 1, name: "Frostbone", slots: { helmet: "Frostbone Cowl", shoulders: "Frostbone Skull Mantle", chestplate: "Frostbone Ribcage Robe", gloves: "Frostbone Boneclaw Gauntlets", pants: "Frostbone Legguards", boots: "Frostbone Spine Boots", belt: "Frostbone Bone Girdle" } },
     { n: 2, name: "Plaguebone", slots: { helmet: "Plaguebone Cowl", shoulders: "Plaguebone Skull Mantle", chestplate: "Plaguebone Ribcage Robe", gloves: "Plaguebone Boneclaw Gauntlets", pants: "Plaguebone Legguards", boots: "Plaguebone Spine Boots", belt: "Plaguebone Bone Girdle" } },
     { n: 3, name: "Emberbone", slots: { helmet: "Emberbone Cowl", shoulders: "Emberbone Skull Mantle", chestplate: "Emberbone Ribcage Robe", gloves: "Emberbone Boneclaw Gauntlets", pants: "Emberbone Legguards", boots: "Emberbone Spine Boots", belt: "Emberbone Bone Girdle" } }
+  ],
+  druid: [
+    { n: 3, name: "Emberwild", slots: { helmet: "Emberwild Antler Cowl", shoulders: "Emberwild Antler Mantle", chestplate: "Emberwild Barkplate", gloves: "Emberwild Claw Gauntlets", pants: "Emberwild Greaves", boots: "Emberwild Stag Boots", belt: "Emberwild Totem Belt" } }
   ]
 };
 export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
