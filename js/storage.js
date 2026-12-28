@@ -1,4 +1,4 @@
-import { FIREBASE_BASE } from "./auth.js?v=202612272332";
+import { FIREBASE_BASE } from "./auth.js?v=202612280646";
 
 // Characters are stored per account, several per account.
 // Two backends: Firestore (live) and localStorage (demo).
@@ -33,7 +33,8 @@ function createDemoStorage() {
 
 async function createFirestoreStorage(app) {
   const fs = await import(`${FIREBASE_BASE}/firebase-firestore.js`);
-  const db = fs.getFirestore(app);
+  // Items carry optional fields that can be undefined (art, epicSet); Firestore rejects those unless told to skip them.
+  const db = fs.initializeFirestore(app, { ignoreUndefinedProperties: true });
   return {
     async listCharacters(uid) {
       const snap = await fs.getDocs(fs.collection(db, "users", uid, "characters"));
