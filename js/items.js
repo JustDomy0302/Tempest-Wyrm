@@ -120,7 +120,8 @@ const EPIC_SETS = {
     { n: 5, name: "Stormfang", slots: { helmet: "Stormfang Antlered Hood", shoulders: "Stormfang Rune Mantle", chestplate: "Stormfang Stalker Vest", gloves: "Stormfang Shardclaw Gauntlets", pants: "Stormfang Runed Leggings", boots: "Stormfang Trackerboots", belt: "Stormfang Quiver Belt" } }
   ],
   necromancer: [
-    { n: 1, name: "Frostbone", slots: { helmet: "Frostbone Cowl", shoulders: "Frostbone Skull Mantle", chestplate: "Frostbone Ribcage Robe", gloves: "Frostbone Boneclaw Gauntlets", pants: "Frostbone Legguards", boots: "Frostbone Spine Boots", belt: "Frostbone Bone Girdle" } }
+    { n: 1, name: "Frostbone", slots: { helmet: "Frostbone Cowl", shoulders: "Frostbone Skull Mantle", chestplate: "Frostbone Ribcage Robe", gloves: "Frostbone Boneclaw Gauntlets", pants: "Frostbone Legguards", boots: "Frostbone Spine Boots", belt: "Frostbone Bone Girdle" } },
+    { n: 2, name: "Plaguebone", slots: { helmet: "Plaguebone Cowl", shoulders: "Plaguebone Skull Mantle", chestplate: "Plaguebone Ribcage Robe", gloves: "Plaguebone Boneclaw Gauntlets", pants: "Plaguebone Legguards", boots: "Plaguebone Spine Boots", belt: "Plaguebone Bone Girdle" } }
   ]
 };
 export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
