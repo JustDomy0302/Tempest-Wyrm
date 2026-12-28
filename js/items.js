@@ -116,7 +116,8 @@ const EPIC_SETS = {
     { n: 1, name: "Frostwild", slots: { helmet: "Frostwild Antlered Hood", shoulders: "Frostwild Rune Mantle", chestplate: "Frostwild Stalker Vest", gloves: "Frostwild Shardclaw Gauntlets", pants: "Frostwild Runed Leggings", boots: "Frostwild Trackerboots", belt: "Frostwild Quiver Belt" } },
     { n: 2, name: "Mossfang", slots: { helmet: "Mossfang Antlered Hood", shoulders: "Mossfang Rune Mantle", chestplate: "Mossfang Stalker Vest", gloves: "Mossfang Shardclaw Gauntlets", pants: "Mossfang Runed Leggings", boots: "Mossfang Trackerboots", belt: "Mossfang Quiver Belt" } },
     { n: 3, name: "Emberfang", slots: { helmet: "Emberfang Antlered Hood", shoulders: "Emberfang Rune Mantle", chestplate: "Emberfang Stalker Vest", gloves: "Emberfang Shardclaw Gauntlets", pants: "Emberfang Runed Leggings", boots: "Emberfang Trackerboots", belt: "Emberfang Quiver Belt" } },
-    { n: 4, name: "Voidfang", slots: { helmet: "Voidfang Antlered Hood", shoulders: "Voidfang Rune Mantle", chestplate: "Voidfang Stalker Vest", gloves: "Voidfang Shardclaw Gauntlets", pants: "Voidfang Runed Leggings", boots: "Voidfang Trackerboots", belt: "Voidfang Quiver Belt" } }
+    { n: 4, name: "Voidfang", slots: { helmet: "Voidfang Antlered Hood", shoulders: "Voidfang Rune Mantle", chestplate: "Voidfang Stalker Vest", gloves: "Voidfang Shardclaw Gauntlets", pants: "Voidfang Runed Leggings", boots: "Voidfang Trackerboots", belt: "Voidfang Quiver Belt" } },
+    { n: 5, name: "Stormfang", slots: { helmet: "Stormfang Antlered Hood", shoulders: "Stormfang Rune Mantle", chestplate: "Stormfang Stalker Vest", gloves: "Stormfang Shardclaw Gauntlets", pants: "Stormfang Runed Leggings", boots: "Stormfang Trackerboots", belt: "Stormfang Quiver Belt" } }
   ]
 };
 export const epicSetOfDungeon = (dungeonId) => EPIC_SET_DUNGEONS.findIndex((l) => l.includes(dungeonId)) + 1;
