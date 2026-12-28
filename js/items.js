@@ -123,7 +123,8 @@ const EPIC_SETS = {
     { n: 1, name: "Frostbone", slots: { helmet: "Frostbone Cowl", shoulders: "Frostbone Skull Mantle", chestplate: "Frostbone Ribcage Robe", gloves: "Frostbone Boneclaw Gauntlets", pants: "Frostbone Legguards", boots: "Frostbone Spine Boots", belt: "Frostbone Bone Girdle" } },
     { n: 2, name: "Plaguebone", slots: { helmet: "Plaguebone Cowl", shoulders: "Plaguebone Skull Mantle", chestplate: "Plaguebone Ribcage Robe", gloves: "Plaguebone Boneclaw Gauntlets", pants: "Plaguebone Legguards", boots: "Plaguebone Spine Boots", belt: "Plaguebone Bone Girdle" } },
     { n: 3, name: "Emberbone", slots: { helmet: "Emberbone Cowl", shoulders: "Emberbone Skull Mantle", chestplate: "Emberbone Ribcage Robe", gloves: "Emberbone Boneclaw Gauntlets", pants: "Emberbone Legguards", boots: "Emberbone Spine Boots", belt: "Emberbone Bone Girdle" } },
-    { n: 4, name: "Voidbone", slots: { helmet: "Voidbone Cowl", shoulders: "Voidbone Skull Mantle", chestplate: "Voidbone Ribcage Robe", gloves: "Voidbone Boneclaw Gauntlets", pants: "Voidbone Legguards", boots: "Voidbone Spine Boots", belt: "Voidbone Bone Girdle" } }
+    { n: 4, name: "Voidbone", slots: { helmet: "Voidbone Cowl", shoulders: "Voidbone Skull Mantle", chestplate: "Voidbone Ribcage Robe", gloves: "Voidbone Boneclaw Gauntlets", pants: "Voidbone Legguards", boots: "Voidbone Spine Boots", belt: "Voidbone Bone Girdle" } },
+    { n: 5, name: "Stormbone", slots: { helmet: "Stormbone Cowl", shoulders: "Stormbone Skull Mantle", chestplate: "Stormbone Ribcage Robe", gloves: "Stormbone Boneclaw Gauntlets", pants: "Stormbone Legguards", boots: "Stormbone Spine Boots", belt: "Stormbone Bone Girdle" } }
   ],
   druid: [
     { n: 3, name: "Emberwild", slots: { helmet: "Emberwild Antler Cowl", shoulders: "Emberwild Antler Mantle", chestplate: "Emberwild Barkplate", gloves: "Emberwild Claw Gauntlets", pants: "Emberwild Greaves", boots: "Emberwild Stag Boots", belt: "Emberwild Totem Belt" } }
