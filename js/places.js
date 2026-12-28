@@ -1,14 +1,14 @@
 // Town Guard and Tavern & Quests screens.
-import { isTestMode } from "./settings.js?v=202612282118";
-import { t } from "./i18n.js?v=202612282118";
+import { isTestMode } from "./settings.js?v=202612282127";
+import { t } from "./i18n.js?v=202612282127";
 import {
   GUARD_POSTS, QUEST_AREAS, ensureQuestBoard, makeQuestBoard, MIN_HOURS, MAX_HOURS, STAMINA_MAX, STAMINA_REFILL_COST,
   guardRates, questRewards, questMinutes, cancelGuard, ensureActivityState, staminaNow, refillStamina,
   startGuard, startQuest, claimActivity, isFinished, timeLeft, formatDuration
-} from "./activities.js?v=202612282118";
-import { playSound } from "./audio.js?v=202612282118";
-import { initFight, enemyFor } from "./fight.js?v=202612282118";
-import { lootItem } from "./items.js?v=202612282118";
+} from "./activities.js?v=202612282127";
+import { playSound } from "./audio.js?v=202612282127";
+import { initFight, enemyFor } from "./fight.js?v=202612282127";
+import { lootItem } from "./items.js?v=202612282127";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
