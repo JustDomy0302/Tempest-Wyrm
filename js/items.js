@@ -64,6 +64,8 @@ const WEAPON_ART = {
 };
 // Projectile picture (assets/projectiles/<key>.webp) a weapon shoots; weapons without a third entry use their class picture.
 export function projectileFor(artKey, classId) {
+  const epic = /^([a-z]+)_epic(\d)_weapon$/.exec(artKey || "");
+  if (epic) { const set = epicSetFor(epic[1], Number(epic[2])); if (set && set.projectile) return set.projectile; }
   for (const list of Object.values(WEAPON_ART)) { const w = list.find((x) => x[1] === artKey); if (w && w[2]) return w[2]; }
   return classId;
 }
@@ -113,11 +115,11 @@ const EPIC_SETS = {
     { n: 5, name: "Stormcrown", slots: { weapon: "Stormcrown Greatsword", helmet: "Stormcrown Crystal Helm", shoulders: "Stormcrown Crystal Pauldron", chestplate: "Stormcrown Tempest Cuirass", gloves: "Stormcrown Gauntlets", pants: "Stormcrown Greaves", boots: "Stormcrown Warboots", belt: "Stormcrown Rune Belt" } }
   ],
   hunter: [
-    { n: 1, name: "Frostwild", slots: { helmet: "Frostwild Antlered Hood", shoulders: "Frostwild Rune Mantle", chestplate: "Frostwild Stalker Vest", gloves: "Frostwild Shardclaw Gauntlets", pants: "Frostwild Runed Leggings", boots: "Frostwild Trackerboots", belt: "Frostwild Quiver Belt" } },
-    { n: 2, name: "Mossfang", slots: { helmet: "Mossfang Antlered Hood", shoulders: "Mossfang Rune Mantle", chestplate: "Mossfang Stalker Vest", gloves: "Mossfang Shardclaw Gauntlets", pants: "Mossfang Runed Leggings", boots: "Mossfang Trackerboots", belt: "Mossfang Quiver Belt" } },
-    { n: 3, name: "Emberfang", slots: { helmet: "Emberfang Antlered Hood", shoulders: "Emberfang Rune Mantle", chestplate: "Emberfang Stalker Vest", gloves: "Emberfang Shardclaw Gauntlets", pants: "Emberfang Runed Leggings", boots: "Emberfang Trackerboots", belt: "Emberfang Quiver Belt" } },
-    { n: 4, name: "Voidfang", slots: { helmet: "Voidfang Antlered Hood", shoulders: "Voidfang Rune Mantle", chestplate: "Voidfang Stalker Vest", gloves: "Voidfang Shardclaw Gauntlets", pants: "Voidfang Runed Leggings", boots: "Voidfang Trackerboots", belt: "Voidfang Quiver Belt" } },
-    { n: 5, name: "Stormfang", slots: { helmet: "Stormfang Antlered Hood", shoulders: "Stormfang Rune Mantle", chestplate: "Stormfang Stalker Vest", gloves: "Stormfang Shardclaw Gauntlets", pants: "Stormfang Runed Leggings", boots: "Stormfang Trackerboots", belt: "Stormfang Quiver Belt" } }
+    { n: 1, name: "Frostwild", projectile: "hunter_epic1", slots: { weapon: "Frostwild Bow", helmet: "Frostwild Antlered Hood", shoulders: "Frostwild Rune Mantle", chestplate: "Frostwild Stalker Vest", gloves: "Frostwild Shardclaw Gauntlets", pants: "Frostwild Runed Leggings", boots: "Frostwild Trackerboots", belt: "Frostwild Quiver Belt" } },
+    { n: 2, name: "Mossfang", projectile: "hunter_epic2", slots: { weapon: "Mossfang Bow", helmet: "Mossfang Antlered Hood", shoulders: "Mossfang Rune Mantle", chestplate: "Mossfang Stalker Vest", gloves: "Mossfang Shardclaw Gauntlets", pants: "Mossfang Runed Leggings", boots: "Mossfang Trackerboots", belt: "Mossfang Quiver Belt" } },
+    { n: 3, name: "Emberfang", projectile: "hunter_epic3", slots: { weapon: "Emberfang Bow", helmet: "Emberfang Antlered Hood", shoulders: "Emberfang Rune Mantle", chestplate: "Emberfang Stalker Vest", gloves: "Emberfang Shardclaw Gauntlets", pants: "Emberfang Runed Leggings", boots: "Emberfang Trackerboots", belt: "Emberfang Quiver Belt" } },
+    { n: 4, name: "Voidfang", projectile: "hunter_epic4", slots: { weapon: "Voidfang Bow", helmet: "Voidfang Antlered Hood", shoulders: "Voidfang Rune Mantle", chestplate: "Voidfang Stalker Vest", gloves: "Voidfang Shardclaw Gauntlets", pants: "Voidfang Runed Leggings", boots: "Voidfang Trackerboots", belt: "Voidfang Quiver Belt" } },
+    { n: 5, name: "Stormfang", projectile: "hunter_epic5", slots: { weapon: "Stormfang Bow", helmet: "Stormfang Antlered Hood", shoulders: "Stormfang Rune Mantle", chestplate: "Stormfang Stalker Vest", gloves: "Stormfang Shardclaw Gauntlets", pants: "Stormfang Runed Leggings", boots: "Stormfang Trackerboots", belt: "Stormfang Quiver Belt" } }
   ],
   necromancer: [
     { n: 1, name: "Frostbone", slots: { helmet: "Frostbone Cowl", shoulders: "Frostbone Skull Mantle", chestplate: "Frostbone Ribcage Robe", gloves: "Frostbone Boneclaw Gauntlets", pants: "Frostbone Legguards", boots: "Frostbone Spine Boots", belt: "Frostbone Bone Girdle" } },
