@@ -8,7 +8,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
 
 const SHOPS = {
-  weapon: { titleKey: "loc.weapon", scene: "assets/shops/weapon.webp", icon: "assets/ui/shop/icon_swords.webp" },
+  weapon: { titleKey: "loc.weapon", scene: "assets/shops/weapon.webp", icon: "" },
   magic: { titleKey: "loc.magic", scene: "assets/shops/magic.webp", icon: "" }
 };
 const STAT_LABEL = { attack: "stat.attack", stamina: "stat.stamina", damage: "stat.damage", hp: "stat.health", critPct: "stat.crit", critDmgPct: "stat.critDmg", armorPct: "stat.armor" };
