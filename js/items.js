@@ -106,11 +106,11 @@ const SHOP_EPIC_CHANCE = 0.04;
 const SHOP_EPIC_PRICE = 6; // shop epics cost this many times the basic price (the dungeon drops of the same set are found, not bought)
 const EPIC_SETS = {
   warrior: [
-    { n: 1, name: "Stormfrost", slots: { helmet: "Stormfrost Crown Helm", shoulders: "Stormfrost Pauldrons", chestplate: "Stormfrost Cuirass", gloves: "Stormfrost Gauntlets", pants: "Stormfrost Greaves", boots: "Stormfrost Warboots", belt: "Stormfrost Chain Belt" } },
-    { n: 2, name: "Wraithflame", slots: { helmet: "Wraithflame Horned Helm", shoulders: "Wraithflame Crystal Pauldron", chestplate: "Wraithflame Soulcage Cuirass", gloves: "Wraithflame Gauntlets", pants: "Wraithflame Greaves", boots: "Wraithflame Warboots", belt: "Wraithflame Ringed Belt" } },
-    { n: 3, name: "Magmaforged", slots: { helmet: "Magmaforged Horned Helm", shoulders: "Magmaforged Crystal Pauldron", chestplate: "Magmaforged Furnace Cuirass", gloves: "Magmaforged Gauntlets", pants: "Magmaforged Greaves", boots: "Magmaforged Warboots", belt: "Magmaforged Rune Belt" } },
-    { n: 4, name: "Voidstorm", slots: { helmet: "Voidstorm Horned Helm", shoulders: "Voidstorm Crystal Pauldron", chestplate: "Voidstorm Rift Cuirass", gloves: "Voidstorm Gauntlets", pants: "Voidstorm Greaves", boots: "Voidstorm Warboots", belt: "Voidstorm Rune Belt" } },
-    { n: 5, name: "Stormcrown", slots: { helmet: "Stormcrown Crystal Helm", shoulders: "Stormcrown Crystal Pauldron", chestplate: "Stormcrown Tempest Cuirass", gloves: "Stormcrown Gauntlets", pants: "Stormcrown Greaves", boots: "Stormcrown Warboots", belt: "Stormcrown Rune Belt" } }
+    { n: 1, name: "Stormfrost", slots: { weapon: "Stormfrost Greatsword", helmet: "Stormfrost Crown Helm", shoulders: "Stormfrost Pauldrons", chestplate: "Stormfrost Cuirass", gloves: "Stormfrost Gauntlets", pants: "Stormfrost Greaves", boots: "Stormfrost Warboots", belt: "Stormfrost Chain Belt" } },
+    { n: 2, name: "Wraithflame", slots: { weapon: "Wraithflame Greatsword", helmet: "Wraithflame Horned Helm", shoulders: "Wraithflame Crystal Pauldron", chestplate: "Wraithflame Soulcage Cuirass", gloves: "Wraithflame Gauntlets", pants: "Wraithflame Greaves", boots: "Wraithflame Warboots", belt: "Wraithflame Ringed Belt" } },
+    { n: 3, name: "Magmaforged", slots: { weapon: "Magmaforged Greatsword", helmet: "Magmaforged Horned Helm", shoulders: "Magmaforged Crystal Pauldron", chestplate: "Magmaforged Furnace Cuirass", gloves: "Magmaforged Gauntlets", pants: "Magmaforged Greaves", boots: "Magmaforged Warboots", belt: "Magmaforged Rune Belt" } },
+    { n: 4, name: "Voidstorm", slots: { weapon: "Voidstorm Greatsword", helmet: "Voidstorm Horned Helm", shoulders: "Voidstorm Crystal Pauldron", chestplate: "Voidstorm Rift Cuirass", gloves: "Voidstorm Gauntlets", pants: "Voidstorm Greaves", boots: "Voidstorm Warboots", belt: "Voidstorm Rune Belt" } },
+    { n: 5, name: "Stormcrown", slots: { weapon: "Stormcrown Greatsword", helmet: "Stormcrown Crystal Helm", shoulders: "Stormcrown Crystal Pauldron", chestplate: "Stormcrown Tempest Cuirass", gloves: "Stormcrown Gauntlets", pants: "Stormcrown Greaves", boots: "Stormcrown Warboots", belt: "Stormcrown Rune Belt" } }
   ],
   hunter: [
     { n: 1, name: "Frostwild", slots: { helmet: "Frostwild Antlered Hood", shoulders: "Frostwild Rune Mantle", chestplate: "Frostwild Stalker Vest", gloves: "Frostwild Shardclaw Gauntlets", pants: "Frostwild Runed Leggings", boots: "Frostwild Trackerboots", belt: "Frostwild Quiver Belt" } },
@@ -202,10 +202,11 @@ function weaponArt(rng, classId, tierIndex) {
 
 function makeGear(rng, classId, slot, reqLevel, rarity, epicSet = null) {
   const tierIndex = Math.max(0, TIERS.indexOf(reqLevel));
-  const art = slot === "weapon" && WEAPON_ART[classId] ? weaponArt(rng, classId, tierIndex) : null;
+  const setWeapon = slot === "weapon" && epicSet && epicSet.slots.weapon ? [epicSet.slots.weapon, `${classId}_epic${epicSet.n}_weapon`] : null;
+  const art = slot === "weapon" ? setWeapon || (WEAPON_ART[classId] ? weaponArt(rng, classId, tierIndex) : null) : null;
   if (art) rarity = "basic";
-  if (epicSet && slot !== "weapon") rarity = "epic";
-  const epic = rarity === "epic" && !art; // art weapons are all basic for now
+  if (setWeapon || (epicSet && slot !== "weapon")) rarity = "epic";
+  const epic = rarity === "epic" && (!art || !!setWeapon); // ordinary art weapons are all basic
   const armorArt = slot === "weapon" ? null : epicSet ? { n: epicSet.n, set: epicSet, epicSet: true } : armorSet(classId, reqLevel, rng);
   const stats = {};
   let name;
@@ -230,7 +231,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity, epicSet = null) {
     if (key === "armorPct") stats.armorPct = Math.max(1, Math.round((0.6 + lv * 0.1) * (epic ? 1.25 : 1)));
   }
   const prefix = art || armorArt ? "" : `${TIER_NAMES[tierIndex] || TIER_NAMES[TIER_NAMES.length - 1]} `;
-  const suffix = epic && !(armorArt && armorArt.epicSet) ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
+  const suffix = epic && !setWeapon && !(armorArt && armorArt.epicSet) ? ` ${pick(rng, EPIC_SUFFIX)}` : "";
   const base = slot === "weapon" ? weaponPrice(reqLevel) : weaponPrice(reqLevel) * 0.64 * SLOT_WEIGHT[slot];
   const price = niceRound(base * (epic ? 3 : 1) * (1 + (Object.keys(stats).length - 1) * 0.15));
   return {
@@ -239,7 +240,7 @@ function makeGear(rng, classId, slot, reqLevel, rarity, epicSet = null) {
     id: `${classId}_${slot}`,
     name: `${prefix}${name}${suffix}`,
     art: art ? art[1] : armorArt && armorArt.set.slots[slot] ? `${classId}_${armorArt.epicSet ? "epic" : "set"}${armorArt.n}_${slot}` : undefined,
-    epicSet: armorArt && armorArt.epicSet ? armorArt.n : undefined,
+    epicSet: setWeapon ? epicSet.n : armorArt && armorArt.epicSet ? armorArt.n : undefined,
     slot,
     classId,
     rarity,
@@ -278,7 +279,8 @@ export function generateStock(shopId, character, rng = Math.random) {
       items.push(makeEnchant(rng, ENCHANTS[i % ENCHANTS.length], reqLevel));
     } else {
       const slot = GEAR_SLOTS[(i + Math.floor(rng() * 3)) % GEAR_SLOTS.length];
-      const set = slot !== "weapon" && rng() < SHOP_EPIC_CHANCE ? epicSetForShop(character, rng) : null; // rare epic set piece
+      let set = rng() < SHOP_EPIC_CHANCE ? epicSetForShop(character, rng) : null; // rare epic set piece
+      if (set && slot === "weapon" && !set.slots.weapon) set = null; // no epic weapon art for this class yet
       const rarity = EPIC_ENABLED && rng() < 0.2 ? "epic" : "basic";
       const piece = makeGear(rng, character.classId, slot, reqLevel, rarity, set);
       if (set) piece.price = niceRound((piece.price / 3) * SHOP_EPIC_PRICE); // shop epic set pieces are dear
@@ -322,14 +324,14 @@ export function lootItem(character, rng = Math.random) {
 }
 
 // A guaranteed epic piece for the dungeons (works even while epic drops elsewhere are switched off).
-// Armour slots only: the weapon pictures are all basic for now.
+// The set's weapon is part of the pool when the class has one.
 // With a dungeon id the piece comes from that dungeon's epic set (when its art exists), never repeating a slot
-// until all 7 were dropped (character.epicDrops[n] lists the slots already won).
+// until every piece of the set was dropped (character.epicDrops[n] lists the slots already won).
 export function epicLoot(character, dungeonId, rng = Math.random) {
   const tiers = tiersForLevel(character.level);
   const reqLevel = tiers[tiers.length - 1] || 1;
-  const slots = GEAR_SLOTS.filter((slot) => slot !== "weapon");
   const set = epicSetFor(character.classId, epicSetOfDungeon(dungeonId));
+  const slots = GEAR_SLOTS.filter((slot) => slot !== "weapon" || (set && set.slots.weapon));
   let pool = slots;
   if (set) {
     const got = (character.epicDrops && character.epicDrops[set.n]) || [];
