@@ -683,7 +683,9 @@ form .btn { margin-top: 14px; }
    Everything is scoped to .gw-screen so other screens are untouched; the Tavern can reuse these classes. */
 .gw-screen { --s: 0.5; --cs: 0.2; }
 @media (max-width: 760px) { .gw-screen { --s: 0.3; --cs: 0.17; } }
-.gw-window { position: relative; padding: calc(190px * var(--s)) calc(50px * var(--s)) calc(50px * var(--s)); background: rgba(8, 16, 30, 0.9); }
+.gw-window { position: relative; padding: calc(190px * var(--s)) calc(50px * var(--s)) calc(50px * var(--s)); isolation: isolate; }
+/* dark fill stays inside the frame art (the picture has a transparent margin, mostly on top) */
+.gw-window::after { content: ""; position: absolute; inset: calc(105px * var(--s)) calc(30px * var(--s)) calc(28px * var(--s)); z-index: -1; background: rgba(8, 16, 30, 0.9); }
 .gw-window::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border: solid transparent; border-width: calc(270px * var(--s)) calc(175px * var(--s)) calc(195px * var(--s)) calc(175px * var(--s)); border-image: url("../assets/ui/gw/frame.webp") 270 175 195 175 / calc(270px * var(--s)) calc(175px * var(--s)) calc(195px * var(--s)) calc(175px * var(--s)) stretch; }
 .gw-title { position: absolute; z-index: 5; top: calc(40px * var(--s)); left: 50%; transform: translateX(-50%); height: calc(140px * var(--s)); margin: 0; display: grid; place-items: center; width: min(52%, 520px); font: 700 clamp(1rem, 2.4vw, 1.7rem) var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: #dbe8f7; text-shadow: 0 2px 4px #000; white-space: nowrap; }
 .gw-body { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 6px 4px 4px; }
@@ -1079,7 +1081,7 @@ form .btn { margin-top: 14px; }
 #ring-a .rportrait img { transform: scale(0.88); transform-origin: 50% 100%; }
 
 /* ---------- Arena ---------- */
-.ar-screen { position: fixed; inset: 0; z-index: 2; max-width: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; gap: 0; overflow: hidden auto; background: #050b16 url("../assets/ui/arena/bg_portrait.webp") center / cover no-repeat; }
+.ar-screen { position: fixed; inset: 0; z-index: 2; max-width: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; gap: 0; overflow: hidden auto; background: #050b16 var(--bg-img) center / cover no-repeat; }
 .ar-frame { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .ar-stage { position: relative; z-index: 2; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 0; box-sizing: border-box; --cw: min(70vw, 420px, calc((100dvh - 160px) / 3 * 900 / 711)); }
 .ar-title { margin: 0; line-height: 0; }
@@ -1108,7 +1110,6 @@ form .btn { margin-top: 14px; }
 .ar-close img { width: 100%; height: 100%; }
 .ar-screen .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: 90vw; text-align: center; z-index: 4; }
 @media (orientation: landscape) {
-  .ar-screen { background-image: url("../assets/ui/arena/bg_landscape.webp"); }
   .ar-frame { display: none; }
   .ar-stage { gap: 10px; --cw: min(27vw, 320px, calc((100dvh - 190px) * 600 / 855)); }
   .ar-title img { width: min(34vw, 340px, 40dvh); }

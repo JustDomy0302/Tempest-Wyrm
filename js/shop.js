@@ -41,7 +41,15 @@ function ensureStock() {
   const cur = state[shopId];
   if (!cur || cur.level !== ch.level || !Array.isArray(cur.items)) {
     state[shopId] = { level: ch.level, items: generateStock(shopId, ch) };
+  } else if (cur.items.some((it) => !it)) {
+    cur.items = restock(cur.items); // old saves: fill the slots that were left empty
   }
+}
+
+// Every empty (or just bought) slot gets a new item; the rest of the stock stays.
+function restock(items, gone = () => false) {
+  const fresh = generateStock(shopId, ch);
+  return items.map((it, i) => (!it || gone(it) ? fresh[i] : it));
 }
 
 const statText = (key, value) => {
@@ -180,7 +188,7 @@ async function confirmAction() {
     if (total > (ch.gold || 0)) return toastFn(t("shop.noGold"));
     ch.gold -= total;
     ch.bag.push(...picked);
-    shopState()[shopId].items = items.map((it) => (it && selected.has(it.uid) ? null : it)); // bought slots stay empty
+    shopState()[shopId].items = restock(items, (it) => selected.has(it.uid));
     selected.clear();
     if (picked.length) playSound("coin");
     toastFn(t("shop.bought", { n: picked.length }));

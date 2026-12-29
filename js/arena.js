@@ -119,11 +119,11 @@ export function initArena({ show, play, onSave, onClose }) {
       const a = ensureArena(ch), bot = a.bots[i];
       const paid = a.wins < ARENA_DAILY_WINS;
       const rw = paid ? arenaReward(ch.level || 1) : { xp: 0, gold: 0 };
-      const portrait = window.matchMedia("(orientation: portrait)").matches;
+      const portrait = window.matchMedia("(orientation: portrait)").matches; // same storm background as the menus
       const { won } = await play({
         character: ch,
         title: t("loc.arena").toUpperCase(),
-        bgUrl: `assets/ui/arena/bg_${portrait ? "portrait" : "landscape"}.webp`,
+        bgUrl: `assets/backgrounds/bg_storm_${portrait ? "portrait" : "landscape"}.webp`,
         enemy: { name: bot.name, img: portraitUrl(bot.classId, bot.raceId, bot.colorIdx), classId: bot.classId, level: bot.level, power: bot.power, weaponNo: bot.weaponNo },
         rewards: { xp: rw.xp, gold: rw.gold, loot: false }
       });
