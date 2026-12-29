@@ -38,12 +38,23 @@ export function makeBot(ch, rng = Math.random) {
   };
 }
 
+// A bot whose first name is not already on the board.
+export function newBot(ch, others, rng = Math.random) {
+  const first = (bot) => bot.name.split(" ")[0];
+  let bot = makeBot(ch, rng);
+  for (let n = 0; n < 20 && others.some((o) => first(o) === first(bot)); n++) bot = makeBot(ch, rng);
+  return bot;
+}
+
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
 export function ensureArena(ch, rng = Math.random) {
   const a = (ch.arena = ch.arena || {});
   if (a.day !== today()) { a.day = today(); a.wins = 0; }
-  if (!Array.isArray(a.bots) || a.bots.length !== ARENA_BOTS) a.bots = Array.from({ length: ARENA_BOTS }, () => makeBot(ch, rng));
+  if (!Array.isArray(a.bots) || a.bots.length !== ARENA_BOTS) {
+    a.bots = [];
+    for (let i = 0; i < ARENA_BOTS; i++) a.bots.push(newBot(ch, a.bots, rng));
+  }
   return a;
 }
 
@@ -138,7 +149,7 @@ export function initArena({ show, play, onSave, onClose }) {
           if (levels) message += ` · ${t("dg.levelUp", { level: ch.level })}`;
         } else message = t("arena.limit");
       }
-      a.bots[i] = makeBot(ch); // every fought opponent is replaced
+      a.bots[i] = newBot(ch, a.bots); // every fought opponent is replaced
       await save();
       paint();
       if (message) toast(message);
