@@ -1,8 +1,8 @@
-import { getClass } from "./classes.js?v=202612291018";
-import { getRace, clampColor } from "./races.js?v=202612291018";
-import { EMPTY_BONUSES } from "./stats.js?v=202612291018";
-import { makeStarterWeapon } from "./items.js?v=202612291018";
-import { START_GOLD, START_TEMPEST_COINS } from "./economy.js?v=202612291018";
+import { getClass } from "./classes.js?v=202612291057";
+import { getRace, clampColor } from "./races.js?v=202612291057";
+import { EMPTY_BONUSES } from "./stats.js?v=202612291057";
+import { makeStarterWeapon } from "./items.js?v=202612291057";
+import { START_GOLD, START_TEMPEST_COINS } from "./economy.js?v=202612291057";
 
 export const NAME_MIN = 3;
 export const NAME_MAX = 16;
