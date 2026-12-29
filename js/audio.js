@@ -1,5 +1,5 @@
 // All sounds are generated in code (Web Audio): no sound files. Volumes come from the Settings sliders.
-import { getSettings } from "./settings.js?v=202612291014";
+import { getSettings } from "./settings.js?v=202612291018";
 
 let ctx = null, sfxBus = null, musicBus = null, noiseBuf = null, musicTimer = 0;
 const level = (v) => (v / 100) ** 2; // the slider feels linear to the ear
