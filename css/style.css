@@ -24,17 +24,25 @@
 
 html, body { margin: 0; min-height: 100%; }
 body {
-  background: var(--navy) var(--bg-img) center / cover no-repeat fixed;
+  background: var(--navy);
   color: var(--ink);
   font-family: var(--font);
   line-height: 1.45;
   -webkit-tap-highlight-color: transparent;
 }
-body::before { /* slight darkening so text stays readable on any background */
+/* Background layer: as tall as the largest viewport (lvh) and slightly zoomed, so no phone shows a band at the top or bottom.
+   (background-attachment: fixed is unreliable on phones.) The radial gradient darkens the edges so text stays readable. */
+body::before {
   content: "";
   position: fixed;
-  inset: 0;
-  background: radial-gradient(ellipse at center, rgba(4, 10, 22, 0) 30%, rgba(4, 10, 22, 0.55) 100%);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(4, 10, 22, 0) 30%, rgba(4, 10, 22, 0.55) 100%), var(--bg-img) center / cover no-repeat;
+  transform: scale(1.08);
   pointer-events: none;
 }
 
@@ -1085,7 +1093,7 @@ form .btn { margin-top: 14px; }
 
 /* ---------- Arena ---------- */
 .ar-screen { position: fixed; inset: 0; z-index: 2; max-width: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; gap: 0; overflow: hidden auto; background: #050b16 var(--bg-img) center / cover no-repeat; }
-.ar-stage { position: relative; z-index: 2; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 0; box-sizing: border-box; --cw: min(84vw, 420px, calc((100dvh - 160px) / 3 * 900 / 711)); }
+.ar-stage { position: relative; z-index: 2; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: max(10px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom)); box-sizing: border-box; --cw: min(84vw, 420px, calc((100dvh - 160px) / 3 * 900 / 711)); }
 .ar-title { margin: 0; line-height: 0; }
 .ar-title img { width: min(52vw, 320px, 26dvh); height: auto; }
 .ar-refresh { display: flex; align-items: center; justify-content: center; gap: 6px; width: min(44vw, 210px); aspect-ratio: 3 / 1; max-height: 56px; margin: 0; padding: 0; border: 0; background: url("../assets/ui/arena/btn_refresh.webp") center / 100% 100% no-repeat; color: #e8f6ff; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; box-shadow: none; }
