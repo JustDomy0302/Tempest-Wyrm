@@ -8,6 +8,7 @@ import { initShop } from "./shop.js?v=202612291121";
 import { initPlaces } from "./places.js?v=202612291121";
 import { openSettings } from "./settings.js?v=202612291121";
 import { initDungeons } from "./dungeons.js?v=202612291121";
+import { initArena } from "./arena.js?v=202612291121";
 import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202612291121";
 import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202612291121";
 
@@ -437,6 +438,8 @@ export function initGame({ show, onMenu, onSave }) {
 
   const dungeons = initDungeons({ show, play: places.play, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
 
+  const arena = initArena({ show, play: places.play, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
+
   $("#loc-list").addEventListener("click", (event) => {
     const loc = event.target.closest(".loc");
     if (!loc) return;
@@ -444,6 +447,7 @@ export function initGame({ show, onMenu, onSave }) {
     else if (ch && loc.dataset.loc === "townguard") places.openGuard(ch);
     else if (ch && loc.dataset.loc === "tavern") places.openTavern(ch);
     else if (ch && loc.dataset.loc === "dungeons") dungeons.open(ch);
+    else if (ch && loc.dataset.loc === "arena") arena.open(ch);
     else toast(t("city.soon"));
   });
 

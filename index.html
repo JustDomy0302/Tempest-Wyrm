@@ -394,6 +394,18 @@
     </section>
 
     <!-- Dungeons (map) -->
+    <section id="screen-arena" class="screen ar-screen" hidden>
+      <img class="ar-frame" src="assets/ui/arena/frame.webp" alt="" loading="lazy">
+      <div class="ar-stage">
+        <h2 class="ar-title"><img src="assets/ui/arena/title.webp" alt="Arena" loading="lazy"></h2>
+        <button type="button" class="ar-refresh" id="ar-refresh"><span data-i18n="arena.refresh">Refresh</span><img src="assets/ui/icons/coin_tempest.webp" alt=""><b>10</b></button>
+        <p class="ar-daily"><span id="ar-daily"></span> · <img src="assets/ui/icons/coin_tempest.webp" alt=""><span id="ar-tc"></span></p>
+        <div class="ar-cards" id="ar-cards"></div>
+      </div>
+      <button type="button" class="ar-close" id="ar-close" data-i18n-label="set.close"><img src="assets/ui/arena/close.webp" alt=""></button>
+      <p id="ar-toast" class="toast" role="status" hidden></p>
+    </section>
+
     <section id="screen-dungeons" class="screen dg-screen" hidden>
       <div class="dg-map" id="dg-map"></div>
       <button type="button" class="dg-close" id="dg-close" data-i18n-label="set.close"><img src="assets/ui/settings/close.webp" alt=""></button>
