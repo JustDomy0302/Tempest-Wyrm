@@ -1,11 +1,11 @@
 // Arena: three bot opponents near the player's level. Win = gold + XP (limited per day), losing costs nothing.
-import { t } from "./i18n.js?v=202612300911";
-import { getClass, CLASS_IDS } from "./classes.js?v=202612300911";
-import { portraitUrl, RACE_IDS, COLOR_COUNT } from "./races.js?v=202612300911";
-import { buildFighter, fighterFromCharacter, makeEnemy } from "./combat.js?v=202612300911";
-import { computeStats } from "./stats.js?v=202612300911";
-import { addXp } from "./activities.js?v=202612300911";
-import { MAX_LEVEL, xpPerStamina, goldPerStamina } from "./economy.js?v=202612300911";
+import { t } from "./i18n.js?v=202612300923";
+import { getClass, CLASS_IDS } from "./classes.js?v=202612300923";
+import { portraitUrl, RACE_IDS, COLOR_COUNT } from "./races.js?v=202612300923";
+import { buildFighter, fighterFromCharacter, makeEnemy } from "./combat.js?v=202612300923";
+import { computeStats } from "./stats.js?v=202612300923";
+import { addXp } from "./activities.js?v=202612300923";
+import { MAX_LEVEL, xpPerStamina, goldPerStamina } from "./economy.js?v=202612300923";
 
 export const ARENA_BOTS = 3;
 export const ARENA_DAILY_WINS = 10; // rewarded wins per day
