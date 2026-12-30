@@ -108,7 +108,7 @@ function slotEl(item, { priced }) {
   if (priced) {
     const price = document.createElement("span");
     price.className = "price";
-    price.innerHTML = '<img src="assets/ui/icons/coin_gold.webp" alt=""><b></b>';
+    price.innerHTML = "<b></b>"; // no coin icon: the yellow number is the gold price, and long prices fit
     $("b", price).textContent = nf.format(item.price);
     if (item.price > (ch.gold || 0)) price.classList.add("poor");
     el.append(price);
