@@ -2,6 +2,7 @@
 import { isTestMode } from "./settings.js?v=202612300923";
 import { t } from "./i18n.js?v=202612300923";
 import { playSound } from "./audio.js?v=202612300923";
+import { upgradedName, refundMaterials } from "./upgrade.js?v=202612300923";
 import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, rarityOf, sellPrice } from "./items.js?v=202612300923";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -65,7 +66,7 @@ function showTip(item, anchor) {
     : t("shop.priceLine", { gold: nf.format(item.price) });
   tip.className = `shop-tip ${rarityOf(item)}`;
   tip.innerHTML = `<strong></strong><ul>${lines}</ul><p class="req"></p><p class="cost"><img src="assets/ui/icons/coin_gold.webp" alt=""><span></span></p>`;
-  $("strong", tip).textContent = item.name;
+  $("strong", tip).textContent = upgradedName(item);
   $(".req", tip).textContent = t("shop.reqLevel", { level: item.reqLevel });
   $(".req", tip).classList.toggle("bad", item.reqLevel > ch.level);
   $(".cost span", tip).textContent = price;
@@ -195,6 +196,7 @@ async function confirmAction() {
   } else {
     const picked = shopBag().filter((it) => selected.has(it.uid));
     ch.gold = (ch.gold || 0) + picked.reduce((sum, it) => sum + sellPrice(it), 0);
+    picked.forEach((it) => refundMaterials(ch, it));
     ch.bag = (ch.bag || []).filter((it) => !selected.has(it.uid));
     selected.clear();
     if (picked.length) playSound("coin");

@@ -8,6 +8,8 @@ import { initShop } from "./shop.js?v=202612300923";
 import { initPlaces } from "./places.js?v=202612300923";
 import { openSettings } from "./settings.js?v=202612300923";
 import { initDungeons } from "./dungeons.js?v=202612300923";
+import { initSmith } from "./smith.js?v=202612300923";
+import { upgradedName, upgradeLevel } from "./upgrade.js?v=202612300923";
 import { initArena } from "./arena.js?v=202612300923";
 import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202612300923";
 import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202612300923";
@@ -321,11 +323,17 @@ function paintDetail() {
   box.append(closeButton(() => { sel = null; paintSlots(); buildBag(); paintDetail(); }));
   const title = document.createElement("strong");
   title.className = `name ${rarityOf(item)}`;
-  title.textContent = item.name;
+  title.textContent = upgradedName(item);
   const list = document.createElement("ul");
   for (const [key, value] of Object.entries(item.stats || {})) {
     const li = document.createElement("li");
     li.textContent = statLine(key, value);
+    list.append(li);
+  }
+  if (upgradeLevel(item)) {
+    const li = document.createElement("li");
+    li.className = "ench";
+    li.textContent = t("smith.bonus", { line: Object.entries(item.upgrade.stats).map(([k, v]) => statLine(k, v)).join(", ") });
     list.append(li);
   }
   if (item.enchant) {
@@ -440,6 +448,8 @@ export function initGame({ show, onMenu, onSave }) {
 
   const arena = initArena({ show, play: places.play, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
 
+  const smith = initSmith({ show, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
+
   $("#loc-list").addEventListener("click", (event) => {
     const loc = event.target.closest(".loc");
     if (!loc) return;
@@ -448,6 +458,7 @@ export function initGame({ show, onMenu, onSave }) {
     else if (ch && loc.dataset.loc === "tavern") places.openTavern(ch);
     else if (ch && loc.dataset.loc === "dungeons") dungeons.open(ch);
     else if (ch && loc.dataset.loc === "arena") arena.open(ch);
+    else if (ch && loc.dataset.loc === "blacksmith") smith.open(ch);
     else toast(t("city.soon"));
   });
 

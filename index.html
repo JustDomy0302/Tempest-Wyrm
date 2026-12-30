@@ -408,6 +408,34 @@
       <p id="ar-toast" class="toast" role="status" hidden></p>
     </section>
 
+    <section id="screen-blacksmith" class="screen sm-screen" hidden>
+      <div class="sm-stage" id="sm-stage">
+        <h2 class="sm-title"><img src="assets/ui/smith/title.webp" alt="Blacksmith" loading="lazy"></h2>
+        <div class="sm-forge">
+          <h3 class="sm-name" id="sm-name"></h3>
+          <div class="sm-anvil">
+            <img class="sm-anvil-img" src="assets/ui/smith/anvil.webp" alt="" loading="lazy">
+            <img class="sm-item" id="sm-item" alt="" hidden>
+          </div>
+        </div>
+        <div class="sm-equip">
+          <h3 class="sm-plate" data-i18n="smith.equipment"></h3>
+          <div class="sm-slots" id="sm-slots"></div>
+        </div>
+        <div class="sm-upgrade">
+          <h3 class="sm-plate" data-i18n="smith.upgradeTitle"></h3>
+          <p class="sm-small" data-i18n="smith.progress"></p>
+          <p class="sm-level" id="sm-level"></p>
+          <p class="sm-small" data-i18n="smith.choose"></p>
+          <div class="sm-stats" id="sm-stats"></div>
+          <p class="sm-costline"><span data-i18n="smith.cost"></span> <b id="sm-cost"></b><span class="sm-have"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b id="sm-gold"></b></span></p>
+          <button type="button" class="sm-go" id="sm-upgrade" data-i18n="smith.upgrade"></button>
+        </div>
+      </div>
+      <button type="button" class="ar-close" id="sm-close" data-i18n-label="set.close"><img src="assets/ui/arena/close.webp" alt=""></button>
+      <p id="sm-toast" class="toast" role="status" hidden></p>
+    </section>
+
     <section id="screen-dungeons" class="screen dg-screen" hidden>
       <div class="dg-map" id="dg-map"></div>
       <button type="button" class="dg-close" id="dg-close" data-i18n-label="set.close"><img src="assets/ui/settings/close.webp" alt=""></button>

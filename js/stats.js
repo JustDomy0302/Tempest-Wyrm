@@ -28,12 +28,12 @@ export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-// Adds up the stats of equipped gear and of the enchant on each piece.
+// Adds up the stats of equipped gear, with the enchant and the blacksmith upgrade of each piece.
 export function gearBonuses(character) {
   const total = { ...EMPTY_BONUSES };
   for (const item of Object.values(character.equipped || {})) {
     if (!item) continue;
-    for (const part of [item.stats, item.enchant && item.enchant.stats]) {
+    for (const part of [item.stats, item.enchant && item.enchant.stats, item.upgrade && item.upgrade.stats]) {
       for (const [key, value] of Object.entries(part || {})) {
         const k = key === "armorPct" ? "defensePct" : key;
         if (k in total) total[k] += value; // unknown (old save) keys are ignored
