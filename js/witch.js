@@ -1,8 +1,8 @@
 // Witch screen: Scroll Fusion and Brew Blessing.
-import { t } from "./i18n.js?v=202612302330";
-import { playSound } from "./audio.js?v=202612302330";
-import { FUSE_COUNT, POTIONS, potionById, activePotions, potionCost, brewProblem, brew, fuse, fuseKey, scrollValue, fusedValue } from "./witch_rules.js?v=202612302330";
-import { BAG_SIZE } from "./items.js?v=202612302330";
+import { t } from "./i18n.js?v=202612302347";
+import { playSound } from "./audio.js?v=202612302347";
+import { FUSE_COUNT, POTIONS, potionById, activePotions, potionCost, brewProblem, brew, fuse, fuseKey, scrollValue, fusedValue } from "./witch_rules.js?v=202612302347";
+import { BAG_SIZE } from "./items.js?v=202612302347";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -123,6 +123,8 @@ export function initWitch({ show, onSave, onClose }) {
     $("#wt-potions").replaceChildren(...tiles);
     const def = potionById(potion);
     $("#wt-vial").src = `assets/ui/witch/${def.icon}.webp`;
+    $("#wt-fruit").src = `assets/ui/witch/fruit_${def.fruit}.webp`;
+    $("#wt-fruit-name").textContent = t(`witch.fruit.${def.fruit}`);
     $("#wt-vial-name").textContent = t(`witch.potion.${potion}`);
     $("#wt-effect").replaceChildren(node("b", "", potionLine(def)), node("span", "", ` · ${t("witch.days")}`));
     const cost = potionCost(ch.level);

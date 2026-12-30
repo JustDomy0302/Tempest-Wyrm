@@ -1,5 +1,5 @@
 // Witch rules: scroll fusion (3 identical scrolls -> 1 stronger) and potions. Pure logic, no UI.
-import { goldPerStamina, niceRound } from "./economy.js?v=202612302330";
+import { goldPerStamina, niceRound } from "./economy.js?v=202612302347";
 
 export const FUSE_COUNT = 3;
 export const FUSE_BONUS = 1.35; // value of the fused scroll compared with one of the three
@@ -9,10 +9,10 @@ export const MAX_POTIONS = 2;
 const DAY = 86400000;
 // hpPct / dmgPct multiply the final value, critPct / critDmgPct are added points
 export const POTIONS = [
-  { id: "hp", stat: "hpPct", value: 10, icon: "pot_hp" },
-  { id: "dmg", stat: "dmgPct", value: 10, icon: "pot_dmg" },
-  { id: "crit", stat: "critPct", value: 5, icon: "pot_crit" },
-  { id: "critdmg", stat: "critDmgPct", value: 20, icon: "pot_critdmg" }
+  { id: "hp", stat: "hpPct", value: 10, icon: "potion_hp", fruit: "red" },
+  { id: "dmg", stat: "dmgPct", value: 10, icon: "potion_dmg", fruit: "blue" },
+  { id: "crit", stat: "critPct", value: 5, icon: "potion_crit", fruit: "green" },
+  { id: "critdmg", stat: "critDmgPct", value: 20, icon: "potion_critdmg", fruit: "purple" }
 ];
 export const potionById = (id) => POTIONS.find((p) => p.id === id);
 

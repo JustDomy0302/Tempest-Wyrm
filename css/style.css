@@ -1248,12 +1248,15 @@ form .btn { margin-top: 14px; }
 .wt-go:disabled { filter: grayscale(0.9) brightness(0.7); cursor: default; }
 .wt-cauldron { position: relative; width: 320px; padding-bottom: 36px; margin-top: -24px; }
 .wt-cauldron > img { display: block; width: 100%; height: auto; }
+.wt-fruit { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.wt-fruit img { width: 70px; height: 70px; object-fit: contain; animation: sm-float 3.2s ease-in-out infinite; }
+.wt-fruit span { white-space: nowrap; font: 700 0.66rem var(--font); text-transform: uppercase; color: #dbe8f7; text-shadow: 0 1px 3px #000, 0 0 3px #000; }
 .wt-cauldron .wt-slot.vial { left: 50%; bottom: 0; width: 82px; height: 82px; transform: translateX(-50%); }
 .wt-potions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
 .wt-potion { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 0; min-height: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
 .wt-box { width: 68px; height: 68px; display: grid; place-items: center; background: url("../assets/ui/smith/slot.webp") center / 100% 100% no-repeat; }
 .wt-potion.on .wt-box { background-image: url("../assets/ui/smith/slot_sel.webp"); transform: scale(1.06); }
-.wt-box img { width: 76%; height: 76%; object-fit: cover; border-radius: 4px; }
+.wt-box img { width: 82%; height: 82%; object-fit: contain; }
 .wt-label { font: 700 0.66rem var(--font); text-transform: uppercase; color: #dbe8f7; }
 .wt-potion small { min-height: 1.1em; font: 700 0.64rem var(--font); color: #7fe6ff; }
 .wt-effect { width: 340px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 0.95rem var(--font); text-transform: uppercase; color: #e9f3ff; background: url("../assets/ui/witch/bar.webp") center / 100% 100% no-repeat; }
@@ -1280,6 +1283,9 @@ form .btn { margin-top: 14px; }
 .wt-screen[data-layout="landscape"] .wt-cell b { font-size: 0.8rem; }
 .wt-screen[data-layout="landscape"] .wt-cauldron { width: 470px; margin-top: -40px; }
 .wt-screen[data-layout="landscape"] .wt-box { width: 92px; height: 92px; }
+.wt-screen[data-layout="landscape"] .wt-cauldron .wt-fruit { top: 20px; }
+.wt-screen[data-layout="landscape"] .wt-fruit img { width: 100px; height: 100px; }
+.wt-screen[data-layout="landscape"] .wt-fruit span { font-size: 0.85rem; }
 .wt-screen[data-layout="landscape"] .wt-label { font-size: 0.8rem; }
 .wt-screen[data-layout="landscape"] .wt-effect { width: 440px; height: 72px; font-size: 1.15rem; }
 /* running potions in the town and on the character screen */
