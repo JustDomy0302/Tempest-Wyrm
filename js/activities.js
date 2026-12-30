@@ -18,8 +18,8 @@ const atLeast1 = (n) => Math.max(1, Math.round(n));
 // Guard posts: rewards per hour. An hour is worth a few "stamina equivalents" of XP and gold (regeneration
 // alone gives 15 stamina an hour, so standing guard stays a side income).
 export const GUARD_POSTS = [
-  { id: "golden", name: "Golden Vault Spire", art: "assets/places/guard_golden.webp", xpEq: 1.5, goldEq: 8 },
-  { id: "storm", name: "Storm Rune Bastion", art: "assets/places/guard_storm.webp", xpEq: 6, goldEq: 2 }
+  { id: "golden", name: "Golden Vault Spire", art: "assets/places/guard_golden.webp", xpEq: 2.25, goldEq: 16 },
+  { id: "storm", name: "Storm Rune Bastion", art: "assets/places/guard_storm.webp", xpEq: 9, goldEq: 4 }
 ];
 
 export function guardRates(post, level) {
