@@ -1095,10 +1095,13 @@ form .btn { margin-top: 14px; }
 .ar-stage { position: relative; z-index: 2; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: max(10px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom)); box-sizing: border-box; --cw: min(84vw, 420px, calc((100dvh - 160px) / 3 * 900 / 711)); }
 .ar-title { margin: 0; line-height: 0; }
 .ar-title img { width: min(52vw, 320px, 26dvh); height: auto; }
-.ar-refresh { display: flex; align-items: center; justify-content: center; gap: 6px; width: min(44vw, 210px); aspect-ratio: 3 / 1; max-height: 56px; margin: 0; padding: 0; border: 0; background: url("../assets/ui/arena/btn_refresh.webp") center / 100% 100% no-repeat; color: #e8f6ff; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; box-shadow: none; }
-.ar-refresh img { width: 20px; height: 20px; }
-.ar-daily { margin: 0; display: flex; align-items: center; gap: 4px; font-size: 0.72rem; color: #cfe8ff; text-shadow: 0 1px 3px #000; }
-.ar-daily img { width: 14px; height: 14px; }
+.ar-divider { width: min(56vw, 340px, 28dvh); height: auto; margin-top: -4px; }
+.ar-bar { display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 94vw; }
+.ar-refresh { flex: none; display: flex; align-items: center; justify-content: center; gap: 5px; width: 130px; height: 40px; margin: 0; padding: 0; min-height: 0; border: 0; background: url("../assets/ui/arena/btn_refresh.webp") center / 100% 100% no-repeat; color: #e8f6ff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; box-shadow: none; }
+.ar-refresh img { width: 16px; height: 16px; }
+/* one line when there is room, otherwise "Rewarded Wins" / "Today: n/10" */
+.ar-daily { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.35em; font-size: 0.82rem; font-weight: 700; line-height: 1.25; text-align: center; color: #cfe8ff; text-shadow: 0 1px 3px #000; }
+.ar-daily span { white-space: nowrap; }
 .ar-cards { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ar-card { position: relative; width: var(--cw); aspect-ratio: 900 / 711; container-type: inline-size; text-align: center; }
 .ar-in { position: absolute; inset: 0; background: url("../assets/ui/arena/card_wide.webp") center / 100% 100% no-repeat; }
@@ -1121,13 +1124,13 @@ form .btn { margin-top: 14px; }
 @media (orientation: landscape) {
     .ar-stage { gap: 10px; --cw: min(27vw, 320px, calc((100dvh - 190px) * 600 / 855)); }
   .ar-title img { width: min(34vw, 340px, 40dvh); }
-  .ar-refresh { width: min(30vw, 210px); max-height: 48px; }
+  .ar-divider { width: min(32vw, 360px, 40dvh); }
   .ar-cards { flex-direction: row; gap: 3vw; }
   .ar-card { aspect-ratio: 600 / 855; }
   .ar-in { background: url("../assets/ui/arena/card_tall.webp") center / 100% 100% no-repeat; }
   .ar-in::before { content: ""; position: absolute; inset: 6% 9%; z-index: -1; background: linear-gradient(#111c2c, #0a111d); }
   .ar-ring { left: 21%; top: 8%; width: 58%; }
-  .ar-name { top: 51%; left: 12%; right: 12%; font-size: 7.4cqw; }
+  .ar-name { top: 51%; left: 10%; right: 10%; font-size: 6.6cqw; }
   .ar-sub { top: 57.5%; font-size: 5cqw; }
   .ar-stats { top: 64%; left: 15%; right: 15%; grid-template-columns: 1fr; font-size: 5.4cqw; row-gap: 0; }
   .ar-stat img { width: 6cqw; height: 6cqw; }

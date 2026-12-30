@@ -116,7 +116,6 @@ export function initArena({ show, play, onSave, onClose }) {
     const a = ensureArena(ch);
     $("#ar-cards").replaceChildren(...a.bots.map(card));
     $("#ar-daily").textContent = t("arena.daily", { n: a.wins, max: ARENA_DAILY_WINS });
-    $("#ar-tc").textContent = nf.format(ch.tempestCoins || 0);
   }
 
   async function save() {
