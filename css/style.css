@@ -1200,3 +1200,6 @@ form .btn { margin-top: 14px; }
 .sm-screen[data-layout="landscape"] .sm-upgrade { grid-column: 3; grid-row: 2; gap: 8px; padding-bottom: 8px; }
 .sm-screen[data-layout="landscape"] .sm-row { height: 46px; font-size: 0.9rem; padding-left: 52px; }
 .sm-screen[data-layout="landscape"] .sm-level { font-size: 1.9rem; }
+
+/* Weapon and Magic Shop: flat plate behind the balance and the inactive tab */
+#screen-shop .shop-money, #screen-shop .shop-tab:not(.active) { background: url("../assets/ui/shop/plate_flat.webp") center / 100% 100% no-repeat; }
