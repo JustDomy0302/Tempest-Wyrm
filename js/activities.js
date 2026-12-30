@@ -52,6 +52,7 @@ export const QUEST_AREAS = [
   { area: "crystals", name: "Amethyst Obelisks", art: "assets/places/q_crystals.webp" }
 ];
 export const BOARD_SIZE = 2;
+const QUEST_XP_BONUS = 1.25;
 
 export const questMinutes = (quest) => quest.minutes;
 
@@ -75,7 +76,7 @@ export function ensureQuestBoard(ch) {
 }
 
 export function questRewards(quest, level) {
-  return { xp: atLeast1(quest.cost * xpPerStamina(level) * quest.xpMul), gold: atLeast1(quest.cost * goldPerStamina(level) * quest.goldMul) };
+  return { xp: atLeast1(quest.cost * xpPerStamina(level) * quest.xpMul * QUEST_XP_BONUS), gold: atLeast1(quest.cost * goldPerStamina(level) * quest.goldMul) };
 }
 
 export function ensureActivityState(ch, now = Date.now()) {

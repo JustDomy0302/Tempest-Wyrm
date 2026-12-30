@@ -2,7 +2,7 @@ import { getClass } from "./classes.js?v=202612292205";
 import { getRace, clampColor } from "./races.js?v=202612292205";
 import { EMPTY_BONUSES } from "./stats.js?v=202612292205";
 import { makeStarterWeapon } from "./items.js?v=202612292205";
-import { START_GOLD, START_TEMPEST_COINS } from "./economy.js?v=202612292205";
+import { GOLD_VERSION, START_GOLD, START_TEMPEST_COINS } from "./economy.js?v=202612292205";
 
 export const NAME_MIN = 3;
 export const NAME_MAX = 16;
@@ -42,6 +42,7 @@ export function createCharacter(rawName, raceId, classId, colorIdx = 0) {
     endurance: cls.start.endurance,
     unspentPoints: 0,
     gold: START_GOLD,
+    goldV: GOLD_VERSION,
     tempestCoins: START_TEMPEST_COINS,
     bag: [],
     equipped: { weapon: makeStarterWeapon(cls.id) },

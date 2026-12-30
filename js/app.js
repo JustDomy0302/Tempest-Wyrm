@@ -1,4 +1,5 @@
 import { createAuth, errorKey } from "./auth.js?v=202612292205";
+import { migrateGold } from "./economy.js?v=202612292205";
 import { createStorage } from "./storage.js?v=202612292205";
 import { CLASSES, getClass } from "./classes.js?v=202612292205";
 import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js?v=202612292205";
@@ -299,7 +300,7 @@ async function init() {
     try {
       const list = await storage.listCharacters(user.uid);
       if (token !== loadToken) return; // someone logged in or out meanwhile
-      characters = list;
+      characters = list.map(migrateGold);
       showMenu();
     } catch (err) {
       if (token !== loadToken) return;

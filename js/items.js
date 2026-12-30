@@ -3,7 +3,7 @@
 // An item looks like:
 //   { uid, kind: "gear" | "enchant", id, name, slot, classId, rarity: "basic" | "epic",
 //     reqLevel, stats: { attack, stamina, critPct, critDmgPct, armorPct }, price }
-// Sell price is always half of the price. Stats go to character.bonuses (see bonusesFromItems).
+// Sell price is a quarter of the price. Stats go to character.bonuses (see bonusesFromItems).
 import { CLASS_IDS } from "./classes.js?v=202612292205";
 import { weaponPrice, niceRound } from "./economy.js?v=202612292205";
 
@@ -16,7 +16,7 @@ export const bagCount = (ch, kind) => ((ch && ch.bag) || []).filter((it) => bagK
 export const bagHasRoom = (ch, kind, extra = 1) => bagCount(ch, kind) + extra <= BAG_SIZE;
 export const REFRESH_COST = 10; // Tempest Coin
 export const SHOP_SLOTS = 9;
-export const SELL_RATIO = 0.5;
+export const SELL_RATIO = 0.25;
 // Epic drops are switched off until the owner says otherwise.
 const EPIC_ENABLED = false;
 export const RARITIES = ["basic", "epic"];
@@ -299,7 +299,7 @@ export function generateStock(shopId, character, rng = Math.random) {
   return items;
 }
 
-export const sellPrice = (item) => Math.floor(item.price * SELL_RATIO);
+export const sellPrice = (item) => Math.max(5, Math.floor((item.price * SELL_RATIO) / 5) * 5); // ends in 0 or 5
 export const canClassUse = (item, classId) => !item.classId || item.classId === classId;
 
 // Adds up the stats of items (equipped gear later) into character bonuses.

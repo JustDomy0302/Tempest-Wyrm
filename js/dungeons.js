@@ -55,7 +55,7 @@ function dungeonEnemy(i, level) {
 // Reward worth about 26..73 stamina of questing (bosses x1.5), paid at the level of the dungeon's enemy.
 export function dungeonRewards(charLevel, level) {
   const stamina = (20 + 4 * (level - 1)) * (BOSS_LEVELS.includes(level) ? 1.5 : 1) * 1.3;
-  return { xp: Math.max(1, Math.round(stamina * xpPerStamina(charLevel))), gold: Math.max(1, Math.round(stamina * goldPerStamina(charLevel))) };
+  return { xp: Math.max(1, Math.round(stamina * xpPerStamina(charLevel) * 1.5)), gold: Math.max(1, Math.round(stamina * goldPerStamina(charLevel))) };
 }
 
 export function dungeonState(ch, index) {
