@@ -1,11 +1,11 @@
 // Arena: three bot opponents near the player's level. Win = gold + XP (limited per day), losing costs nothing.
-import { t } from "./i18n.js?v=202612301140";
-import { getClass, CLASS_IDS } from "./classes.js?v=202612301140";
-import { portraitUrl, RACE_IDS, COLOR_COUNT } from "./races.js?v=202612301140";
-import { buildFighter, fighterFromCharacter, makeEnemy } from "./combat.js?v=202612301140";
-import { computeStats } from "./stats.js?v=202612301140";
-import { addXp } from "./activities.js?v=202612301140";
-import { MAX_LEVEL, xpPerStamina, goldPerStamina } from "./economy.js?v=202612301140";
+import { t } from "./i18n.js?v=202612302330";
+import { getClass, CLASS_IDS } from "./classes.js?v=202612302330";
+import { portraitUrl, RACE_IDS, COLOR_COUNT } from "./races.js?v=202612302330";
+import { buildFighter, fighterFromCharacter, makeEnemy } from "./combat.js?v=202612302330";
+import { computeStats } from "./stats.js?v=202612302330";
+import { addXp } from "./activities.js?v=202612302330";
+import { MAX_LEVEL, xpPerStamina, goldPerStamina } from "./economy.js?v=202612302330";
 
 export const ARENA_BOTS = 3;
 export const ARENA_DAILY_WINS = 10; // rewarded wins per day
@@ -19,7 +19,7 @@ const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 // How much stronger than a bare character of the same class and level the player is (gear, stat points).
 export function playerStrength(ch) {
   const cls = getClass(ch.classId);
-  const mine = fighterFromCharacter(ch, cls, computeStats(ch, cls));
+  const mine = fighterFromCharacter(ch, cls, computeStats({ ...ch, potions: [] }, cls));
   const bare = buildFighter(ch.classId, ch.level || 1, 0.5);
   return Math.max(0.6, Math.sqrt((mine.maxHp / bare.maxHp) * (mine.damage / bare.damage)));
 }

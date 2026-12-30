@@ -6,6 +6,8 @@
 //   Sebzés  = fegyver sebzése + Támadás * (osztályonként: perAttack) + bónusz (felszerelés, főzet)
 // A %-os statok az osztály kezdőértékéből és a bónuszokból (felszerelés, kazamaták,
 // céhportálok) jönnek, és korlátozva vannak.
+import { potionBonuses } from "./witch_rules.js?v=202612302330";
+
 export const RULES = {
   pointsPerLevel: 5,
   hpPerLevel: 25,
@@ -14,7 +16,7 @@ export const RULES = {
 };
 
 // EXP needed to go from `level` to the next one: see js/economy.js.
-export { xpForLevel } from "./economy.js?v=202612301140";
+export { xpForLevel } from "./economy.js?v=202612302330";
 
 export const EMPTY_BONUSES = Object.freeze({
   attack: 0,
@@ -52,16 +54,15 @@ export function computeStats(character, cls) {
   const endurance = character.endurance + bonuses.stamina;
   const level = character.level;
 
-  const critDmgPct = clamp(cls.start.critDmgPct + bonuses.critDmgPct, 0, RULES.caps.critDmgPct);
+  const potion = potionBonuses(character);
+  const critDmgPct = clamp(cls.start.critDmgPct + bonuses.critDmgPct + potion.critDmgPct, 0, RULES.caps.critDmgPct);
 
   return {
     attack,
     endurance,
-    hp: Math.round(endurance * cls.perStamina + level * RULES.hpPerLevel),
-    damage: Math.round(
-      weaponDamage + attack * cls.perAttack
-    ),
-    critPct: clamp(cls.start.critPct + bonuses.critPct, 0, RULES.caps.critPct),
+    hp: Math.round((endurance * cls.perStamina + level * RULES.hpPerLevel) * (1 + potion.hpPct / 100)),
+    damage: Math.round((weaponDamage + attack * cls.perAttack) * (1 + potion.dmgPct / 100)),
+    critPct: clamp(cls.start.critPct + bonuses.critPct + potion.critPct, 0, RULES.caps.critPct),
     critDmgPct,
     critMultiplier: 1 + critDmgPct / 100,
     defensePct: clamp(cls.start.defensePct + bonuses.defensePct, 0, RULES.caps.defensePct)

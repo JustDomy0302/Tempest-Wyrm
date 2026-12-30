@@ -4,8 +4,8 @@
 //   { uid, kind: "gear" | "enchant", id, name, slot, classId, rarity: "basic" | "epic",
 //     reqLevel, stats: { attack, stamina, critPct, critDmgPct, armorPct }, price }
 // Sell price is a quarter of the price. Stats go to character.bonuses (see bonusesFromItems).
-import { CLASS_IDS } from "./classes.js?v=202612301140";
-import { weaponPrice, niceRound } from "./economy.js?v=202612301140";
+import { CLASS_IDS } from "./classes.js?v=202612302330";
+import { weaponPrice, niceRound } from "./economy.js?v=202612302330";
 
 // The bag has two separate parts, each with BAG_SIZE places: equipment (gear) and items (scrolls).
 export const BAG_SIZE = 15;
@@ -162,8 +162,8 @@ const SLOT_WEIGHT = { chestplate: 1.5, pants: 1.2, helmet: 1.0, shoulders: 1.0, 
 export const ENCHANTS = [
   { id: "attack", name: "Scroll of Attack", stat: "attack", base: 1.1, per: 0.36, priceMul: 1.2 },
   { id: "life", name: "Scroll of Stamina", stat: "stamina", base: 0.9, per: 0.22, priceMul: 1.0 },
-  { id: "crit", name: "Scroll of Critical", stat: "critPct", base: 1, per: 0.15, priceMul: 1.4 },
-  { id: "critdmg", name: "Scroll of Crit Damage", stat: "critDmgPct", base: 4, per: 0.6, priceMul: 1.6 }
+  { id: "crit", name: "Scroll of Critical", stat: "critPct", base: 1, per: 0.06, priceMul: 1.4 },
+  { id: "critdmg", name: "Scroll of Crit Damage", stat: "critDmgPct", base: 3, per: 0.3, priceMul: 1.6 }
 ];
 
 export const STAT_KEYS = ["attack", "stamina", "critPct", "critDmgPct", "armorPct"];

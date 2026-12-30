@@ -1,18 +1,20 @@
 // City screen (main game screen) and the character info screen.
 // The web layout comes first, the phone (portrait) layout is derived from it in css/style.css.
-import { t } from "./i18n.js?v=202612301140";
-import { getClass } from "./classes.js?v=202612301140";
-import { portraitUrl } from "./races.js?v=202612301140";
-import { computeStats, xpForLevel } from "./stats.js?v=202612301140";
-import { initShop } from "./shop.js?v=202612301140";
-import { initPlaces } from "./places.js?v=202612301140";
-import { openSettings } from "./settings.js?v=202612301140";
-import { initDungeons } from "./dungeons.js?v=202612301140";
-import { initSmith } from "./smith.js?v=202612301140";
-import { upgradedName, upgradeLevel } from "./upgrade.js?v=202612301140";
-import { initArena } from "./arena.js?v=202612301140";
-import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202612301140";
-import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202612301140";
+import { t } from "./i18n.js?v=202612302330";
+import { getClass } from "./classes.js?v=202612302330";
+import { portraitUrl } from "./races.js?v=202612302330";
+import { computeStats, xpForLevel } from "./stats.js?v=202612302330";
+import { initShop } from "./shop.js?v=202612302330";
+import { initPlaces } from "./places.js?v=202612302330";
+import { openSettings } from "./settings.js?v=202612302330";
+import { initDungeons } from "./dungeons.js?v=202612302330";
+import { initWitch, timeLeft, potionLine } from "./witch.js?v=202612302330";
+import { activePotions, potionById } from "./witch_rules.js?v=202612302330";
+import { initSmith } from "./smith.js?v=202612302330";
+import { upgradedName, upgradeLevel } from "./upgrade.js?v=202612302330";
+import { initArena } from "./arena.js?v=202612302330";
+import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202612302330";
+import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202612302330";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -60,6 +62,26 @@ export function renderCity(character) {
   fillBar($("#city-exp"), character.xp || 0, xpForLevel(character.level));
   $("#city-gold").textContent = nf.format(character.gold || 0);
   $("#city-tempest").textContent = nf.format(character.tempestCoins || 0);
+  paintPotions(character);
+}
+
+// Running potions under the name in the town: icon + time left, a tap tells the effect.
+function paintPotions(character) {
+  $("#city-potions").replaceChildren(...activePotions(character).map((p) => {
+    const def = potionById(p.id);
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "hud-potion";
+    const img = new Image();
+    img.src = `assets/ui/witch/${def.icon}.webp`;
+    img.alt = "";
+    const left = document.createElement("span");
+    left.textContent = timeLeft(p.until);
+    chip.append(img, left);
+    chip.title = potionLine(def);
+    chip.addEventListener("click", () => toast(`${potionLine(def)} · ${timeLeft(p.until)}`));
+    return chip;
+  }));
 }
 
 function buildCity() {
@@ -85,6 +107,9 @@ let ch = null; // the real character
 let cls = null;
 let draft = null; // pending point spending: nothing is saved until Confirm
 let saveFn = async () => {};
+
+// which row of the character screen each potion colours (damage sits under Attack, health under Stamina)
+const POTION_ROW = { dmg: "attack", hp: "stamina", crit: "crit", critdmg: "critdmg" };
 
 function statRows(stats) {
   const pct = (v) => `${nf.format(Math.round(v * 10) / 10)}%`;
@@ -120,6 +145,16 @@ function paintCharacter() {
     const value = document.createElement("b");
     value.className = "stat-value";
     value.textContent = row.value;
+    const boost = activePotions(ch).map((p) => potionById(p.id)).find((p) => POTION_ROW[p.id] === row.id);
+    if (boost) {
+      li.classList.add("boosted", `boost-${boost.id}`);
+      const vial = document.createElement("img");
+      vial.className = "vial";
+      vial.src = `assets/ui/witch/${boost.icon}.webp`;
+      vial.alt = potionLine(boost);
+      vial.title = potionLine(boost);
+      label.append(vial);
+    }
     li.append(icon, name, value);
     const slot = document.createElement("span");
     slot.className = "plus-slot";
@@ -450,6 +485,8 @@ export function initGame({ show, onMenu, onSave }) {
 
   const smith = initSmith({ show, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
 
+  const witch = initWitch({ show, onSave: (c) => saveFn(c), onClose: () => { renderCity(ch); show("city"); } });
+
   $("#loc-list").addEventListener("click", (event) => {
     const loc = event.target.closest(".loc");
     if (!loc) return;
@@ -459,6 +496,7 @@ export function initGame({ show, onMenu, onSave }) {
     else if (ch && loc.dataset.loc === "dungeons") dungeons.open(ch);
     else if (ch && loc.dataset.loc === "arena") arena.open(ch);
     else if (ch && loc.dataset.loc === "blacksmith") smith.open(ch);
+    else if (ch && loc.dataset.loc === "witch") witch.open(ch);
     else toast(t("city.soon"));
   });
 

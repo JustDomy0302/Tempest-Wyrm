@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta name="claude:search" content="Tempest Wyrm is a dark-fantasy browser and mobile RPG prototype in the style of Shakes and Fidget. You log in with a demo account, create characters by choosing a race and a class, and view the character sheet. Styled as a blue storm theme with ornate frames.">
   <link rel="preload" as="image" href="assets/ui/logo_tempest_wyrm.webp">
-  <link rel="stylesheet" href="css/style.css?v=202612301140">
+  <link rel="stylesheet" href="css/style.css?v=202612302330">
 </head>
 <body>
   <main id="app">
@@ -144,6 +144,7 @@
             <span class="coin"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b id="city-gold"></b></span>
             <span class="coin"><img src="assets/ui/icons/coin_tempest.webp" alt="Tempest Coin"><b id="city-tempest"></b></span>
           </div>
+          <div class="hud-potions" id="city-potions"></div>
         </div>
       </div>
       <h2 class="ribbon city-title" data-i18n="city.title"></h2>
@@ -439,6 +440,54 @@
       <p id="sm-toast" class="toast" role="status" hidden></p>
     </section>
 
+    <section id="screen-witch" class="screen wt-screen" hidden>
+      <div class="wt-stage" id="wt-stage">
+        <h2 class="wt-title"><img src="assets/ui/witch/title.webp" alt="Witch" loading="lazy"></h2>
+        <div class="wt-tabs">
+          <button type="button" class="wt-tab" data-tab="fuse" data-i18n="witch.tabFuse"></button>
+          <button type="button" class="wt-tab" data-tab="brew" data-i18n="witch.tabBrew"></button>
+        </div>
+        <div class="wt-body" id="wt-fusion">
+          <div class="wt-left">
+            <div class="wt-circle">
+              <img src="assets/ui/witch/circle.webp" alt="" loading="lazy">
+              <span class="wt-tag t-same" data-i18n="witch.same"></span>
+              <div class="wt-slot in in0" id="wt-in0"></div>
+              <div class="wt-slot in in1" id="wt-in1"></div>
+              <div class="wt-slot in in2" id="wt-in2"></div>
+              <span class="wt-tag t-out" data-i18n="witch.stronger"></span>
+              <div class="wt-slot out" id="wt-out"></div>
+            </div>
+            <p class="wt-info" id="wt-info"></p>
+          </div>
+          <div class="wt-panel">
+            <h3 class="wt-plate" data-i18n="witch.scrolls"></h3>
+            <div class="wt-scrolls" id="wt-scrolls"></div>
+            <button type="button" class="wt-go" id="wt-fuse" data-i18n="witch.fuse"></button>
+          </div>
+        </div>
+        <div class="wt-body" id="wt-brewing" hidden>
+          <div class="wt-left">
+            <div class="wt-cauldron">
+              <img src="assets/ui/witch/cauldron.webp" alt="" loading="lazy">
+              <div class="wt-slot out ready vial"><img id="wt-vial" alt=""></div>
+            </div>
+            <p class="wt-info" id="wt-vial-name"></p>
+          </div>
+          <div class="wt-panel">
+            <h3 class="wt-plate" data-i18n="witch.potions"></h3>
+            <div class="wt-potions" id="wt-potions"></div>
+            <p class="wt-effect" id="wt-effect"></p>
+            <p class="wt-note" id="wt-note"></p>
+            <p class="wt-costline"><span data-i18n="smith.cost"></span> <b id="wt-cost"></b><span class="wt-have"><img src="assets/ui/icons/coin_gold.webp" alt="Gold"><b id="wt-gold"></b></span></p>
+            <button type="button" class="wt-go" id="wt-brew" data-i18n="witch.brew"></button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="ar-close" id="wt-close" data-i18n-label="set.close"><img src="assets/ui/arena/close.webp" alt=""></button>
+      <p id="wt-toast" class="toast" role="status" hidden></p>
+    </section>
+
     <section id="screen-dungeons" class="screen dg-screen" hidden>
       <div class="dg-map" id="dg-map"></div>
       <button type="button" class="dg-close" id="dg-close" data-i18n-label="set.close"><img src="assets/ui/settings/close.webp" alt=""></button>
@@ -469,6 +518,6 @@
     </section>
   </main>
 
-  <script type="module" src="js/app.js?v=202612301140"></script>
+  <script type="module" src="js/app.js?v=202612302330"></script>
 </body>
 </html>

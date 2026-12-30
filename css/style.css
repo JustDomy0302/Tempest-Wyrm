@@ -1203,3 +1203,89 @@ form .btn { margin-top: 14px; }
 
 /* Weapon and Magic Shop: flat plate behind the balance and the inactive tab */
 #screen-shop .shop-money, #screen-shop .shop-tab:not(.active) { background: url("../assets/ui/shop/plate_flat.webp") center / 100% 100% no-repeat; }
+
+/* ---------- Witch ---------- */
+.wt-screen { position: fixed; inset: 0; z-index: 2; max-width: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; gap: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #050b16 var(--bg-img) center / cover no-repeat; }
+.wt-stage { flex: none; width: 400px; height: 850px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 6px; }
+.wt-stage h3, .wt-stage p { margin: 0; }
+.wt-title { margin: 0; line-height: 0; }
+.wt-title img { width: 220px; height: auto; }
+.wt-tabs { display: flex; gap: 8px; }
+.wt-tab, .wt-go { margin: 0; min-height: 0; padding: 0; border: 0; box-shadow: none; cursor: pointer; text-transform: uppercase; text-shadow: 0 1px 4px #000; }
+.wt-tab { width: 180px; height: 42px; font: 800 0.8rem var(--font); letter-spacing: 0.04em; color: #9db6d4; background: url("../assets/ui/shop/tab_inactive.webp") center / 100% 100% no-repeat; }
+.wt-tab.active { color: #7fe6ff; background-image: url("../assets/ui/shop/tab_active.webp"); }
+.wt-body { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.wt-body[hidden] { display: none; }
+.wt-left { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wt-circle { position: relative; width: 340px; height: 340px; margin-top: 4px; }
+.wt-circle > img { width: 100%; height: 100%; object-fit: contain; }
+.wt-slot { position: absolute; width: 70px; height: 70px; display: grid; place-items: center; background: url("../assets/ui/smith/slot.webp") center / 100% 100% no-repeat; }
+.wt-slot.ready { background-image: url("../assets/ui/smith/slot_sel.webp"); filter: drop-shadow(0 0 10px rgba(90, 210, 255, 0.9)); }
+.wt-slot img { width: 74%; height: 74%; object-fit: contain; }
+.wt-slot b, .wt-cell b { position: absolute; right: 3px; bottom: 2px; padding: 0 3px; border-radius: 3px; font-size: 0.66rem; color: #fff; background: rgba(4, 10, 20, 0.85); }
+.wt-slot.preview img { opacity: 0.45; }
+.wt-slot.flash { animation: wt-flash 0.8s ease-out; }
+@keyframes wt-flash { 0% { transform: translate(-50%, -50%) scale(1.5); filter: brightness(3); } 100% { transform: translate(-50%, -50%) scale(1); filter: none; } }
+.wt-slot.in0 { left: 50%; top: 14%; transform: translate(-50%, -50%); }
+.wt-slot.in1 { left: 16%; top: 77%; transform: translate(-50%, -50%); }
+.wt-slot.in2 { left: 84%; top: 77%; transform: translate(-50%, -50%); }
+.wt-circle .wt-slot.out { left: 50%; top: 50%; width: 82px; height: 82px; transform: translate(-50%, -50%); }
+.wt-tag { position: absolute; left: 50%; transform: translateX(-50%); z-index: 1; padding: 1px 8px; white-space: nowrap; font: 800 0.68rem var(--font); text-transform: uppercase; color: #9fe8ff; background: rgba(4, 12, 26, 0.82); border-radius: 3px; }
+.wt-tag.t-same { top: -3%; }
+.wt-tag.t-out { top: 32%; }
+.wt-info { min-height: 1.3em; padding: 2px 16px; text-align: center; font: 700 0.8rem var(--font); color: #e9f3ff; text-shadow: 0 1px 3px #000; background: linear-gradient(90deg, transparent, rgba(6, 14, 28, 0.85) 15% 85%, transparent); }
+.wt-panel { width: 390px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 2px 2px; border: solid transparent; border-width: 26px 22px; border-image: url("../assets/ui/smith/panel.webp") 96 fill / 34px / 0 stretch; }
+.wt-stage .wt-plate { margin: -20px auto 0; width: 250px; height: 40px; display: flex; align-items: center; justify-content: center; font: 700 0.85rem Georgia, "Times New Roman", serif; letter-spacing: 0.06em; text-transform: uppercase; color: #cfe2f5; white-space: nowrap; background: url("../assets/ui/smith/plate.webp") center / 100% 100% no-repeat; }
+.wt-scrolls { display: grid; grid-template-columns: repeat(5, 62px); gap: 4px; }
+.wt-cell { position: relative; width: 62px; height: 62px; margin: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; box-shadow: none; cursor: pointer; background: url("../assets/ui/smith/slot.webp") center / 100% 100% no-repeat; }
+.wt-cell img { width: 74%; height: 74%; object-fit: contain; }
+.wt-cell.fused { filter: drop-shadow(0 0 5px rgba(240, 201, 106, 0.95)); }
+.wt-cell.fused b { color: #f0c96a; }
+.wt-cell.on { background-image: url("../assets/ui/smith/slot_sel.webp"); }
+.wt-cell.empty { opacity: 0.45; cursor: default; }
+.wt-go { width: 210px; height: 46px; font: 800 1rem var(--font); letter-spacing: 0.1em; color: #fff; background: url("../assets/ui/smith/btn.webp") center / 100% 100% no-repeat; }
+.wt-go:hover:not(:disabled) { filter: brightness(1.2); }
+.wt-go:disabled { filter: grayscale(0.9) brightness(0.7); cursor: default; }
+.wt-cauldron { position: relative; width: 320px; padding-bottom: 36px; margin-top: -24px; }
+.wt-cauldron > img { display: block; width: 100%; height: auto; }
+.wt-cauldron .wt-slot.vial { left: 50%; bottom: 0; width: 82px; height: 82px; transform: translateX(-50%); }
+.wt-potions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+.wt-potion { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 0; min-height: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.wt-box { width: 68px; height: 68px; display: grid; place-items: center; background: url("../assets/ui/smith/slot.webp") center / 100% 100% no-repeat; }
+.wt-potion.on .wt-box { background-image: url("../assets/ui/smith/slot_sel.webp"); transform: scale(1.06); }
+.wt-box img { width: 76%; height: 76%; object-fit: cover; border-radius: 4px; }
+.wt-label { font: 700 0.66rem var(--font); text-transform: uppercase; color: #dbe8f7; }
+.wt-potion small { min-height: 1.1em; font: 700 0.64rem var(--font); color: #7fe6ff; }
+.wt-effect { width: 340px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 0.95rem var(--font); text-transform: uppercase; color: #e9f3ff; background: url("../assets/ui/witch/bar.webp") center / 100% 100% no-repeat; }
+.wt-effect b { color: #7fe6ff; }
+.wt-note { font-size: 0.7rem; text-transform: uppercase; color: #9db6d4; text-align: center; }
+.wt-costline { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.8rem; text-transform: uppercase; color: #9db6d4; }
+.wt-costline > b { font-size: 1.05rem; color: #f2c75c; }
+.wt-costline > b.poor { color: #ff7b7b; }
+.wt-have { display: inline-flex; align-items: center; gap: 4px; margin-left: 18px; color: #f2c75c; }
+.wt-have img { width: 16px; height: 16px; }
+.wt-screen .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: 90vw; text-align: center; z-index: 6; }
+.wt-screen[data-layout="landscape"] .wt-stage { width: 1280px; height: 720px; gap: 8px; }
+.wt-screen[data-layout="landscape"] .wt-title img { width: 300px; }
+.wt-screen[data-layout="landscape"] .wt-tab { width: 230px; height: 46px; font-size: 0.95rem; }
+.wt-screen[data-layout="landscape"] .wt-body { flex: 1; min-height: 0; flex-direction: row; justify-content: center; align-items: center; gap: 70px; }
+.wt-screen[data-layout="landscape"] .wt-circle { width: 470px; height: 470px; }
+.wt-screen[data-layout="landscape"] .wt-slot { width: 94px; height: 94px; }
+.wt-screen[data-layout="landscape"] .wt-circle .wt-slot.out, .wt-screen[data-layout="landscape"] .wt-cauldron .wt-slot.vial { width: 110px; height: 110px; }
+.wt-screen[data-layout="landscape"] .wt-slot b { font-size: 0.85rem; }
+.wt-screen[data-layout="landscape"] .wt-tag, .wt-screen[data-layout="landscape"] .wt-info { font-size: 0.95rem; }
+.wt-screen[data-layout="landscape"] .wt-panel { width: 500px; gap: 12px; padding-bottom: 8px; }
+.wt-screen[data-layout="landscape"] .wt-scrolls { grid-template-columns: repeat(5, 80px); gap: 8px; }
+.wt-screen[data-layout="landscape"] .wt-cell { width: 80px; height: 80px; }
+.wt-screen[data-layout="landscape"] .wt-cell b { font-size: 0.8rem; }
+.wt-screen[data-layout="landscape"] .wt-cauldron { width: 470px; margin-top: -40px; }
+.wt-screen[data-layout="landscape"] .wt-box { width: 92px; height: 92px; }
+.wt-screen[data-layout="landscape"] .wt-label { font-size: 0.8rem; }
+.wt-screen[data-layout="landscape"] .wt-effect { width: 440px; height: 72px; font-size: 1.15rem; }
+/* running potions in the town and on the character screen */
+.hud-potions { display: flex; gap: 8px; }
+.hud-potions:empty { display: none; }
+.hud-potion { display: inline-flex; align-items: center; gap: 4px; width: auto; margin: 0; padding: 0 6px 0 0; min-height: 0; border: 1px solid rgba(90, 160, 215, 0.5); border-radius: 6px; background: rgba(6, 16, 34, 0.8); box-shadow: none; font: 700 0.68rem var(--font); color: #7fe6ff; cursor: pointer; }
+.hud-potion img { width: 22px; height: 22px; border-radius: 5px 0 0 5px; }
+.stat-row.boost-crit .stat-value, .stat-row.boost-critdmg .stat-value, .stat-row.boosted small { color: #6dffa8; }
+.stat-row img.vial { width: 18px; height: 18px; margin-left: 6px; vertical-align: -3px; border-radius: 3px; }

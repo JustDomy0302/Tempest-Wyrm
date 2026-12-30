@@ -1,20 +1,20 @@
-import { createAuth, errorKey } from "./auth.js?v=202612301140";
-import { migrateGold } from "./economy.js?v=202612301140";
-import { createStorage } from "./storage.js?v=202612301140";
-import { CLASSES, getClass } from "./classes.js?v=202612301140";
-import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js?v=202612301140";
-import { initAudio } from "./audio.js?v=202612301140";
-import { initPwa } from "./pwa.js?v=202612301140";
-import { initGame } from "./game.js?v=202612301140";
-import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js?v=202612301140";
-import { t, has, setLanguage, applyStatic } from "./i18n.js?v=202612301140";
+import { createAuth, errorKey } from "./auth.js?v=202612302330";
+import { migrateGold } from "./economy.js?v=202612302330";
+import { createStorage } from "./storage.js?v=202612302330";
+import { CLASSES, getClass } from "./classes.js?v=202612302330";
+import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js?v=202612302330";
+import { initAudio } from "./audio.js?v=202612302330";
+import { initPwa } from "./pwa.js?v=202612302330";
+import { initGame } from "./game.js?v=202612302330";
+import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js?v=202612302330";
+import { t, has, setLanguage, applyStatic } from "./i18n.js?v=202612302330";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
-const SCREENS = ["loading", "auth", "menu", "select", "create", "city", "character", "settings", "dungeons", "arena", "blacksmith", "shop", "guard", "tavern", "fight", "error"];
+const SCREENS = ["loading", "auth", "menu", "select", "create", "city", "character", "settings", "dungeons", "arena", "blacksmith", "witch", "shop", "guard", "tavern", "fight", "error"];
 
 const forms = { login: $("#form-login"), register: $("#form-register"), reset: $("#form-reset") };
 const FORM_TITLES = { login: "auth.login", register: "auth.register", reset: "auth.reset" };
