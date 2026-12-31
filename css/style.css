@@ -1230,9 +1230,6 @@ form .btn { margin-top: 14px; }
 .wt-slot.in1 { left: 16%; top: 77%; transform: translate(-50%, -50%); }
 .wt-slot.in2 { left: 84%; top: 77%; transform: translate(-50%, -50%); }
 .wt-circle .wt-slot.out { left: 50%; top: 50%; width: 82px; height: 82px; transform: translate(-50%, -50%); }
-.wt-tag { position: absolute; left: 50%; transform: translateX(-50%); z-index: 1; padding: 1px 8px; white-space: nowrap; font: 800 0.68rem var(--font); text-transform: uppercase; color: #9fe8ff; background: rgba(4, 12, 26, 0.82); border-radius: 3px; }
-.wt-tag.t-same { top: -3%; }
-.wt-tag.t-out { top: 32%; }
 .wt-info { min-height: 1.3em; padding: 2px 16px; text-align: center; font: 700 0.8rem var(--font); color: #e9f3ff; text-shadow: 0 1px 3px #000; background: linear-gradient(90deg, transparent, rgba(6, 14, 28, 0.85) 15% 85%, transparent); }
 .wt-panel { width: 390px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 2px 2px; border: solid transparent; border-width: 26px 22px; border-image: url("../assets/ui/smith/panel.webp") 96 fill / 34px / 0 stretch; }
 .wt-stage .wt-plate { margin: -20px auto 0; width: 250px; height: 40px; display: flex; align-items: center; justify-content: center; font: 700 0.85rem Georgia, "Times New Roman", serif; letter-spacing: 0.06em; text-transform: uppercase; color: #cfe2f5; white-space: nowrap; background: url("../assets/ui/smith/plate.webp") center / 100% 100% no-repeat; }
@@ -1276,7 +1273,7 @@ form .btn { margin-top: 14px; }
 .wt-screen[data-layout="landscape"] .wt-slot { width: 94px; height: 94px; }
 .wt-screen[data-layout="landscape"] .wt-circle .wt-slot.out, .wt-screen[data-layout="landscape"] .wt-cauldron .wt-slot.vial { width: 110px; height: 110px; }
 .wt-screen[data-layout="landscape"] .wt-slot b { font-size: 0.85rem; }
-.wt-screen[data-layout="landscape"] .wt-tag, .wt-screen[data-layout="landscape"] .wt-info { font-size: 0.95rem; }
+.wt-screen[data-layout="landscape"] .wt-info { font-size: 0.95rem; }
 .wt-screen[data-layout="landscape"] .wt-panel { width: 500px; gap: 12px; padding-bottom: 8px; }
 .wt-screen[data-layout="landscape"] .wt-scrolls { grid-template-columns: repeat(5, 80px); gap: 8px; }
 .wt-screen[data-layout="landscape"] .wt-cell { width: 80px; height: 80px; }
@@ -1295,3 +1292,6 @@ form .btn { margin-top: 14px; }
 .hud-potion img { width: 22px; height: 22px; border-radius: 5px 0 0 5px; }
 .stat-row.boost-crit .stat-value, .stat-row.boost-critdmg .stat-value, .stat-row.boosted small { color: #6dffa8; }
 .stat-row img.vial { width: 18px; height: 18px; margin-left: 6px; vertical-align: -3px; border-radius: 3px; }
+/* phone: the brew tab is 10% smaller, so the floating fruit stays clear of the tabs */
+.wt-screen[data-layout="portrait"] #wt-brewing > * { zoom: 0.9; }
+.wt-screen[data-layout="portrait"] #wt-brewing .wt-cauldron { margin-top: 6px; }

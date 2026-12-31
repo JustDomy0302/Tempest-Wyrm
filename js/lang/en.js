@@ -59,8 +59,6 @@ export default {
   "witch.title": "Witch",
   "witch.tabFuse": "Scroll Fusion",
   "witch.tabBrew": "Brew Blessing",
-  "witch.same": "3x same scroll",
-  "witch.stronger": "1x stronger",
   "witch.scrolls": "Scroll inventory",
   "witch.fuse": "Fuse",
   "witch.potions": "Potions",

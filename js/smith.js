@@ -1,10 +1,10 @@
 // Blacksmith screen: pick a worn piece, pick a stat, pay gold for +1.
-import { t } from "./i18n.js?v=202612302347";
-import { getClass } from "./classes.js?v=202612302347";
-import { computeStats } from "./stats.js?v=202612302347";
-import { GEAR_SLOTS } from "./items.js?v=202612302347";
-import { playSound } from "./audio.js?v=202612302347";
-import { MAX_UPGRADE, UPGRADE_STATS, upgradeLevel, upgradedName, upgradeCost, withUpgrade, applyUpgrade } from "./upgrade.js?v=202612302347";
+import { t } from "./i18n.js?v=202612310946";
+import { getClass } from "./classes.js?v=202612310946";
+import { computeStats } from "./stats.js?v=202612310946";
+import { GEAR_SLOTS } from "./items.js?v=202612310946";
+import { playSound } from "./audio.js?v=202612310946";
+import { MAX_UPGRADE, UPGRADE_STATS, upgradeLevel, upgradedName, upgradeCost, withUpgrade, applyUpgrade } from "./upgrade.js?v=202612310946";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
