@@ -1,0 +1,323 @@
+// Empire screen: the Layer 1 map, the building panel and the layer chooser.
+import { t } from "./i18n.js?v=202612312016";
+import { playSound } from "./audio.js?v=202612312016";
+import { isTestMode } from "./settings.js?v=202612312016";
+import { addXp } from "./activities.js?v=202612312016";
+import { timeLeft } from "./witch.js?v=202612312016";
+import { BUILDINGS, PRODUCERS, ensureEmpire, settle, ratePerHour, capacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202612312016";
+
+const $ = (sel) => document.querySelector(sel);
+const nf = new Intl.NumberFormat("en-US");
+const ICON = { wood: "assets/ui/empire/icon_wood.svg", stone: "assets/ui/empire/icon_stone.svg", gold: "assets/ui/icons/coin_gold.webp", xp: "assets/ui/empire/icon_xp.svg" };
+
+// The two map pictures. Positions are pixels on the drawings they were measured on:
+// plate = centre and size of the painted name plate, hit = the area of the building.
+const MAPS = {
+  portrait: {
+    src: "assets/ui/empire/map_portrait.webp", size: [1449, 2576],
+    layer: [232, 104, 390, 112], close: [1343, 105, 132, 132],
+    plate: { citadel: [646, 342, 196, 74], academy: [1215, 835, 218, 74], lumber: [181, 1117, 266, 74], quarry: [1250, 1316, 280, 74], goldpit: [143, 1605, 208, 74], vault: [904, 1895, 292, 74] },
+    hit: { citadel: [475, 200, 1215, 950], academy: [780, 750, 1280, 1210], lumber: [30, 1150, 800, 1540], quarry: [620, 1320, 1420, 1800], goldpit: [0, 1630, 700, 2050], vault: [470, 1930, 1280, 2340] }
+  },
+  landscape: {
+    src: "assets/ui/empire/map_landscape.webp", size: [2576, 1449],
+    layer: [182, 83, 300, 90], close: [2492, 84, 110, 110],
+    plate: { academy: [986, 279, 208, 66], citadel: [1362, 275, 168, 66], lumber: [490, 626, 232, 66], quarry: [2048, 687, 250, 66], goldpit: [290, 916, 182, 66], vault: [1202, 983, 258, 66] },
+    hit: { academy: [690, 220, 1075, 620], citadel: [1175, 110, 1930, 700], lumber: [380, 630, 1100, 930], quarry: [1460, 700, 2300, 1150], goldpit: [200, 900, 760, 1200], vault: [820, 1010, 1360, 1360] }
+  }
+};
+
+function node(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function image(src, cls) {
+  const img = node("img", cls);
+  img.src = src;
+  img.alt = "";
+  return img;
+}
+const amount = (n) => (n >= 10000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : nf.format(Math.floor(n)));
+
+export function initEmpire({ show, onSave, onClose }) {
+  let ch = null;
+  let mode = "";
+  let picked = ""; // building shown in the panel
+  let busy = false;
+  let timer = 0;
+  let clock = 0;
+  const screen = $("#screen-empire");
+
+  function toast(msg) {
+    const el = $("#em-toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { el.hidden = true; }, 2400);
+  }
+
+  const snapshot = () => ({ empire: structuredClone(ch.empire), gold: ch.gold, xp: ch.xp, level: ch.level, unspentPoints: ch.unspentPoints });
+  async function save(before) {
+    try {
+      await onSave(ch);
+      return true;
+    } catch {
+      Object.assign(ch, before);
+      toast(t("error.save"));
+      return false;
+    }
+  }
+
+  // percent box of a rectangle given in map pixels
+  function place(el, x, y, w, h) {
+    const [W, H] = MAPS[mode].size;
+    el.style.left = `${(x / W) * 100}%`;
+    el.style.top = `${(y / H) * 100}%`;
+    el.style.width = `${(w / W) * 100}%`;
+    el.style.height = `${(h / H) * 100}%`;
+  }
+
+  function build() {
+    const map = MAPS[mode];
+    const box = $("#em-map");
+    $("#em-map-img").src = map.src;
+    const [lx, ly, lw, lh] = map.layer;
+    place($("#em-layer"), lx - lw / 2, ly - lh / 2, lw, lh);
+    const [cx, cy, cw, chh] = map.close;
+    place($("#em-close"), cx - cw / 2, cy - chh / 2, cw, chh);
+    box.querySelectorAll(".em-hit, .em-plate, .em-bubble").forEach((el) => el.remove());
+    for (const id of BUILDINGS) {
+      const [x0, y0, x1, y1] = map.hit[id];
+      const hit = node("button", "em-hit");
+      hit.type = "button";
+      hit.dataset.id = id;
+      hit.setAttribute("aria-label", t(`empire.${id}`));
+      place(hit, x0, y0, x1 - x0, y1 - y0);
+      const [px, py, pw, ph] = map.plate[id];
+      const plate = node("button", "em-plate");
+      plate.type = "button";
+      plate.dataset.id = id;
+      place(plate, px - pw / 2, py - ph / 2, pw, ph);
+      box.append(hit, plate);
+      if (PRODUCERS[id]) {
+        const bubble = node("button", "em-bubble");
+        bubble.type = "button";
+        bubble.dataset.collect = id;
+        bubble.style.left = `${(px / map.size[0]) * 100}%`;
+        bubble.style.top = `${((py + ph / 2 + 4) / map.size[1]) * 100}%`;
+        bubble.append(image(ICON[PRODUCERS[id]]), node("b"));
+        box.append(bubble);
+      }
+    }
+  }
+
+  function fit() {
+    if (screen.hidden || !ch) return;
+    const next = innerWidth > innerHeight ? "landscape" : "portrait";
+    if (next !== mode) { mode = next; screen.dataset.layout = mode; build(); paint(); }
+    const [W, H] = MAPS[mode].size;
+    const bar = mode === "portrait" ? $("#em-bar").offsetHeight + 8 : 0;
+    const width = Math.min(innerWidth, ((innerHeight - bar) * W) / H);
+    $("#em-map").style.width = `${width}px`;
+    $("#em-map").style.height = `${(width * H) / W}px`;
+  }
+  window.addEventListener("resize", fit);
+
+  function paintBar() {
+    const e = ch.empire;
+    const cap = capacity(e.levels.vault);
+    const chip = (kind, text, full) => {
+      const el = node("span", `em-res${full ? " full" : ""}`);
+      el.dataset.res = kind;
+      el.title = t(`empire.res.${kind}`);
+      el.append(image(ICON[kind]), node("b", "", text));
+      return el;
+    };
+    const any = Object.keys(PRODUCERS).some((id) => ready(ch, id) > 0);
+    const all = node("button", "em-all", t("empire.collectAll"));
+    all.type = "button";
+    all.id = "em-all";
+    all.disabled = !any;
+    $("#em-bar").replaceChildren(
+      chip("wood", `${amount(e.wood)} / ${amount(cap)}`, e.wood >= cap),
+      chip("stone", `${amount(e.stone)} / ${amount(cap)}`, e.stone >= cap),
+      chip("gold", amount(ch.gold || 0)),
+      all
+    );
+  }
+
+  function paintMap() {
+    const e = ch.empire;
+    for (const plate of screen.querySelectorAll(".em-plate")) {
+      const id = plate.dataset.id;
+      const building = e.build?.id === id;
+      plate.classList.toggle("building", building);
+      plate.classList.toggle("can", !upgradeProblem(ch, id));
+      plate.replaceChildren(node("span", "", t(`empire.${id}`)), node("b", "", building ? timeLeft(e.build.until) : `Lv ${e.levels[id]}`));
+    }
+    for (const bubble of screen.querySelectorAll(".em-bubble")) {
+      const n = ready(ch, bubble.dataset.collect);
+      bubble.hidden = n < 1;
+      bubble.querySelector("b").textContent = amount(n);
+      bubble.setAttribute("aria-label", `${t("empire.collect")}: ${amount(n)} ${t(`empire.res.${PRODUCERS[bubble.dataset.collect]}`)}`);
+    }
+  }
+
+  function costChip(kind, need, have) {
+    const el = node("span", `em-cost${have < need ? " poor" : ""}`);
+    el.append(image(ICON[kind]), node("b", "", amount(need)));
+    return el;
+  }
+
+  function paintPanel() {
+    const panel = $("#em-panel");
+    panel.hidden = !picked;
+    if (!picked) return;
+    const id = picked;
+    const e = ch.empire;
+    const level = e.levels[id];
+    const problem = upgradeProblem(ch, id);
+    const building = e.build?.id === id;
+    const maxed = problem === "max";
+    $("#em-art").src = `assets/ui/empire/${id}.webp`;
+    $("#em-name").textContent = t(`empire.${id}`);
+    $("#em-level").textContent = maxed ? `Lv ${level} · ${t("smith.max")}` : `Lv ${level} → ${level + 1}`;
+    $("#em-desc").textContent = t(`empire.desc.${id}`);
+
+    const kind = PRODUCERS[id];
+    const info = $("#em-info");
+    const line = (now, next) => `${now}${maxed ? "" : `  →  ${next}`}`;
+    if (kind) {
+      const per = kind === "wood" || kind === "stone" ? 1 : 24;
+      const rate = (l) => `${amount(Math.round(ratePerHour(id, l, ch.level) * per))} ${t(`empire.res.${kind}`)} / ${t(per === 1 ? "empire.hour" : "empire.day")}`;
+      info.textContent = line(rate(level), rate(level + 1));
+    } else if (id === "vault") info.textContent = line(`${t("empire.capacity")} ${amount(capacity(level))}`, amount(capacity(level + 1)));
+    else info.textContent = t("empire.citadelInfo", { n: level });
+
+    const take = $("#em-collect");
+    take.hidden = !kind;
+    if (kind) {
+      const n = ready(ch, id);
+      take.disabled = n < 1;
+      take.replaceChildren(node("span", "", t("empire.collect")), image(ICON[kind]), node("b", "", amount(n)));
+    }
+
+    const costs = $("#em-costs");
+    costs.hidden = maxed || building;
+    if (!costs.hidden) {
+      const cost = upgradeCost(ch, id);
+      costs.replaceChildren(costChip("wood", cost.wood, e.wood), costChip("stone", cost.stone, e.stone), costChip("gold", cost.gold, ch.gold || 0), node("span", "em-time", `⏳ ${isTestMode() ? "0m" : timeLeft(Date.now() + buildMinutes(level) * 60000)}`));
+    }
+    const go = $("#em-upgrade");
+    go.disabled = !!problem;
+    go.textContent = building ? t("empire.building", { time: timeLeft(e.build.until) }) : t("empire.upgrade");
+    const why = $("#em-why");
+    why.textContent = building || !problem ? "" : t(`empire.problem.${problem}`, { name: e.build ? t(`empire.${e.build.id}`) : "" });
+  }
+
+  function paint() {
+    if (!ch || !mode) return;
+    paintBar();
+    paintMap();
+    paintPanel();
+  }
+
+  async function take(ids) {
+    if (busy) return;
+    busy = true;
+    try {
+      const before = snapshot();
+      const got = [];
+      let levels = 0;
+      let full = false;
+      for (const id of ids) {
+        const n = collect(ch, id);
+        if (PRODUCERS[id] === "xp" && n) levels += addXp(ch, n);
+        if (n) got.push(`+${amount(n)} ${t(`empire.res.${PRODUCERS[id]}`)}`);
+        if (ready(ch, id) > 0) full = true;
+      }
+      if (!got.length) return toast(t(full ? "empire.full" : "empire.nothing"));
+      if (!(await save(before))) return;
+      playSound("hit");
+      toast([got.join(", "), levels ? t("empire.levelUp", { n: ch.level }) : "", full ? t("empire.full") : ""].filter(Boolean).join(" · "));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
+  async function upgrade() {
+    if (busy || !picked) return;
+    busy = true;
+    try {
+      const before = snapshot();
+      const id = picked;
+      const problem = startUpgrade(ch, id, Date.now(), isTestMode());
+      if (problem) return;
+      if (!(await save(before))) return;
+      playSound("hit");
+      toast(t(ch.empire.build ? "empire.started" : "empire.done", { name: t(`empire.${id}`) }));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
+  function tick() {
+    if (screen.hidden) { clearInterval(clock); clock = 0; return; }
+    if (busy) return;
+    const done = settle(ch);
+    if (done) {
+      toast(t("empire.done", { name: t(`empire.${done}`) }));
+      onSave(ch).catch(() => toast(t("error.save")));
+    }
+    paint();
+  }
+
+  const openPanel = (id) => { picked = id; paint(); };
+  $("#em-map").addEventListener("click", (event) => {
+    const bubble = event.target.closest("[data-collect]");
+    if (bubble) return take([bubble.dataset.collect]);
+    const el = event.target.closest(".em-hit, .em-plate");
+    if (el) openPanel(el.dataset.id);
+  });
+  $("#em-bar").addEventListener("click", (event) => { if (event.target.closest("#em-all")) take(Object.keys(PRODUCERS)); });
+  $("#em-collect").addEventListener("click", () => take([picked]));
+  $("#em-upgrade").addEventListener("click", upgrade);
+  $("#em-panel").addEventListener("click", (event) => { if (event.target.id === "em-panel" || event.target.closest("#em-panel-close")) openPanel(""); });
+  $("#em-close").addEventListener("click", () => { if (!busy) { clearInterval(clock); clock = 0; onClose(); } });
+
+  const soon = (show2) => { $("#em-soon").hidden = !show2; };
+  $("#em-layer").addEventListener("click", () => { $("#em-layers").hidden = false; soon(false); });
+  $("#em-layers").addEventListener("click", (event) => {
+    const row = event.target.closest("[data-layer]");
+    if (!row) { if (event.target.id === "em-layers") $("#em-layers").hidden = true; return; }
+    if (row.dataset.layer === "1") $("#em-layers").hidden = true;
+    else if (row.dataset.layer === "2") soon(true);
+    else { soon(false); toast(t("city.soon")); }
+  });
+
+  return {
+    open(character) {
+      ch = character;
+      picked = "";
+      $("#em-toast").hidden = true;
+      $("#em-layers").hidden = true;
+      const fresh = !ch.empire;
+      ensureEmpire(ch);
+      const done = settle(ch);
+      // a new empire starts producing now, so it has to be stored
+      if (fresh || done) onSave(ch).catch(() => toast(t("error.save")));
+      show("empire");
+      mode = "";
+      paint();
+      fit();
+      fit(); // the resource bar has its height only after the first painting
+      if (done) toast(t("empire.done", { name: t(`empire.${done}`) }));
+      clearInterval(clock);
+      clock = setInterval(tick, 1000);
+    }
+  };
+}

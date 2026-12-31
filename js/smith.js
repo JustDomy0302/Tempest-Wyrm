@@ -1,10 +1,11 @@
 // Blacksmith screen: pick a worn piece, pick a stat, pay gold for +1.
-import { t } from "./i18n.js?v=202612311000";
-import { getClass } from "./classes.js?v=202612311000";
-import { computeStats } from "./stats.js?v=202612311000";
-import { GEAR_SLOTS } from "./items.js?v=202612311000";
-import { playSound } from "./audio.js?v=202612311000";
-import { MAX_UPGRADE, UPGRADE_STATS, upgradeLevel, upgradedName, upgradeCost, withUpgrade, applyUpgrade } from "./upgrade.js?v=202612311000";
+import { t } from "./i18n.js?v=202612312016";
+import { getClass } from "./classes.js?v=202612312016";
+import { computeStats } from "./stats.js?v=202612312016";
+import { GEAR_SLOTS } from "./items.js?v=202612312016";
+import { playSound } from "./audio.js?v=202612312016";
+import { ensureEmpire } from "./empire_rules.js?v=202612312016";
+import { MAX_UPGRADE, UPGRADE_STATS, upgradeLevel, upgradedName, upgradeCost, upgradeMaterials, withUpgrade, applyUpgrade } from "./upgrade.js?v=202612312016";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -127,20 +128,30 @@ export function initSmith({ show, onSave, onClose }) {
     price.textContent = cost ? nf.format(cost) : "—";
     price.classList.toggle("poor", cost > (ch.gold || 0));
     $("#sm-gold").textContent = nf.format(ch.gold || 0);
-    $("#sm-upgrade").disabled = !item || maxed || cost > (ch.gold || 0);
+    const need = item && !maxed ? upgradeMaterials(item) : null;
+    const stock = ensureEmpire(ch);
+    let poor = false;
+    for (const id of ["wood", "stone"]) {
+      const el = $(`#sm-${id}`);
+      el.textContent = need ? `${nf.format(need[id])} / ${nf.format(Math.floor(stock[id]))}` : "—";
+      el.classList.toggle("poor", !!need && stock[id] < need[id]);
+      if (need && stock[id] < need[id]) poor = true;
+    }
+    $("#sm-upgrade").disabled = !item || maxed || cost > (ch.gold || 0) || poor;
   }
 
   $("#sm-upgrade").addEventListener("click", async () => {
     if (busy) return;
     busy = true;
     try {
-      const before = { gold: ch.gold, item: ch.equipped?.[slot] };
+      const before = { gold: ch.gold, item: ch.equipped?.[slot], empire: structuredClone(ch.empire) };
       const problem = applyUpgrade(ch, slot, stat);
-      if (problem) return toast(t(problem === "noGold" ? "shop.noGold" : "smith.max"));
+      if (problem) return toast(t(problem === "noGold" ? "shop.noGold" : problem === "noWood" || problem === "noStone" ? `empire.problem.${problem}` : "smith.max"));
       try {
         await onSave(ch);
       } catch {
         ch.gold = before.gold;
+        ch.empire = before.empire;
         ch.equipped[slot] = before.item;
         toast(t("error.save"));
         return paint();
