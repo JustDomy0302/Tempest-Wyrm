@@ -3,6 +3,7 @@
 // Példa:     node tools/simulate.mjs 10 4000 0.5
 import { CLASS_IDS } from '../js/classes.js';
 import { buildFighter, fight } from '../js/combat.js';
+import { RULES } from '../js/stats.js';
 
 // Kis, gyors, ismételhető véletlenszám-generátor (mulberry32).
 function makeRng(seed) {
@@ -16,6 +17,13 @@ function makeRng(seed) {
   };
 }
 
+// "max" as 4th argument: crit, crit damage and armor at their caps.
+const MAXED = process.argv[5] === 'max';
+const build = (id, level, share) => {
+  const f = buildFighter(id, level, share);
+  return MAXED ? { ...f, critPct: RULES.caps.critPct, critMult: 1 + RULES.caps.critDmgPct / 100, defensePct: RULES.caps.defensePct } : f;
+};
+
 export function matrix(level, fights, share) {
   const ids = CLASS_IDS;
   const rng = makeRng(12345);
@@ -28,7 +36,7 @@ export function matrix(level, fights, share) {
       let score = 0;
       let rsum = 0;
       for (let i = 0; i < fights; i++) {
-        const r = fight(buildFighter(x, level, share), buildFighter(y, level, share), rng);
+        const r = fight(build(x, level, share), build(y, level, share), rng);
         score += r.winner === 'a' ? 1 : r.winner === 'draw' ? 0.5 : 0;
         rsum += r.rounds;
       }
