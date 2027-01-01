@@ -1,11 +1,11 @@
 // Arena: three bot opponents near the player's level. Win = gold + XP (limited per day), losing costs nothing.
-import { t } from "./i18n.js?v=202701011130";
-import { getClass, CLASS_IDS } from "./classes.js?v=202701011130";
-import { portraitUrl, RACE_IDS, COLOR_COUNT } from "./races.js?v=202701011130";
-import { buildFighter, fighterFromCharacter, makeEnemy } from "./combat.js?v=202701011130";
-import { computeStats } from "./stats.js?v=202701011130";
-import { addXp } from "./activities.js?v=202701011130";
-import { MAX_LEVEL, xpPerStamina, goldPerStamina } from "./economy.js?v=202701011130";
+import { t } from "./i18n.js?v=202701011535";
+import { getClass, CLASS_IDS } from "./classes.js?v=202701011535";
+import { portraitUrl, RACE_IDS, COLOR_COUNT } from "./races.js?v=202701011535";
+import { buildFighter, fighterFromCharacter, makeEnemy } from "./combat.js?v=202701011535";
+import { computeStats } from "./stats.js?v=202701011535";
+import { addXp } from "./activities.js?v=202701011535";
+import { MAX_LEVEL, xpPerStamina, goldPerStamina } from "./economy.js?v=202701011535";
 
 export const ARENA_BOTS = 3;
 export const ARENA_DAILY_WINS = 10; // rewarded wins per day
@@ -133,7 +133,7 @@ export function initArena({ show, play, onSave, onClose }) {
       const { won } = await play({
         character: ch,
         title: t("loc.arena").toUpperCase(),
-        bgUrl: `assets/backgrounds/bg_storm_${portrait ? "portrait" : "landscape"}.webp`,
+        bgUrl: `assets/backgrounds/bg_storm_${portrait ? "portrait" : "landscape"}_hq.webp`,
         enemy: { name: bot.name, img: portraitUrl(bot.classId, bot.raceId, bot.colorIdx), classId: bot.classId, level: bot.level, power: bot.power, weaponNo: bot.weaponNo },
         rewards: { xp: rw.xp, gold: rw.gold, loot: false }
       });

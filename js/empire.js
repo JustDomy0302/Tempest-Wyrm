@@ -1,10 +1,10 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701011130";
-import { playSound } from "./audio.js?v=202701011130";
-import { isTestMode } from "./settings.js?v=202701011130";
-import { addXp } from "./activities.js?v=202701011130";
-import { timeLeft } from "./witch.js?v=202701011130";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701011130";
+import { t } from "./i18n.js?v=202701011535";
+import { playSound } from "./audio.js?v=202701011535";
+import { isTestMode } from "./settings.js?v=202701011535";
+import { addXp } from "./activities.js?v=202701011535";
+import { timeLeft } from "./witch.js?v=202701011535";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701011535";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -14,53 +14,49 @@ for (const c of ORES) ICON[c] = `assets/ui/empire/icon_${c}.svg`;
 const BAR = { 1: ["wood", "stone", "gold"], 2: ["green", "blue", "red", "purple", "wood", "stone"], 3: ["crystal", "iron", "goldbar", "wood", "stone"] };
 const layerProducers = (layer) => LAYER_BUILDINGS[layer].filter((id) => PRODUCERS[id]);
 
-// The two map pictures. Positions are pixels on the drawings they were measured on:
-// plate = centre and size of the painted name plate, hit = the area of the building.
+// Positions are pixels on a stage of the given size. Layer 1 is one drawing (its mountain belongs to it);
+// Layers 2 and 3 are put together from the separate island and bridge pictures on the common storm background.
+// plate = where the name card sits on the building; hit = the area of the building.
 const MAPS = {
   portrait: {
-    src: "assets/ui/empire/map_portrait.webp", size: [1449, 2576],
-    layer: [232, 104, 390, 112], close: [1343, 105, 132, 132],
-    plate: { citadel: [646, 342, 196, 74], academy: [1215, 835, 218, 74], lumber: [181, 1117, 266, 74], quarry: [1250, 1316, 280, 74], goldpit: [143, 1605, 208, 74], vault: [904, 1895, 292, 74] },
+    src: "assets/ui/empire/map1_portrait.webp", size: [1449, 2576],
+    plate: { citadel: [830, 700], academy: [1015, 1100], lumber: [425, 1385], quarry: [1095, 1545], goldpit: [300, 1840], vault: [790, 2210] },
     hit: { citadel: [475, 200, 1215, 950], academy: [780, 750, 1280, 1210], lumber: [30, 1150, 800, 1540], quarry: [620, 1320, 1420, 1800], goldpit: [0, 1630, 700, 2050], vault: [470, 1930, 1280, 2340] }
   },
   landscape: {
-    src: "assets/ui/empire/map_landscape.webp", size: [2576, 1449],
-    layer: [182, 83, 300, 90], close: [2492, 84, 110, 110],
-    plate: { academy: [986, 279, 208, 66], citadel: [1362, 275, 168, 66], lumber: [490, 626, 232, 66], quarry: [2048, 687, 250, 66], goldpit: [290, 916, 182, 66], vault: [1202, 983, 258, 66] },
+    src: "assets/ui/empire/map1_landscape.webp", size: [2576, 1449],
+    plate: { academy: [860, 580], citadel: [1540, 665], lumber: [750, 855], quarry: [1835, 990], goldpit: [420, 1145], vault: [1095, 1285] },
     hit: { academy: [690, 220, 1075, 620], citadel: [1175, 110, 1930, 700], lumber: [380, 630, 1100, 930], quarry: [1460, 700, 2300, 1150], goldpit: [200, 900, 760, 1200], vault: [820, 1010, 1360, 1360] }
   }
 };
 
-// Layer 2: the orchards; the Pet Arena and the Zoo Sanctuary keep their painted plates and only show "Coming soon".
+// height / width of the island pictures
+const SHAPE = { petarena: 578 / 600, sanctuary: 618 / 600, apple: 537 / 600, blueberry: 541 / 600, crimson: 520 / 600, plum: 554 / 600, hub: 721 / 600, crystalvein: 574 / 600, goldvein: 520 / 600, metalvein: 586 / 600, deepvault: 626 / 600 };
+// islands: [centre x, centre y, width]; bridges: [picture, centre x, centre y, width, mirrored]
+function composed(size, islands, bridges) {
+  const map = { size, islands, bridges, plate: {}, hit: {} };
+  for (const [id, [x, y, w]] of Object.entries(islands)) {
+    const h = w * SHAPE[id];
+    map.hit[id] = [x - w / 2, y - h / 2, x + w / 2, y + h / 2].map(Math.round);
+    map.plate[id] = [x, Math.round(y + h * 0.2)];
+  }
+  return map;
+}
 const MAPS2 = {
-  portrait: {
-    src: "assets/ui/empire/map2_portrait.webp", size: [1449, 2576],
-    layer: [243, 110, 380, 112], close: [1350, 100, 110, 110],
-    plate: { apple: [333, 1330, 500, 85], blueberry: [1070, 1631, 376, 85], crimson: [331, 1959, 461, 85], plum: [1058, 2343, 453, 85] },
-    hit: { petarena: [55, 290, 625, 880], sanctuary: [590, 390, 1420, 1080], apple: [70, 910, 690, 1380], blueberry: [670, 1140, 1400, 1690], crimson: [50, 1360, 800, 2000], plum: [600, 1760, 1390, 2400] }
-  },
-  landscape: {
-    src: "assets/ui/empire/map2_landscape.webp", size: [2576, 1449],
-    layer: [243, 108, 370, 110], close: [2478, 98, 100, 100],
-    plate: { apple: [582, 541, 453, 76], blueberry: [1956, 549, 337, 76], crimson: [884, 1203, 412, 76], plum: [1644, 1308, 412, 76] },
-    hit: { petarena: [550, 140, 1060, 540], sanctuary: [1000, 230, 1690, 760], apple: [360, 505, 940, 900], blueberry: [1560, 515, 2140, 990], crimson: [690, 830, 1270, 1310], plum: [1270, 880, 1870, 1350] }
-  }
+  portrait: composed([1100, 1956],
+    { petarena: [270, 420, 430], sanctuary: [765, 590, 620], apple: [285, 945, 470], blueberry: [805, 1150, 500], crimson: [300, 1455, 480], plum: [780, 1670, 490] },
+    [["stone", 500, 530, 270, false], ["rope", 470, 800, 300, false], ["snow", 880, 880, 250, true], ["rope", 545, 1080, 280, true], ["lava", 545, 1300, 300, false], ["crystal", 540, 1590, 270, true]]),
+  landscape: composed([1920, 1080],
+    { petarena: [500, 310, 330], sanctuary: [975, 400, 500], apple: [365, 690, 390], blueberry: [1545, 545, 420], crimson: [800, 815, 400], plum: [1285, 825, 400] },
+    [["stone", 710, 340, 230, false], ["rope", 625, 570, 300, false], ["snow", 1260, 500, 260, true], ["rope", 560, 790, 230, true], ["lava", 900, 630, 250, false], ["crystal", 1040, 850, 230, true]])
 };
-
-// Layer 3: the mines.
 const MAPS3 = {
-  portrait: {
-    src: "assets/ui/empire/map3_portrait.webp", size: [1449, 2576],
-    layer: [185, 83, 300, 95], close: [1367, 87, 110, 110],
-    plate: { hub: [724, 453, 379, 74], crystalvein: [285, 872, 268, 74], deepvault: [1174, 916, 289, 74], goldvein: [327, 1491, 231, 74], metalvein: [1126, 1641, 244, 74] },
-    hit: { hub: [420, 420, 1010, 1150], crystalvein: [25, 840, 620, 1440], deepvault: [860, 885, 1425, 1540], goldvein: [80, 1460, 740, 2080], metalvein: [720, 1610, 1360, 2280] }
-  },
-  landscape: {
-    src: "assets/ui/empire/map3_landscape.webp", size: [2576, 1449],
-    layer: [181, 83, 300, 95], close: [2492, 84, 110, 110],
-    plate: { hub: [1191, 260, 278, 60], crystalvein: [610, 352, 191, 60], deepvault: [2050, 420, 218, 60], goldvein: [676, 856, 174, 60], metalvein: [1902, 872, 179, 60] },
-    hit: { hub: [980, 190, 1680, 900], crystalvein: [170, 290, 910, 800], deepvault: [1740, 300, 2300, 860], goldvein: [340, 800, 1140, 1330], metalvein: [1385, 820, 2080, 1340] }
-  }
+  portrait: composed([1100, 1956],
+    { hub: [550, 500, 540], crystalvein: [285, 1000, 490], deepvault: [820, 1040, 470], goldvein: [295, 1510, 500], metalvein: [805, 1600, 500] },
+    [["icerail", 380, 760, 300, false], ["rail", 745, 780, 280, true], ["icerail", 555, 1060, 280, true], ["wood", 555, 1570, 300, true], ["wood", 420, 1250, 250, false]]),
+  landscape: composed([1920, 1080],
+    { hub: [960, 390, 500], crystalvein: [400, 400, 430], deepvault: [1520, 420, 410], goldvein: [610, 800, 440], metalvein: [1315, 810, 440] },
+    [["icerail", 665, 480, 300, true], ["rail", 1250, 480, 300, false], ["wood", 765, 620, 260, false], ["wood", 1160, 625, 260, true], ["rail", 965, 850, 330, false]])
 };
 const LAYERS = { 1: MAPS, 2: MAPS2, 3: MAPS3 };
 const CHOOSER = { 1: "layers", 2: "layers2", 3: "layers3" }; // the chooser picture with that layer ticked
@@ -122,13 +118,26 @@ export function initEmpire({ show, onSave, onClose }) {
   function build() {
     const map = mapData();
     screen.dataset.layer = String(layer);
+    $("#em-layer-name").textContent = `Layer ${layer}`;
     const box = $("#em-map");
-    $("#em-map-img").src = map.src;
-    const [lx, ly, lw, lh] = map.layer;
-    place($("#em-layer"), lx - lw / 2, ly - lh / 2, lw, lh);
-    const [cx, cy, cw, chh] = map.close;
-    place($("#em-close"), cx - cw / 2, cy - chh / 2, cw, chh);
-    box.querySelectorAll(".em-hit, .em-plate, .em-bubble").forEach((el) => el.remove());
+    const picture = $("#em-map-img");
+    picture.hidden = !map.src;
+    if (map.src) picture.src = map.src;
+    box.querySelectorAll(".em-hit, .em-plate, .em-bubble, .em-isle, .em-bridge").forEach((el) => el.remove());
+    // bridges first, so the islands cover their ends
+    for (const [name, x, y, w, mirrored] of map.bridges || []) {
+      const img = image(`assets/ui/empire/br_${name}.webp`, `em-bridge${mirrored ? " mirrored" : ""}`);
+      img.style.left = `${(x / map.size[0]) * 100}%`;
+      img.style.top = `${(y / map.size[1]) * 100}%`;
+      img.style.width = `${(w / map.size[0]) * 100}%`;
+      box.append(img);
+    }
+    for (const id of Object.keys(map.islands || {})) {
+      const img = image(`assets/ui/empire/${id}.webp`, "em-isle");
+      const [x0, y0, x1, y1] = map.hit[id];
+      place(img, x0, y0, x1 - x0, y1 - y0);
+      box.append(img);
+    }
     for (const id of Object.keys(map.hit)) {
       const [x0, y0, x1, y1] = map.hit[id];
       const hit = node("button", "em-hit");
@@ -137,19 +146,21 @@ export function initEmpire({ show, onSave, onClose }) {
       hit.setAttribute("aria-label", t(`empire.${id}`));
       place(hit, x0, y0, x1 - x0, y1 - y0);
       box.append(hit);
-      if (!map.plate[id]) continue;
-      const [px, py, pw, ph] = map.plate[id];
+    }
+    for (const id of Object.keys(map.plate)) {
+      const [px, py] = map.plate[id];
       const plate = node("button", "em-plate");
       plate.type = "button";
       plate.dataset.id = id;
-      place(plate, px - pw / 2, py - ph / 2, pw, ph);
+      plate.style.left = `${(px / map.size[0]) * 100}%`;
+      plate.style.top = `${(py / map.size[1]) * 100}%`;
       box.append(plate);
       if (PRODUCERS[id]) {
         const bubble = node("button", "em-bubble");
         bubble.type = "button";
         bubble.dataset.collect = id;
         bubble.style.left = `${(px / map.size[0]) * 100}%`;
-        bubble.style.top = `${((py + ph / 2 + 4) / map.size[1]) * 100}%`;
+        bubble.style.top = `${(py / map.size[1]) * 100}%`;
         bubble.append(image(ICON[PRODUCERS[id]]), node("b"));
         box.append(bubble);
       }
@@ -192,6 +203,7 @@ export function initEmpire({ show, onSave, onClose }) {
     const e = ch.empire;
     for (const plate of screen.querySelectorAll(".em-plate")) {
       const id = plate.dataset.id;
+      if (!BUILDINGS.includes(id)) { plate.replaceChildren(node("span", "", t(`empire.${id}`))); continue; }
       const building = e.build?.id === id;
       plate.classList.toggle("building", building);
       plate.classList.toggle("can", !upgradeProblem(ch, id));
