@@ -1,21 +1,21 @@
 // City screen (main game screen) and the character info screen.
 // The web layout comes first, the phone (portrait) layout is derived from it in css/style.css.
-import { t } from "./i18n.js?v=202701011535";
-import { getClass } from "./classes.js?v=202701011535";
-import { portraitUrl } from "./races.js?v=202701011535";
-import { computeStats, xpForLevel } from "./stats.js?v=202701011535";
-import { initShop } from "./shop.js?v=202701011535";
-import { initPlaces } from "./places.js?v=202701011535";
-import { openSettings } from "./settings.js?v=202701011535";
-import { initDungeons } from "./dungeons.js?v=202701011535";
-import { initWitch, timeLeft, potionLine } from "./witch.js?v=202701011535";
-import { initEmpire } from "./empire.js?v=202701011535";
-import { activePotions, potionById } from "./witch_rules.js?v=202701011535";
-import { initSmith } from "./smith.js?v=202701011535";
-import { upgradedName, upgradeLevel } from "./upgrade.js?v=202701011535";
-import { initArena } from "./arena.js?v=202701011535";
-import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202701011535";
-import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202701011535";
+import { t } from "./i18n.js?v=202701020034";
+import { getClass } from "./classes.js?v=202701020034";
+import { portraitUrl } from "./races.js?v=202701020034";
+import { computeStats, xpForLevel } from "./stats.js?v=202701020034";
+import { initShop } from "./shop.js?v=202701020034";
+import { initPlaces } from "./places.js?v=202701020034";
+import { openSettings } from "./settings.js?v=202701020034";
+import { initDungeons } from "./dungeons.js?v=202701020034";
+import { initWitch, timeLeft, potionLine } from "./witch.js?v=202701020034";
+import { initEmpire } from "./empire.js?v=202701020034";
+import { activePotions, potionById } from "./witch_rules.js?v=202701020034";
+import { initSmith } from "./smith.js?v=202701020034";
+import { upgradedName, upgradeLevel } from "./upgrade.js?v=202701020034";
+import { initArena } from "./arena.js?v=202701020034";
+import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202701020034";
+import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202701020034";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");

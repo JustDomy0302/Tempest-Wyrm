@@ -1,16 +1,16 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701011535";
-import { playSound } from "./audio.js?v=202701011535";
-import { isTestMode } from "./settings.js?v=202701011535";
-import { addXp } from "./activities.js?v=202701011535";
-import { timeLeft } from "./witch.js?v=202701011535";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701011535";
+import { t } from "./i18n.js?v=202701020034";
+import { playSound } from "./audio.js?v=202701020034";
+import { isTestMode } from "./settings.js?v=202701020034";
+import { addXp } from "./activities.js?v=202701020034";
+import { timeLeft } from "./witch.js?v=202701020034";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701020034";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
-const ICON = { wood: "assets/ui/empire/icon_wood.svg", stone: "assets/ui/empire/icon_stone.svg", gold: "assets/ui/icons/coin_gold.webp", xp: "assets/ui/empire/icon_xp.svg" };
+const ICON = { wood: "assets/ui/empire/res_wood.webp", stone: "assets/ui/empire/res_stone.webp", gold: "assets/ui/icons/coin_gold.webp", xp: "assets/ui/empire/icon_xp.svg" };
 for (const c of ["green", "blue", "red", "purple"]) ICON[c] = `assets/ui/witch/fruit_${c}.webp`;
-for (const c of ORES) ICON[c] = `assets/ui/empire/icon_${c}.svg`;
+for (const c of ORES) ICON[c] = `assets/ui/empire/res_${c}.webp`;
 const BAR = { 1: ["wood", "stone", "gold"], 2: ["green", "blue", "red", "purple", "wood", "stone"], 3: ["crystal", "iron", "goldbar", "wood", "stone"] };
 const layerProducers = (layer) => LAYER_BUILDINGS[layer].filter((id) => PRODUCERS[id]);
 

@@ -1,15 +1,15 @@
 // Fight screen: plays a fight from js/combat.js as an animation (rings, HP bars, floating numbers,
 // projectiles), with SKIP, then the WIN / DEFEAT result and the REWARDS panel. The background is the
 // area the player travelled to.
-import { pickEnemy, pickFightClass, enemyImg } from "./enemies.js?v=202701011535";
-import { t } from "./i18n.js?v=202701011535";
-import { fight, fighterFromCharacter, makeEnemy } from "./combat.js?v=202701011535";
-import { getClass, CLASS_IDS } from "./classes.js?v=202701011535";
-import { computeStats } from "./stats.js?v=202701011535";
-import { portraitUrl, RACES } from "./races.js?v=202701011535";
-import { projectileFor } from "./items.js?v=202701011535";
+import { pickEnemy, pickFightClass, enemyImg } from "./enemies.js?v=202701020034";
+import { t } from "./i18n.js?v=202701020034";
+import { fight, fighterFromCharacter, makeEnemy } from "./combat.js?v=202701020034";
+import { getClass, CLASS_IDS } from "./classes.js?v=202701020034";
+import { computeStats } from "./stats.js?v=202701020034";
+import { portraitUrl, RACES } from "./races.js?v=202701020034";
+import { projectileFor } from "./items.js?v=202701020034";
 
-import { playSound } from "./audio.js?v=202701011535";
+import { playSound } from "./audio.js?v=202701020034";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
