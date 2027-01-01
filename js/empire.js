@@ -1,10 +1,10 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701020041";
-import { playSound } from "./audio.js?v=202701020041";
-import { isTestMode } from "./settings.js?v=202701020041";
-import { addXp } from "./activities.js?v=202701020041";
-import { timeLeft } from "./witch.js?v=202701020041";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701020041";
+import { t } from "./i18n.js?v=202701020048";
+import { playSound } from "./audio.js?v=202701020048";
+import { isTestMode } from "./settings.js?v=202701020048";
+import { addXp } from "./activities.js?v=202701020048";
+import { timeLeft } from "./witch.js?v=202701020048";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701020048";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -15,7 +15,9 @@ const BAR = { 1: ["wood", "stone", "gold"], 2: ["green", "blue", "red", "purple"
 // The pets drawn so far, by the fruit colour they belong to; shown in the Zoo Sanctuary.
 const PETS = {
   red: ["scorpion", "lion", "fox", "serpent", "phoenix"],
-  purple: ["hydra", "dragon", "seahorse", "moth", "axolotl"]
+  purple: ["hydra", "dragon", "seahorse", "moth", "axolotl"],
+  green: ["turtle", "deer", "toad", "imp", "panther"],
+  blue: ["stingray", "beetle", "angler", "dragon", "phoenix"]
 };
 const layerProducers = (layer) => LAYER_BUILDINGS[layer].filter((id) => PRODUCERS[id]);
 
@@ -85,6 +87,7 @@ export function initEmpire({ show, onSave, onClose }) {
   let mode = "";
   let layer = 1;
   let picked = ""; // building shown in the panel
+  let pet = ""; // pet previewed in the Zoo Sanctuary, "colour_name"
   let busy = false;
   let timer = 0;
   let clock = 0;
@@ -243,8 +246,8 @@ export function initEmpire({ show, onSave, onClose }) {
         picture.loading = "lazy";
         button.append(picture);
         button.addEventListener("click", () => {
-          $("#em-art").src = src;
-          $("#em-level").textContent = `${t(`pet.${colour}_${name}`)} · ${t("city.soon")}`;
+          pet = `${colour}_${name}`;
+          paintPanel();
         });
         box.append(button);
       }
@@ -258,10 +261,12 @@ export function initEmpire({ show, onSave, onClose }) {
     const id = picked;
     const soon = !BUILDINGS.includes(id);
     panel.toggleAttribute("data-soon", soon);
-    $("#em-art").src = `assets/ui/empire/${id}.webp`;
+    const shown = id === "sanctuary" && pet;
+    const art = shown ? `assets/pets/${pet}.webp` : `assets/ui/empire/${id}.webp`;
+    if ($("#em-art").getAttribute("src") !== art) $("#em-art").src = art;
     $("#em-name").textContent = t(`empire.${id}`);
     paintPets(id === "sanctuary");
-    if (soon) { $("#em-level").textContent = t("city.soon"); return; }
+    if (soon) { $("#em-level").textContent = shown ? `${t(`pet.${pet}`)} · ${t("city.soon")}` : t("city.soon"); return; }
     const e = ch.empire;
     const level = e.levels[id];
     const problem = upgradeProblem(ch, id);
@@ -362,7 +367,7 @@ export function initEmpire({ show, onSave, onClose }) {
     paint();
   }
 
-  const openPanel = (id) => { picked = id; paint(); };
+  const openPanel = (id) => { picked = id; pet = ""; paint(); };
   $("#em-map").addEventListener("click", (event) => {
     const bubble = event.target.closest("[data-collect]");
     if (bubble) return take([bubble.dataset.collect]);

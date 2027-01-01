@@ -6,7 +6,7 @@
 //   Sebzés  = fegyver sebzése + Támadás * (osztályonként: perAttack) + bónusz (felszerelés, főzet)
 // A %-os statok az osztály kezdőértékéből és a bónuszokból (felszerelés, kazamaták,
 // céhportálok) jönnek, és korlátozva vannak.
-import { potionBonuses } from "./witch_rules.js?v=202701020041";
+import { potionBonuses } from "./witch_rules.js?v=202701020048";
 
 export const RULES = {
   pointsPerLevel: 5,
@@ -16,7 +16,7 @@ export const RULES = {
 };
 
 // EXP needed to go from `level` to the next one: see js/economy.js.
-export { xpForLevel } from "./economy.js?v=202701020041";
+export { xpForLevel } from "./economy.js?v=202701020048";
 
 export const EMPTY_BONUSES = Object.freeze({
   attack: 0,

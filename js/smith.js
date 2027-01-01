@@ -1,11 +1,11 @@
 // Blacksmith screen: pick a worn piece, pick a stat, pay gold for +1.
-import { t } from "./i18n.js?v=202701020041";
-import { getClass } from "./classes.js?v=202701020041";
-import { computeStats } from "./stats.js?v=202701020041";
-import { GEAR_SLOTS } from "./items.js?v=202701020041";
-import { playSound } from "./audio.js?v=202701020041";
-import { ensureEmpire } from "./empire_rules.js?v=202701020041";
-import { MAX_UPGRADE, UPGRADE_STATS, upgradeLevel, upgradedName, upgradeCost, upgradeMaterials, withUpgrade, applyUpgrade } from "./upgrade.js?v=202701020041";
+import { t } from "./i18n.js?v=202701020048";
+import { getClass } from "./classes.js?v=202701020048";
+import { computeStats } from "./stats.js?v=202701020048";
+import { GEAR_SLOTS } from "./items.js?v=202701020048";
+import { playSound } from "./audio.js?v=202701020048";
+import { ensureEmpire } from "./empire_rules.js?v=202701020048";
+import { MAX_UPGRADE, UPGRADE_STATS, upgradeLevel, upgradedName, upgradeCost, upgradeMaterials, withUpgrade, applyUpgrade } from "./upgrade.js?v=202701020048";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");

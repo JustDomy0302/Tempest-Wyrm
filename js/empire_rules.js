@@ -1,5 +1,5 @@
 // Empire: Layer 1 economy, Layer 2 orchards, Layer 3 mines; production over real time, one construction at a time. Pure logic, no UI.
-import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202701020041";
+import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202701020048";
 
 export const LAYER_BUILDINGS = {
   1: ["citadel", "academy", "lumber", "quarry", "goldpit", "vault"],
