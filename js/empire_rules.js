@@ -1,5 +1,5 @@
 // Empire (Layer 1): six buildings, wood and stone, production over real time, one construction at a time. Pure logic, no UI.
-import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202612312016";
+import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202612312028";
 
 export const BUILDINGS = ["citadel", "academy", "lumber", "quarry", "goldpit", "vault"];
 export const PRODUCERS = { lumber: "wood", quarry: "stone", goldpit: "gold", academy: "xp" };

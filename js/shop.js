@@ -1,9 +1,9 @@
 // Weapon Shop and Magic Shop: one screen, two tabs (Shop / Inventory), shared logic.
-import { isTestMode } from "./settings.js?v=202612312016";
-import { t } from "./i18n.js?v=202612312016";
-import { playSound } from "./audio.js?v=202612312016";
-import { upgradedName, refundMaterials } from "./upgrade.js?v=202612312016";
-import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, rarityOf, sellPrice } from "./items.js?v=202612312016";
+import { isTestMode } from "./settings.js?v=202612312028";
+import { t } from "./i18n.js?v=202612312028";
+import { playSound } from "./audio.js?v=202612312028";
+import { upgradedName, refundMaterials } from "./upgrade.js?v=202612312028";
+import { BAG_SIZE, REFRESH_COST, bagHasRoom, bagKind, generateStock, rarityOf, sellPrice } from "./items.js?v=202612312028";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");

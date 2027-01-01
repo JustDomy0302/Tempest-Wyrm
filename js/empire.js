@@ -1,10 +1,10 @@
-// Empire screen: the Layer 1 map, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202612312016";
-import { playSound } from "./audio.js?v=202612312016";
-import { isTestMode } from "./settings.js?v=202612312016";
-import { addXp } from "./activities.js?v=202612312016";
-import { timeLeft } from "./witch.js?v=202612312016";
-import { BUILDINGS, PRODUCERS, ensureEmpire, settle, ratePerHour, capacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202612312016";
+// Empire screen: the Layer 1 and Layer 2 maps, the building panel and the layer chooser.
+import { t } from "./i18n.js?v=202612312028";
+import { playSound } from "./audio.js?v=202612312028";
+import { isTestMode } from "./settings.js?v=202612312028";
+import { addXp } from "./activities.js?v=202612312028";
+import { timeLeft } from "./witch.js?v=202612312028";
+import { BUILDINGS, PRODUCERS, ensureEmpire, settle, ratePerHour, capacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202612312028";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -27,6 +27,20 @@ const MAPS = {
   }
 };
 
+// Layer 2: the name plates are part of the drawing, its places only show "Coming soon" for now.
+const MAPS2 = {
+  portrait: {
+    src: "assets/ui/empire/map2_portrait.webp", size: [1449, 2576],
+    layer: [243, 110, 380, 112], close: [1350, 100, 110, 110],
+    hit: { petarena: [55, 290, 625, 880], sanctuary: [590, 390, 1420, 1080], apple: [70, 910, 690, 1380], blueberry: [670, 1140, 1400, 1690], crimson: [50, 1360, 800, 2000], plum: [600, 1760, 1390, 2400] }
+  },
+  landscape: {
+    src: "assets/ui/empire/map2_landscape.webp", size: [2576, 1449],
+    layer: [243, 108, 370, 110], close: [2478, 98, 100, 100],
+    hit: { petarena: [550, 140, 1060, 540], sanctuary: [1000, 230, 1690, 760], apple: [360, 505, 940, 900], blueberry: [1560, 515, 2140, 990], crimson: [690, 830, 1270, 1310], plum: [1270, 880, 1870, 1350] }
+  }
+};
+
 function node(tag, cls, text) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -44,6 +58,7 @@ const amount = (n) => (n >= 10000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k
 export function initEmpire({ show, onSave, onClose }) {
   let ch = null;
   let mode = "";
+  let layer = 1;
   let picked = ""; // building shown in the panel
   let busy = false;
   let timer = 0;
@@ -71,8 +86,9 @@ export function initEmpire({ show, onSave, onClose }) {
   }
 
   // percent box of a rectangle given in map pixels
+  const mapData = () => (layer === 2 ? MAPS2 : MAPS)[mode];
   function place(el, x, y, w, h) {
-    const [W, H] = MAPS[mode].size;
+    const [W, H] = mapData().size;
     el.style.left = `${(x / W) * 100}%`;
     el.style.top = `${(y / H) * 100}%`;
     el.style.width = `${(w / W) * 100}%`;
@@ -80,7 +96,9 @@ export function initEmpire({ show, onSave, onClose }) {
   }
 
   function build() {
-    const map = MAPS[mode];
+    const map = mapData();
+    screen.dataset.layer = String(layer);
+    $("#em-bar").hidden = layer !== 1;
     const box = $("#em-map");
     $("#em-map-img").src = map.src;
     const [lx, ly, lw, lh] = map.layer;
@@ -88,19 +106,21 @@ export function initEmpire({ show, onSave, onClose }) {
     const [cx, cy, cw, chh] = map.close;
     place($("#em-close"), cx - cw / 2, cy - chh / 2, cw, chh);
     box.querySelectorAll(".em-hit, .em-plate, .em-bubble").forEach((el) => el.remove());
-    for (const id of BUILDINGS) {
+    for (const id of Object.keys(map.hit)) {
       const [x0, y0, x1, y1] = map.hit[id];
       const hit = node("button", "em-hit");
       hit.type = "button";
       hit.dataset.id = id;
       hit.setAttribute("aria-label", t(`empire.${id}`));
       place(hit, x0, y0, x1 - x0, y1 - y0);
+      box.append(hit);
+      if (!map.plate) continue;
       const [px, py, pw, ph] = map.plate[id];
       const plate = node("button", "em-plate");
       plate.type = "button";
       plate.dataset.id = id;
       place(plate, px - pw / 2, py - ph / 2, pw, ph);
-      box.append(hit, plate);
+      box.append(plate);
       if (PRODUCERS[id]) {
         const bubble = node("button", "em-bubble");
         bubble.type = "button";
@@ -117,8 +137,8 @@ export function initEmpire({ show, onSave, onClose }) {
     if (screen.hidden || !ch) return;
     const next = innerWidth > innerHeight ? "landscape" : "portrait";
     if (next !== mode) { mode = next; screen.dataset.layout = mode; build(); paint(); }
-    const [W, H] = MAPS[mode].size;
-    const bar = mode === "portrait" ? $("#em-bar").offsetHeight + 8 : 0;
+    const [W, H] = mapData().size;
+    const bar = mode === "portrait" && layer === 1 ? $("#em-bar").offsetHeight + 8 : 0;
     const width = Math.min(innerWidth, ((innerHeight - bar) * W) / H);
     $("#em-map").style.width = `${width}px`;
     $("#em-map").style.height = `${(width * H) / W}px`;
@@ -176,13 +196,15 @@ export function initEmpire({ show, onSave, onClose }) {
     panel.hidden = !picked;
     if (!picked) return;
     const id = picked;
+    panel.dataset.layer = String(layer);
+    $("#em-art").src = `assets/ui/empire/${id}.webp`;
+    $("#em-name").textContent = t(`empire.${id}`);
+    if (layer === 2) { $("#em-level").textContent = t("city.soon"); return; }
     const e = ch.empire;
     const level = e.levels[id];
     const problem = upgradeProblem(ch, id);
     const building = e.build?.id === id;
     const maxed = problem === "max";
-    $("#em-art").src = `assets/ui/empire/${id}.webp`;
-    $("#em-name").textContent = t(`empire.${id}`);
     $("#em-level").textContent = maxed ? `Lv ${level} · ${t("smith.max")}` : `Lv ${level} → ${level + 1}`;
     $("#em-desc").textContent = t(`empire.desc.${id}`);
 
@@ -289,20 +311,32 @@ export function initEmpire({ show, onSave, onClose }) {
   $("#em-panel").addEventListener("click", (event) => { if (event.target.id === "em-panel" || event.target.closest("#em-panel-close")) openPanel(""); });
   $("#em-close").addEventListener("click", () => { if (!busy) { clearInterval(clock); clock = 0; onClose(); } });
 
-  const soon = (show2) => { $("#em-soon").hidden = !show2; };
-  $("#em-layer").addEventListener("click", () => { $("#em-layers").hidden = false; soon(false); });
+  function setLayer(next) {
+    $("#em-layers").hidden = true;
+    if (next === layer) return;
+    layer = next;
+    picked = "";
+    build();
+    paint();
+    fit();
+    fit(); // the resource bar comes back only after the first painting
+  }
+  $("#em-layer").addEventListener("click", () => {
+    $("#em-layers-img").src = `assets/ui/empire/${layer === 2 ? "layers2" : "layers"}.webp`;
+    $("#em-layers").hidden = false;
+  });
   $("#em-layers").addEventListener("click", (event) => {
     const row = event.target.closest("[data-layer]");
     if (!row) { if (event.target.id === "em-layers") $("#em-layers").hidden = true; return; }
-    if (row.dataset.layer === "1") $("#em-layers").hidden = true;
-    else if (row.dataset.layer === "2") soon(true);
-    else { soon(false); toast(t("city.soon")); }
+    if (row.dataset.layer === "3") return toast(t("city.soon"));
+    setLayer(Number(row.dataset.layer));
   });
 
   return {
     open(character) {
       ch = character;
       picked = "";
+      layer = 1;
       $("#em-toast").hidden = true;
       $("#em-layers").hidden = true;
       const fresh = !ch.empire;
