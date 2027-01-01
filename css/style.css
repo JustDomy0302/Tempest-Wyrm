@@ -1354,7 +1354,7 @@ form .btn { margin-top: 14px; }
 .em-row { position: absolute; left: 14%; width: 72%; height: 15.5%; margin: 0; padding: 0; min-height: 0; border: 0; background: none; border-radius: 8px; }
 .em-row:active { background: rgba(120, 225, 255, .18); }
 .em-card[hidden] { display: none; }
-.em-modal[data-layer="2"] .em-text > :not(h3):not(.em-level) { display: none; }
+.em-modal:not([data-layer="1"])[data-layer] .em-text > :not(h3):not(.em-level) { display: none; }
 .em-screen .toast { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); width: max-content; max-width: 90vw; text-align: center; z-index: 6; }
 .sm-mats { display: flex; justify-content: center; gap: 22px; margin: 0; font-size: .85rem; }
 .sm-mats span { display: flex; align-items: center; gap: 5px; }

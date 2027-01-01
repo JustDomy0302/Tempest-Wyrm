@@ -1,10 +1,10 @@
-// Empire screen: the Layer 1 and Layer 2 maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202612312028";
-import { playSound } from "./audio.js?v=202612312028";
-import { isTestMode } from "./settings.js?v=202612312028";
-import { addXp } from "./activities.js?v=202612312028";
-import { timeLeft } from "./witch.js?v=202612312028";
-import { BUILDINGS, PRODUCERS, ensureEmpire, settle, ratePerHour, capacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202612312028";
+// Empire screen: the three layer maps, the building panel and the layer chooser.
+import { t } from "./i18n.js?v=202701011011";
+import { playSound } from "./audio.js?v=202701011011";
+import { isTestMode } from "./settings.js?v=202701011011";
+import { addXp } from "./activities.js?v=202701011011";
+import { timeLeft } from "./witch.js?v=202701011011";
+import { BUILDINGS, PRODUCERS, ensureEmpire, settle, ratePerHour, capacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701011011";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -40,6 +40,22 @@ const MAPS2 = {
     hit: { petarena: [550, 140, 1060, 540], sanctuary: [1000, 230, 1690, 760], apple: [360, 505, 940, 900], blueberry: [1560, 515, 2140, 990], crimson: [690, 830, 1270, 1310], plum: [1270, 880, 1870, 1350] }
   }
 };
+
+// Layer 3: the mines, drawn like Layer 2.
+const MAPS3 = {
+  portrait: {
+    src: "assets/ui/empire/map3_portrait.webp", size: [1449, 2576],
+    layer: [185, 83, 300, 95], close: [1367, 87, 110, 110],
+    hit: { hub: [420, 420, 1010, 1150], crystalvein: [25, 840, 620, 1440], deepvault: [860, 885, 1425, 1540], goldvein: [80, 1460, 740, 2080], metalvein: [720, 1610, 1360, 2280] }
+  },
+  landscape: {
+    src: "assets/ui/empire/map3_landscape.webp", size: [2576, 1449],
+    layer: [181, 83, 300, 95], close: [2492, 84, 110, 110],
+    hit: { hub: [980, 190, 1680, 900], crystalvein: [170, 290, 910, 800], deepvault: [1740, 300, 2300, 860], goldvein: [340, 800, 1140, 1330], metalvein: [1385, 820, 2080, 1340] }
+  }
+};
+const LAYERS = { 1: MAPS, 2: MAPS2, 3: MAPS3 };
+const CHOOSER = { 1: "layers", 2: "layers2", 3: "layers3" }; // the chooser picture with that layer ticked
 
 function node(tag, cls, text) {
   const el = document.createElement(tag);
@@ -86,7 +102,7 @@ export function initEmpire({ show, onSave, onClose }) {
   }
 
   // percent box of a rectangle given in map pixels
-  const mapData = () => (layer === 2 ? MAPS2 : MAPS)[mode];
+  const mapData = () => LAYERS[layer][mode];
   function place(el, x, y, w, h) {
     const [W, H] = mapData().size;
     el.style.left = `${(x / W) * 100}%`;
@@ -199,7 +215,7 @@ export function initEmpire({ show, onSave, onClose }) {
     panel.dataset.layer = String(layer);
     $("#em-art").src = `assets/ui/empire/${id}.webp`;
     $("#em-name").textContent = t(`empire.${id}`);
-    if (layer === 2) { $("#em-level").textContent = t("city.soon"); return; }
+    if (layer !== 1) { $("#em-level").textContent = t("city.soon"); return; }
     const e = ch.empire;
     const level = e.levels[id];
     const problem = upgradeProblem(ch, id);
@@ -322,13 +338,12 @@ export function initEmpire({ show, onSave, onClose }) {
     fit(); // the resource bar comes back only after the first painting
   }
   $("#em-layer").addEventListener("click", () => {
-    $("#em-layers-img").src = `assets/ui/empire/${layer === 2 ? "layers2" : "layers"}.webp`;
+    $("#em-layers-img").src = `assets/ui/empire/${CHOOSER[layer]}.webp`;
     $("#em-layers").hidden = false;
   });
   $("#em-layers").addEventListener("click", (event) => {
     const row = event.target.closest("[data-layer]");
     if (!row) { if (event.target.id === "em-layers") $("#em-layers").hidden = true; return; }
-    if (row.dataset.layer === "3") return toast(t("city.soon"));
     setLayer(Number(row.dataset.layer));
   });
 
