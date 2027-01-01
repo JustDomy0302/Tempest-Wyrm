@@ -1,14 +1,18 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701011011";
-import { playSound } from "./audio.js?v=202701011011";
-import { isTestMode } from "./settings.js?v=202701011011";
-import { addXp } from "./activities.js?v=202701011011";
-import { timeLeft } from "./witch.js?v=202701011011";
-import { BUILDINGS, PRODUCERS, ensureEmpire, settle, ratePerHour, capacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701011011";
+import { t } from "./i18n.js?v=202701011130";
+import { playSound } from "./audio.js?v=202701011130";
+import { isTestMode } from "./settings.js?v=202701011130";
+import { addXp } from "./activities.js?v=202701011130";
+import { timeLeft } from "./witch.js?v=202701011130";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701011130";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
 const ICON = { wood: "assets/ui/empire/icon_wood.svg", stone: "assets/ui/empire/icon_stone.svg", gold: "assets/ui/icons/coin_gold.webp", xp: "assets/ui/empire/icon_xp.svg" };
+for (const c of ["green", "blue", "red", "purple"]) ICON[c] = `assets/ui/witch/fruit_${c}.webp`;
+for (const c of ORES) ICON[c] = `assets/ui/empire/icon_${c}.svg`;
+const BAR = { 1: ["wood", "stone", "gold"], 2: ["green", "blue", "red", "purple", "wood", "stone"], 3: ["crystal", "iron", "goldbar", "wood", "stone"] };
+const layerProducers = (layer) => LAYER_BUILDINGS[layer].filter((id) => PRODUCERS[id]);
 
 // The two map pictures. Positions are pixels on the drawings they were measured on:
 // plate = centre and size of the painted name plate, hit = the area of the building.
@@ -27,30 +31,34 @@ const MAPS = {
   }
 };
 
-// Layer 2: the name plates are part of the drawing, its places only show "Coming soon" for now.
+// Layer 2: the orchards; the Pet Arena and the Zoo Sanctuary keep their painted plates and only show "Coming soon".
 const MAPS2 = {
   portrait: {
     src: "assets/ui/empire/map2_portrait.webp", size: [1449, 2576],
     layer: [243, 110, 380, 112], close: [1350, 100, 110, 110],
+    plate: { apple: [333, 1330, 500, 85], blueberry: [1070, 1631, 376, 85], crimson: [331, 1959, 461, 85], plum: [1058, 2343, 453, 85] },
     hit: { petarena: [55, 290, 625, 880], sanctuary: [590, 390, 1420, 1080], apple: [70, 910, 690, 1380], blueberry: [670, 1140, 1400, 1690], crimson: [50, 1360, 800, 2000], plum: [600, 1760, 1390, 2400] }
   },
   landscape: {
     src: "assets/ui/empire/map2_landscape.webp", size: [2576, 1449],
     layer: [243, 108, 370, 110], close: [2478, 98, 100, 100],
+    plate: { apple: [582, 541, 453, 76], blueberry: [1956, 549, 337, 76], crimson: [884, 1203, 412, 76], plum: [1644, 1308, 412, 76] },
     hit: { petarena: [550, 140, 1060, 540], sanctuary: [1000, 230, 1690, 760], apple: [360, 505, 940, 900], blueberry: [1560, 515, 2140, 990], crimson: [690, 830, 1270, 1310], plum: [1270, 880, 1870, 1350] }
   }
 };
 
-// Layer 3: the mines, drawn like Layer 2.
+// Layer 3: the mines.
 const MAPS3 = {
   portrait: {
     src: "assets/ui/empire/map3_portrait.webp", size: [1449, 2576],
     layer: [185, 83, 300, 95], close: [1367, 87, 110, 110],
+    plate: { hub: [724, 453, 379, 74], crystalvein: [285, 872, 268, 74], deepvault: [1174, 916, 289, 74], goldvein: [327, 1491, 231, 74], metalvein: [1126, 1641, 244, 74] },
     hit: { hub: [420, 420, 1010, 1150], crystalvein: [25, 840, 620, 1440], deepvault: [860, 885, 1425, 1540], goldvein: [80, 1460, 740, 2080], metalvein: [720, 1610, 1360, 2280] }
   },
   landscape: {
     src: "assets/ui/empire/map3_landscape.webp", size: [2576, 1449],
     layer: [181, 83, 300, 95], close: [2492, 84, 110, 110],
+    plate: { hub: [1191, 260, 278, 60], crystalvein: [610, 352, 191, 60], deepvault: [2050, 420, 218, 60], goldvein: [676, 856, 174, 60], metalvein: [1902, 872, 179, 60] },
     hit: { hub: [980, 190, 1680, 900], crystalvein: [170, 290, 910, 800], deepvault: [1740, 300, 2300, 860], goldvein: [340, 800, 1140, 1330], metalvein: [1385, 820, 2080, 1340] }
   }
 };
@@ -114,7 +122,6 @@ export function initEmpire({ show, onSave, onClose }) {
   function build() {
     const map = mapData();
     screen.dataset.layer = String(layer);
-    $("#em-bar").hidden = layer !== 1;
     const box = $("#em-map");
     $("#em-map-img").src = map.src;
     const [lx, ly, lw, lh] = map.layer;
@@ -130,7 +137,7 @@ export function initEmpire({ show, onSave, onClose }) {
       hit.setAttribute("aria-label", t(`empire.${id}`));
       place(hit, x0, y0, x1 - x0, y1 - y0);
       box.append(hit);
-      if (!map.plate) continue;
+      if (!map.plate[id]) continue;
       const [px, py, pw, ph] = map.plate[id];
       const plate = node("button", "em-plate");
       plate.type = "button";
@@ -154,7 +161,7 @@ export function initEmpire({ show, onSave, onClose }) {
     const next = innerWidth > innerHeight ? "landscape" : "portrait";
     if (next !== mode) { mode = next; screen.dataset.layout = mode; build(); paint(); }
     const [W, H] = mapData().size;
-    const bar = mode === "portrait" && layer === 1 ? $("#em-bar").offsetHeight + 8 : 0;
+    const bar = mode === "portrait" ? $("#em-bar").offsetHeight + 8 : 0;
     const width = Math.min(innerWidth, ((innerHeight - bar) * W) / H);
     $("#em-map").style.width = `${width}px`;
     $("#em-map").style.height = `${(width * H) / W}px`;
@@ -163,25 +170,22 @@ export function initEmpire({ show, onSave, onClose }) {
 
   function paintBar() {
     const e = ch.empire;
-    const cap = capacity(e.levels.vault);
-    const chip = (kind, text, full) => {
-      const el = node("span", `em-res${full ? " full" : ""}`);
+    const chips = BAR[layer].map((kind) => {
+      const cap = kind === "wood" || kind === "stone" ? capacity(e.levels.vault) : ORES.includes(kind) ? oreCapacity(e.levels.deepvault) : 0;
+      const have = kind === "gold" ? ch.gold || 0 : e[kind];
+      const el = node("span", `em-res${cap && have >= cap ? " full" : ""}`);
       el.dataset.res = kind;
       el.title = t(`empire.res.${kind}`);
-      el.append(image(ICON[kind]), node("b", "", text));
+      // the other layers show wood and stone without the capacity, to keep the bar short
+      const short = !cap || (layer !== 1 && (kind === "wood" || kind === "stone"));
+      el.append(image(ICON[kind]), node("b", "", short ? amount(have) : `${amount(have)} / ${amount(cap)}`));
       return el;
-    };
-    const any = Object.keys(PRODUCERS).some((id) => ready(ch, id) > 0);
+    });
     const all = node("button", "em-all", t("empire.collectAll"));
     all.type = "button";
     all.id = "em-all";
-    all.disabled = !any;
-    $("#em-bar").replaceChildren(
-      chip("wood", `${amount(e.wood)} / ${amount(cap)}`, e.wood >= cap),
-      chip("stone", `${amount(e.stone)} / ${amount(cap)}`, e.stone >= cap),
-      chip("gold", amount(ch.gold || 0)),
-      all
-    );
+    all.disabled = !layerProducers(layer).some((id) => ready(ch, id) > 0);
+    $("#em-bar").replaceChildren(...chips, all);
   }
 
   function paintMap() {
@@ -212,10 +216,11 @@ export function initEmpire({ show, onSave, onClose }) {
     panel.hidden = !picked;
     if (!picked) return;
     const id = picked;
-    panel.dataset.layer = String(layer);
+    const soon = !BUILDINGS.includes(id);
+    panel.toggleAttribute("data-soon", soon);
     $("#em-art").src = `assets/ui/empire/${id}.webp`;
     $("#em-name").textContent = t(`empire.${id}`);
-    if (layer !== 1) { $("#em-level").textContent = t("city.soon"); return; }
+    if (soon) { $("#em-level").textContent = t("city.soon"); return; }
     const e = ch.empire;
     const level = e.levels[id];
     const problem = upgradeProblem(ch, id);
@@ -231,8 +236,10 @@ export function initEmpire({ show, onSave, onClose }) {
       const per = kind === "wood" || kind === "stone" ? 1 : 24;
       const rate = (l) => `${amount(Math.round(ratePerHour(id, l, ch.level) * per))} ${t(`empire.res.${kind}`)} / ${t(per === 1 ? "empire.hour" : "empire.day")}`;
       info.textContent = line(rate(level), rate(level + 1));
-    } else if (id === "vault") info.textContent = line(`${t("empire.capacity")} ${amount(capacity(level))}`, amount(capacity(level + 1)));
-    else info.textContent = t("empire.citadelInfo", { n: level });
+    } else if (id === "vault" || id === "deepvault") {
+      const cap = id === "vault" ? capacity : oreCapacity;
+      info.textContent = line(`${t("empire.capacity")} ${amount(cap(level))}`, amount(cap(level + 1)));
+    } else info.textContent = t(id === "hub" ? "empire.hubInfo" : "empire.citadelInfo", { n: level });
 
     const take = $("#em-collect");
     take.hidden = !kind;
@@ -321,7 +328,7 @@ export function initEmpire({ show, onSave, onClose }) {
     const el = event.target.closest(".em-hit, .em-plate");
     if (el) openPanel(el.dataset.id);
   });
-  $("#em-bar").addEventListener("click", (event) => { if (event.target.closest("#em-all")) take(Object.keys(PRODUCERS)); });
+  $("#em-bar").addEventListener("click", (event) => { if (event.target.closest("#em-all")) take(layerProducers(layer)); });
   $("#em-collect").addEventListener("click", () => take([picked]));
   $("#em-upgrade").addEventListener("click", upgrade);
   $("#em-panel").addEventListener("click", (event) => { if (event.target.id === "em-panel" || event.target.closest("#em-panel-close")) openPanel(""); });
@@ -354,7 +361,7 @@ export function initEmpire({ show, onSave, onClose }) {
       layer = 1;
       $("#em-toast").hidden = true;
       $("#em-layers").hidden = true;
-      const fresh = !ch.empire;
+      const fresh = !ch.empire?.at?.apple; // also an empire from before the orchards and mines
       ensureEmpire(ch);
       const done = settle(ch);
       // a new empire starts producing now, so it has to be stored

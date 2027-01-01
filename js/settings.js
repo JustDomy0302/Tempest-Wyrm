@@ -1,5 +1,5 @@
-import { t, setLanguage, applyStatic } from "./i18n.js?v=202701011011";
-import { LINKS } from "./config.js?v=202701011011";
+import { t, setLanguage, applyStatic } from "./i18n.js?v=202701011130";
+import { LINKS } from "./config.js?v=202701011130";
 
 // Settings screen: music/SFX volume, language, test mode. Saved per device (localStorage).
 // js/audio.js reads getSettings() and listens for the "tw-volume" event.

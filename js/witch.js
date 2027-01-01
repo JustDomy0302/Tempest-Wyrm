@@ -1,8 +1,9 @@
 // Witch screen: Scroll Fusion and Brew Blessing.
-import { t } from "./i18n.js?v=202701011011";
-import { playSound } from "./audio.js?v=202701011011";
-import { FUSE_COUNT, POTIONS, potionById, activePotions, potionCost, brewProblem, brew, fuse, fuseKey, scrollValue, fusedValue } from "./witch_rules.js?v=202701011011";
-import { BAG_SIZE } from "./items.js?v=202701011011";
+import { t } from "./i18n.js?v=202701011130";
+import { playSound } from "./audio.js?v=202701011130";
+import { FUSE_COUNT, POTIONS, potionById, activePotions, potionCost, POTION_FRUIT, brewProblem, brew, fuse, fuseKey, scrollValue, fusedValue } from "./witch_rules.js?v=202701011130";
+import { ensureEmpire } from "./empire_rules.js?v=202701011130";
+import { BAG_SIZE } from "./items.js?v=202701011130";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -131,9 +132,13 @@ export function initWitch({ show, onSave, onClose }) {
     const price = $("#wt-cost");
     price.textContent = nf.format(cost);
     price.classList.toggle("poor", cost > (ch.gold || 0));
+    const stock = ensureEmpire(ch)[def.fruit];
+    $("#wt-need-img").src = `assets/ui/witch/fruit_${def.fruit}.webp`;
+    $("#wt-need").textContent = `${nf.format(stock)}/${POTION_FRUIT}`;
+    $("#wt-need").classList.toggle("poor", stock < POTION_FRUIT);
     $("#wt-gold").textContent = nf.format(ch.gold || 0);
     const problem = brewProblem(ch, potion);
-    $("#wt-note").textContent = problem === "full" ? t("witch.full") : on.some((a) => a.id === potion) ? t("witch.extend") : t("witch.active", { n: on.length });
+    $("#wt-note").textContent = problem === "full" ? t("witch.full") : problem === "noFruit" ? t("witch.noFruit") : on.some((a) => a.id === potion) ? t("witch.extend") : t("witch.active", { n: on.length });
     $("#wt-brew").disabled = !!problem;
   }
 
@@ -150,7 +155,7 @@ export function initWitch({ show, onSave, onClose }) {
     if (busy) return null;
     busy = true;
     try {
-      const before = structuredClone({ gold: ch.gold, bag: ch.bag, potions: ch.potions });
+      const before = structuredClone({ gold: ch.gold, bag: ch.bag, potions: ch.potions, empire: ch.empire });
       const result = action();
       try {
         await onSave(ch);
@@ -185,7 +190,7 @@ export function initWitch({ show, onSave, onClose }) {
     if (result === "") {
       playSound("coin");
       toast(t("witch.brewed", { name: t(`witch.potion.${id}`) }));
-    } else if (result) toast(t(result === "noGold" ? "shop.noGold" : "witch.full"));
+    } else if (result) toast(t(result === "noGold" ? "shop.noGold" : result === "noFruit" ? "witch.noFruit" : "witch.full"));
     paint();
   });
   for (const b of screen.querySelectorAll(".wt-tab")) b.addEventListener("click", () => { tab = b.dataset.tab; paint(); });

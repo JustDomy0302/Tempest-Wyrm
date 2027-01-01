@@ -1,11 +1,13 @@
 // Witch rules: scroll fusion (3 identical scrolls -> 1 stronger) and potions. Pure logic, no UI.
-import { goldPerStamina, niceRound } from "./economy.js?v=202701011011";
+import { ensureEmpire } from "./empire_rules.js?v=202701011130";
+import { goldPerStamina, niceRound } from "./economy.js?v=202701011130";
 
 export const FUSE_COUNT = 3;
 export const FUSE_BONUS = 1.35; // value of the fused scroll compared with one of the three
 
 export const POTION_DAYS = 3;
 export const MAX_POTIONS = 2;
+export const POTION_FRUIT = 10; // fruit from the Layer 2 orchards for one brew
 const DAY = 86400000;
 // hpPct / dmgPct multiply the final value, critPct / critDmgPct are added points
 export const POTIONS = [
@@ -26,10 +28,11 @@ export function potionBonuses(ch, now = Date.now()) {
 
 export const potionCost = (level) => niceRound(Math.max(20, goldPerStamina(level) * 250));
 
-// "" or the reason why it can not be brewed: "full", "noGold".
+// "" or the reason why it can not be brewed: "full", "noFruit", "noGold".
 export function brewProblem(ch, id, now = Date.now()) {
   const on = activePotions(ch, now);
   if (!on.some((p) => p.id === id) && on.length >= MAX_POTIONS) return "full";
+  if (ensureEmpire(ch, now)[potionById(id).fruit] < POTION_FRUIT) return "noFruit";
   if ((ch.gold || 0) < potionCost(ch.level)) return "noGold";
   return "";
 }
@@ -39,6 +42,7 @@ export function brew(ch, id, now = Date.now()) {
   const problem = brewProblem(ch, id, now);
   if (problem) return problem;
   ch.gold -= potionCost(ch.level);
+  ch.empire[potionById(id).fruit] -= POTION_FRUIT;
   const on = activePotions(ch, now);
   const old = on.find((p) => p.id === id);
   if (old) old.until += POTION_DAYS * DAY; else on.push({ id, until: now + POTION_DAYS * DAY });
