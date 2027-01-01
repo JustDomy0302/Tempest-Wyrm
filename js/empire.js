@@ -1,10 +1,10 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701020034";
-import { playSound } from "./audio.js?v=202701020034";
-import { isTestMode } from "./settings.js?v=202701020034";
-import { addXp } from "./activities.js?v=202701020034";
-import { timeLeft } from "./witch.js?v=202701020034";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701020034";
+import { t } from "./i18n.js?v=202701020041";
+import { playSound } from "./audio.js?v=202701020041";
+import { isTestMode } from "./settings.js?v=202701020041";
+import { addXp } from "./activities.js?v=202701020041";
+import { timeLeft } from "./witch.js?v=202701020041";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701020041";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -12,6 +12,11 @@ const ICON = { wood: "assets/ui/empire/res_wood.webp", stone: "assets/ui/empire/
 for (const c of ["green", "blue", "red", "purple"]) ICON[c] = `assets/ui/witch/fruit_${c}.webp`;
 for (const c of ORES) ICON[c] = `assets/ui/empire/res_${c}.webp`;
 const BAR = { 1: ["wood", "stone", "gold"], 2: ["green", "blue", "red", "purple", "wood", "stone"], 3: ["crystal", "iron", "goldbar", "wood", "stone"] };
+// The pets drawn so far, by the fruit colour they belong to; shown in the Zoo Sanctuary.
+const PETS = {
+  red: ["scorpion", "lion", "fox", "serpent", "phoenix"],
+  purple: ["hydra", "dragon", "seahorse", "moth", "axolotl"]
+};
 const layerProducers = (layer) => LAYER_BUILDINGS[layer].filter((id) => PRODUCERS[id]);
 
 // Positions are pixels on a stage of the given size. Layer 1 is one drawing (its mountain belongs to it);
@@ -223,6 +228,29 @@ export function initEmpire({ show, onSave, onClose }) {
     return el;
   }
 
+  // A preview of the collection: tapping a pet shows it large, with its name.
+  function paintPets(show) {
+    const box = $("#em-pets");
+    box.hidden = !show;
+    if (!show || box.childElementCount) return;
+    for (const [colour, names] of Object.entries(PETS)) {
+      for (const name of names) {
+        const button = node("button", "em-pet");
+        button.type = "button";
+        button.setAttribute("aria-label", t(`pet.${colour}_${name}`));
+        const src = `assets/pets/${colour}_${name}.webp`;
+        const picture = image(src);
+        picture.loading = "lazy";
+        button.append(picture);
+        button.addEventListener("click", () => {
+          $("#em-art").src = src;
+          $("#em-level").textContent = `${t(`pet.${colour}_${name}`)} · ${t("city.soon")}`;
+        });
+        box.append(button);
+      }
+    }
+  }
+
   function paintPanel() {
     const panel = $("#em-panel");
     panel.hidden = !picked;
@@ -232,6 +260,7 @@ export function initEmpire({ show, onSave, onClose }) {
     panel.toggleAttribute("data-soon", soon);
     $("#em-art").src = `assets/ui/empire/${id}.webp`;
     $("#em-name").textContent = t(`empire.${id}`);
+    paintPets(id === "sanctuary");
     if (soon) { $("#em-level").textContent = t("city.soon"); return; }
     const e = ch.empire;
     const level = e.levels[id];
