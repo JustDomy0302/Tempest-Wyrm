@@ -1,17 +1,17 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701020048";
-import { playSound } from "./audio.js?v=202701020048";
-import { isTestMode } from "./settings.js?v=202701020048";
-import { addXp } from "./activities.js?v=202701020048";
-import { timeLeft } from "./witch.js?v=202701020048";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701020048";
+import { t } from "./i18n.js?v=202701021040";
+import { playSound } from "./audio.js?v=202701021040";
+import { isTestMode } from "./settings.js?v=202701021040";
+import { addXp } from "./activities.js?v=202701021040";
+import { timeLeft } from "./witch.js?v=202701021040";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021040";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
 const ICON = { wood: "assets/ui/empire/res_wood.webp", stone: "assets/ui/empire/res_stone.webp", gold: "assets/ui/icons/coin_gold.webp", xp: "assets/ui/empire/icon_xp.svg" };
 for (const c of ["green", "blue", "red", "purple"]) ICON[c] = `assets/ui/witch/fruit_${c}.webp`;
 for (const c of ORES) ICON[c] = `assets/ui/empire/res_${c}.webp`;
-const BAR = { 1: ["wood", "stone", "gold"], 2: ["green", "blue", "red", "purple", "wood", "stone"], 3: ["crystal", "iron", "goldbar", "wood", "stone"] };
+const BAR = { 1: ["wood", "stone", "gold"], 2: ["green", "blue", "red", "purple", "gold"], 3: ["crystal", "iron", "goldbar", "gold"] };
 // The pets drawn so far, by the fruit colour they belong to; shown in the Zoo Sanctuary.
 const PETS = {
   red: ["scorpion", "lion", "fox", "serpent", "phoenix"],
@@ -299,7 +299,7 @@ export function initEmpire({ show, onSave, onClose }) {
     costs.hidden = maxed || building;
     if (!costs.hidden) {
       const cost = upgradeCost(ch, id);
-      costs.replaceChildren(costChip("wood", cost.wood, e.wood), costChip("stone", cost.stone, e.stone), costChip("gold", cost.gold, ch.gold || 0), node("span", "em-time", `⏳ ${isTestMode() ? "0m" : timeLeft(Date.now() + buildMinutes(level) * 60000)}`));
+      costs.replaceChildren(...Object.entries(cost).map(([k, n]) => costChip(k, n, k === "gold" ? ch.gold || 0 : e[k])), node("span", "em-time", `⏳ ${isTestMode() ? "0m" : timeLeft(Date.now() + buildMinutes(level) * 60000)}`));
     }
     const go = $("#em-upgrade");
     go.disabled = !!problem;

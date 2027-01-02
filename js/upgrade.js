@@ -1,6 +1,6 @@
 // Blacksmith rules: a worn piece can be raised to +15, one chosen stat per level. Pure logic, no UI.
-import { ensureEmpire } from "./empire_rules.js?v=202701020048";
-import { weaponPrice, niceRound } from "./economy.js?v=202701020048";
+import { ensureEmpire } from "./empire_rules.js?v=202701021040";
+import { weaponPrice, niceRound } from "./economy.js?v=202701021040";
 
 export const MAX_UPGRADE = 15;
 export const UPGRADE_STATS = ["attack", "stamina", "critPct", "critDmgPct"];

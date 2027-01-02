@@ -1,5 +1,5 @@
 // Equip / unequip / enchant rules. Pure logic on a character object (no UI).
-import { bagHasRoom, GEAR_SLOTS, makeStarterWeapon } from "./items.js?v=202701020048";
+import { bagHasRoom, GEAR_SLOTS, makeStarterWeapon } from "./items.js?v=202701021040";
 
 // Old saves: make sure the character has an equipment record and a weapon.
 export function ensureGear(ch) {

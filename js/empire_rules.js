@@ -1,5 +1,5 @@
 // Empire: Layer 1 economy, Layer 2 orchards, Layer 3 mines; production over real time, one construction at a time. Pure logic, no UI.
-import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202701020048";
+import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202701021040";
 
 export const LAYER_BUILDINGS = {
   1: ["citadel", "academy", "lumber", "quarry", "goldpit", "vault"],
@@ -73,19 +73,29 @@ export function settle(ch, now = Date.now()) {
   return done;
 }
 
+// Each layer is paid with its own materials (plus the hero's gold): wood and stone on Layer 1,
+// an orchard's own fruit on Layer 2, the three ores on Layer 3.
+const ORE_COST = { crystal: 12, iron: 20, goldbar: 4 }; // at level 1, about two days of mining
+const FRUIT_COST = 16; // at level 1, two days of that orchard
+
 export function upgradeCost(ch, id) {
   const level = ensureEmpire(ch).levels[id];
-  const mult = id === "citadel" ? 1.5 : id === "hub" ? 1.2 : id === "vault" || id === "deepvault" ? 0.8 : LAYER_BUILDINGS[2].includes(id) ? 0.6 : 1;
-  return {
-    wood: niceRound(150 * Math.pow(level, 1.8) * mult),
-    stone: niceRound(120 * Math.pow(level, 1.8) * mult),
-    gold: niceRound(goldPerStamina(ch.level) * 40 * level)
-  };
+  const grow = Math.pow(level, 1.8);
+  const mult = id === "citadel" ? 1.5 : id === "hub" ? 1.2 : id === "vault" || id === "deepvault" ? 0.8 : 1;
+  const cost = {};
+  if (LAYER_BUILDINGS[2].includes(id)) cost[PRODUCERS[id]] = niceRound(FRUIT_COST * grow);
+  else if (LAYER_BUILDINGS[3].includes(id)) for (const kind of ORES) cost[kind] = niceRound(ORE_COST[kind] * grow * mult);
+  else {
+    cost.wood = niceRound(150 * grow * mult);
+    cost.stone = niceRound(120 * grow * mult);
+  }
+  cost.gold = niceRound(goldPerStamina(ch.level) * 40 * level);
+  return cost;
 }
 
 export const buildMinutes = (level) => Math.round(5 * Math.pow(level, 2.2));
 
-// Why a building can not be upgraded: "", "max", "citadel", "hub", "busy", "vault", "noWood", "noStone", "noGold".
+// Why a building can not be upgraded: "", "max", "citadel", "hub", "busy", "vault", "deepvault" or "no" + the missing resource.
 export function upgradeProblem(ch, id) {
   const e = ensureEmpire(ch);
   const level = e.levels[id];
@@ -94,10 +104,11 @@ export function upgradeProblem(ch, id) {
   if (leader && level >= e.levels[leader]) return leader;
   if (e.build) return "busy";
   const cost = upgradeCost(ch, id);
-  const cap = capacity(e.levels.vault);
-  if (Math.max(cost.wood, cost.stone) > cap && Math.max(cost.wood - e.wood, cost.stone - e.stone) > 0) return "vault";
-  if (e.wood < cost.wood) return "noWood";
-  if (e.stone < cost.stone) return "noStone";
+  const short = Object.keys(cost).filter((kind) => kind !== "gold" && e[kind] < cost[kind]);
+  // a price the store can not even hold asks for a bigger store first
+  if (short.some((kind) => (kind === "wood" || kind === "stone") && cost[kind] > capacity(e.levels.vault))) return "vault";
+  if (short.some((kind) => ORES.includes(kind) && cost[kind] > oreCapacity(e.levels.deepvault))) return "deepvault";
+  if (short.length) return "no" + short[0][0].toUpperCase() + short[0].slice(1);
   if ((ch.gold || 0) < cost.gold) return "noGold";
   return "";
 }
@@ -108,9 +119,10 @@ export function startUpgrade(ch, id, now = Date.now(), instant = false) {
   if (problem) return problem;
   const e = ch.empire;
   const cost = upgradeCost(ch, id);
-  e.wood -= cost.wood;
-  e.stone -= cost.stone;
-  ch.gold -= cost.gold;
+  for (const [kind, n] of Object.entries(cost)) {
+    if (kind === "gold") ch.gold -= n;
+    else e[kind] -= n;
+  }
   e.build = { id, until: instant ? now : now + buildMinutes(e.levels[id]) * 60000 };
   if (instant) settle(ch, now);
   return "";
