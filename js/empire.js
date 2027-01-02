@@ -1,10 +1,10 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701021537";
-import { playSound } from "./audio.js?v=202701021537";
-import { isTestMode } from "./settings.js?v=202701021537";
-import { addXp } from "./activities.js?v=202701021537";
-import { timeLeft } from "./witch.js?v=202701021537";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021537";
+import { t } from "./i18n.js?v=202701021544";
+import { playSound } from "./audio.js?v=202701021544";
+import { isTestMode } from "./settings.js?v=202701021544";
+import { addXp } from "./activities.js?v=202701021544";
+import { timeLeft } from "./witch.js?v=202701021544";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021544";
 
 const $ = (sel) => document.querySelector(sel);
 const SVG = "http://www.w3.org/2000/svg";
@@ -78,17 +78,17 @@ const MAPS2 = {
       ["rope", "sanctuary", [0.18, 0.66], "apple", [0.76, 0.4]], ["lava", "apple", [0.76, 0.66], "crimson", [0.2, 0.45]],
       ["crystal", "crimson", [0.8, 0.55], "plum", [0.2, 0.55]]])
 };
+// The bridge pictures are drawn along the isometric diagonal, so the Layer 3 islands are placed to keep every
+// bridge at that slope. The first crystal bridge continues the ice track already painted on the Crystal Vein.
 const MAPS3 = {
   portrait: composed([1100, 1956],
-    { hub: [550, 500, 540], crystalvein: [285, 1000, 490], deepvault: [820, 1040, 470], goldvein: [295, 1510, 500], metalvein: [805, 1600, 500] },
-    [["icerail", "hub", [0.3, 0.72], "crystalvein", [0.38, 0.4]], ["rail", "hub", [0.7, 0.72], "deepvault", [0.62, 0.4]],
-      ["icerail", "crystalvein", [0.8, 0.6], "deepvault", [0.2, 0.6]], ["wood", "deepvault", [0.3, 0.72], "goldvein", [0.74, 0.36]],
-      ["wood", "goldvein", [0.76, 0.62], "metalvein", [0.2, 0.52]]]),
+    { hub: [700, 450, 500], crystalvein: [290, 800, 460], deepvault: [830, 1050, 450], goldvein: [290, 1390, 460], metalvein: [810, 1610, 480] },
+    [["icerail", "hub", [0.2, 0.68], "crystalvein", [0.52, 0.23]], ["icerail", "crystalvein", [0.93, 0.68], "deepvault", [0.26, 0.38]],
+      ["wood", "deepvault", [0.25, 0.72], "goldvein", [0.74, 0.3]], ["rail", "goldvein", [0.85, 0.66], "metalvein", [0.19, 0.39]]]),
   landscape: composed([1920, 1080],
-    { hub: [960, 390, 500], crystalvein: [400, 400, 430], deepvault: [1520, 420, 410], goldvein: [610, 800, 440], metalvein: [1315, 810, 440] },
-    [["icerail", "crystalvein", [0.8, 0.58], "hub", [0.18, 0.66]], ["rail", "hub", [0.82, 0.65], "deepvault", [0.18, 0.56]],
-      ["wood", "hub", [0.3, 0.74], "goldvein", [0.68, 0.36]], ["wood", "hub", [0.7, 0.74], "metalvein", [0.32, 0.36]],
-      ["rail", "goldvein", [0.8, 0.62], "metalvein", [0.2, 0.6]]])
+    { hub: [960, 540, 500], crystalvein: [360, 300, 430], deepvault: [1560, 300, 430], goldvein: [360, 810, 430], metalvein: [1560, 810, 430] },
+    [["icerail", "crystalvein", [0.92, 0.68], "hub", [0.18, 0.44]], ["rail", "hub", [0.82, 0.44], "deepvault", [0.08, 0.665]],
+      ["wood", "hub", [0.18, 0.75], "goldvein", [0.92, 0.53]], ["wood", "hub", [0.82, 0.75], "metalvein", [0.08, 0.52]]])
 };
 const LAYERS = { 1: MAPS, 2: MAPS2, 3: MAPS3 };
 const CHOOSER = { 1: "layers", 2: "layers2", 3: "layers3" }; // the chooser picture with that layer ticked
