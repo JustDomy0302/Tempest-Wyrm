@@ -1,10 +1,10 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701021057";
-import { playSound } from "./audio.js?v=202701021057";
-import { isTestMode } from "./settings.js?v=202701021057";
-import { addXp } from "./activities.js?v=202701021057";
-import { timeLeft } from "./witch.js?v=202701021057";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021057";
+import { t } from "./i18n.js?v=202701021106";
+import { playSound } from "./audio.js?v=202701021106";
+import { isTestMode } from "./settings.js?v=202701021106";
+import { addXp } from "./activities.js?v=202701021106";
+import { timeLeft } from "./witch.js?v=202701021106";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021106";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -82,6 +82,8 @@ export function initEmpire({ show, onSave, onClose }) {
   let picked = ""; // building shown in the panel
   let pet = ""; // pet previewed in the Zoo Sanctuary, "colour_name"
   let busy = false;
+  let fight = null; // the Pet Arena duel on screen: petFight's result and the hits shown so far
+  let fightClock = 0;
   let timer = 0;
   let clock = 0;
   const screen = $("#screen-empire");
@@ -283,21 +285,100 @@ export function initEmpire({ show, onSave, onClose }) {
     $("#em-why").textContent = problem === "noFruit" ? t(`empire.problem.no${colour[0].toUpperCase()}${colour.slice(1)}`) : "";
   }
 
+  // ---------- Pet Arena ----------
+  function paintArena() {
+    const wins = arenaWins(ch);
+    $("#em-wins").textContent = petsUnlocked(ch.level) ? t("duel.wins", { n: wins, max: ARENA_WINS, fruit: ARENA_FRUIT }) : t("duel.noPet", { n: petUnlockLevel(0) });
+    const champs = $("#em-champs");
+    if (!champs.childElementCount) {
+      for (const colour of FRUITS) {
+        const button = node("button", "em-champ");
+        button.type = "button";
+        button.dataset.colour = colour;
+        button.append(image("", "face"), node("b"), image(ICON[colour], "fruit"));
+        button.addEventListener("click", () => startFight(colour));
+        champs.append(button);
+      }
+    }
+    const running = !!fight && fight.step < fight.log.length;
+    for (const button of champs.children) {
+      const mine = champion(ch, button.dataset.colour);
+      button.hidden = !mine;
+      if (!mine) continue;
+      const src = `assets/pets/${mine.key}.webp`;
+      const face = button.querySelector(".face");
+      if (face.getAttribute("src") !== src) face.src = src;
+      button.querySelector("b").textContent = `Lv ${mine.level}`;
+      button.disabled = running || wins >= ARENA_WINS;
+      button.setAttribute("aria-label", `${t("duel.fight")}: ${t(`pet.${mine.key}`)}`);
+    }
+    const stage = $("#em-stage");
+    stage.hidden = !fight;
+    $("#em-art").hidden = !!fight;
+    if (!fight) { $("#em-result").textContent = wins >= ARENA_WINS ? t("duel.done") : petsUnlocked(ch.level) ? t("duel.pick") : ""; return; }
+    const hit = fight.step ? fight.log[fight.step - 1] : null;
+    [fight.mine, fight.foe].forEach((p, side) => {
+      const box = stage.children[side];
+      const src = `assets/pets/${p.key}.webp`;
+      const picture = box.querySelector("img");
+      if (picture.getAttribute("src") !== src) picture.src = src;
+      const hp = hit ? hit.hp[side] : fight.full[side];
+      box.querySelector("i").style.width = `${(hp / fight.full[side]) * 100}%`;
+      box.querySelector("figcaption").textContent = `${t(side ? "duel.wild" : "duel.yours")} · Lv ${p.level}`;
+      box.querySelector(".dmg").textContent = hit && hit.side !== side ? `-${hit.damage}${hit.crit ? "!" : ""}` : "";
+      box.classList.toggle("down", hp <= 0);
+    });
+    $("#em-result").textContent = running ? "" : fight.win ? t("duel.win", { n: ARENA_FRUIT, fruit: t(`empire.res.${fight.colour}`) }) : t("duel.lose");
+  }
+
+  function stopFight() {
+    clearInterval(fightClock);
+    fight = null;
+    $("#em-art").hidden = false;
+  }
+
+  async function startFight(colour) {
+    if (busy || (fight && fight.step < fight.log.length)) return;
+    busy = true;
+    try {
+      const before = snapshot();
+      const result = petFight(ch, colour);
+      if (!result) return;
+      if (!(await save(before))) return;
+      if (picked !== "petarena") return;
+      clearInterval(fightClock);
+      fight = { ...result, step: 0 };
+      fightClock = setInterval(() => {
+        fight.step++;
+        playSound("hit");
+        if (fight.step >= fight.log.length) clearInterval(fightClock);
+        paintPanel();
+      }, 420);
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
   function paintPanel() {
     const panel = $("#em-panel");
     panel.hidden = !picked;
     if (!picked) return;
     const id = picked;
-    const soon = !BUILDINGS.includes(id);
+    const arena = id === "petarena";
+    const soon = !arena && !BUILDINGS.includes(id);
     const shown = id === "sanctuary" && pet;
     panel.toggleAttribute("data-soon", soon);
     panel.toggleAttribute("data-zoo", id === "sanctuary");
+    panel.toggleAttribute("data-arena", arena);
+    $("#em-duel").hidden = !arena;
     const art = shown ? `assets/pets/${pet}.webp` : `assets/ui/empire/${id}.webp`;
     if ($("#em-art").getAttribute("src") !== art) $("#em-art").src = art;
     $("#em-name").textContent = t(`empire.${id}`);
     paintPets(id === "sanctuary");
     $("#em-feed10").hidden = true;
     if (soon) { $("#em-level").textContent = t("city.soon"); return; }
+    if (arena) { $("#em-level").textContent = ""; return paintArena(); }
     if (shown) return paintPet();
     const e = ch.empire;
     const level = e.levels[id];
@@ -423,7 +504,7 @@ export function initEmpire({ show, onSave, onClose }) {
     paint();
   }
 
-  const openPanel = (id) => { picked = id; pet = ""; paint(); };
+  const openPanel = (id) => { stopFight(); picked = id; pet = ""; paint(); };
   $("#em-map").addEventListener("click", (event) => {
     const bubble = event.target.closest("[data-collect]");
     if (bubble) return take([bubble.dataset.collect]);
@@ -441,6 +522,7 @@ export function initEmpire({ show, onSave, onClose }) {
     $("#em-layers").hidden = true;
     if (next === layer) return;
     layer = next;
+    stopFight();
     picked = "";
     build();
     paint();
@@ -460,6 +542,7 @@ export function initEmpire({ show, onSave, onClose }) {
   return {
     open(character) {
       ch = character;
+      stopFight();
       picked = "";
       layer = 1;
       $("#em-toast").hidden = true;

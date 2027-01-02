@@ -1,6 +1,6 @@
 // Empire: Layer 1 economy, Layer 2 zoo and orchards, Layer 3 mines; production over real time. Every layer has its own
 // main building, materials and builders. Pure logic, no UI.
-import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202701021057";
+import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202701021106";
 
 export const LAYER_BUILDINGS = {
   1: ["citadel", "academy", "lumber", "quarry", "goldpit", "vault"],
@@ -214,4 +214,58 @@ export function collect(ch, id, now = Date.now()) {
   } else if (kind === "gold") ch.gold = (ch.gold || 0) + n;
   e.buf[id] -= n;
   return n;
+}
+
+// ---------- Pet Arena ----------
+// Colour fights colour: the highest-level pet of that colour goes in. Wins pay that colour's fruit.
+export const ARENA_WINS = 10; // rewarded wins per day, all colours together
+export const ARENA_FRUIT = 3;
+
+export function champion(ch, colour) {
+  let best = null;
+  PETS[colour].slice(0, petsUnlocked(ch.level)).forEach((name, index) => {
+    const level = petLevel(ch, `${colour}_${name}`);
+    if (!best || level >= best.level) best = { key: `${colour}_${name}`, index, level }; // a tie goes to the later, stronger one
+  });
+  return best;
+}
+
+export const petPower = (index, level) => (level + 10) * (1 + 0.12 * index);
+
+const dayKey = (now) => new Date(now).toLocaleDateString("sv-SE");
+export function arenaWins(ch, now = Date.now()) {
+  const record = ensureEmpire(ch).arena;
+  return record?.day === dayKey(now) ? record.wins : 0;
+}
+
+export function duel(mine, foe, rng = Math.random) {
+  const power = [mine, foe].map((p) => petPower(p.index, p.level));
+  const full = power.map((p) => Math.round(p * 6));
+  const hp = [...full];
+  const log = [];
+  let side = rng() < 0.5 ? 0 : 1;
+  while (hp[0] > 0 && hp[1] > 0) {
+    const crit = rng() < 0.2;
+    const damage = Math.round(power[side] * (0.8 + rng() * 0.4) * (crit ? 1.5 : 1));
+    hp[1 - side] = Math.max(0, hp[1 - side] - damage);
+    log.push({ side, damage, crit, hp: [...hp] });
+    side = 1 - side;
+  }
+  return { full, log, win: hp[0] > 0 };
+}
+
+// One fight against a wild pet of the same colour. Returns null when there is no pet or no win left today.
+export function petFight(ch, colour, now = Date.now(), rng = Math.random) {
+  settle(ch, now);
+  const mine = champion(ch, colour);
+  const wins = arenaWins(ch, now);
+  if (!mine || wins >= ARENA_WINS) return null;
+  const names = PETS[colour];
+  const index = Math.max(0, Math.min(names.length - 1, mine.index + Math.floor(rng() * 3) - 1));
+  const level = Math.max(1, Math.min(MAX_PET, mine.level + Math.floor(rng() * 6) - 4)); // mostly a touch weaker
+  const foe = { key: `${colour}_${names[index]}`, index, level };
+  const result = duel(mine, foe, rng);
+  if (result.win) ch.empire[colour] += ARENA_FRUIT;
+  ch.empire.arena = { day: dayKey(now), wins: wins + (result.win ? 1 : 0) };
+  return { colour, mine, foe, ...result };
 }

@@ -1,22 +1,22 @@
 // City screen (main game screen) and the character info screen.
 // The web layout comes first, the phone (portrait) layout is derived from it in css/style.css.
-import { t } from "./i18n.js?v=202701021057";
-import { getClass } from "./classes.js?v=202701021057";
-import { portraitUrl } from "./races.js?v=202701021057";
-import { computeStats, xpForLevel } from "./stats.js?v=202701021057";
-import { initShop } from "./shop.js?v=202701021057";
-import { initPlaces } from "./places.js?v=202701021057";
-import { openSettings, isTestMode } from "./settings.js?v=202701021057";
-import { initDungeons } from "./dungeons.js?v=202701021057";
-import { initWitch, timeLeft, potionLine } from "./witch.js?v=202701021057";
-import { EMPIRE_LEVEL } from "./empire_rules.js?v=202701021057";
-import { initEmpire } from "./empire.js?v=202701021057";
-import { activePotions, potionById } from "./witch_rules.js?v=202701021057";
-import { initSmith } from "./smith.js?v=202701021057";
-import { upgradedName, upgradeLevel } from "./upgrade.js?v=202701021057";
-import { initArena } from "./arena.js?v=202701021057";
-import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202701021057";
-import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202701021057";
+import { t } from "./i18n.js?v=202701021106";
+import { getClass } from "./classes.js?v=202701021106";
+import { portraitUrl } from "./races.js?v=202701021106";
+import { computeStats, xpForLevel } from "./stats.js?v=202701021106";
+import { initShop } from "./shop.js?v=202701021106";
+import { initPlaces } from "./places.js?v=202701021106";
+import { openSettings, isTestMode } from "./settings.js?v=202701021106";
+import { initDungeons, dungeonState } from "./dungeons.js?v=202701021106";
+import { initWitch, timeLeft, potionLine } from "./witch.js?v=202701021106";
+import { EMPIRE_LEVEL } from "./empire_rules.js?v=202701021106";
+import { initEmpire } from "./empire.js?v=202701021106";
+import { activePotions, potionById } from "./witch_rules.js?v=202701021106";
+import { initSmith } from "./smith.js?v=202701021106";
+import { upgradedName, upgradeLevel } from "./upgrade.js?v=202701021106";
+import { initArena } from "./arena.js?v=202701021106";
+import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202701021106";
+import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202701021106";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -57,7 +57,16 @@ function fillBar(bar, xp, max) {
 }
 
 // ---------- City ----------
+// Why a town location is still closed, or "". Test mode opens everything.
+function lockReason(character, id) {
+  if (isTestMode()) return "";
+  if (id === "empire" && character.level < EMPIRE_LEVEL) return t("city.locked", { n: EMPIRE_LEVEL });
+  if ((id === "blacksmith" || id === "witch") && !(dungeonState(character, 0).cleared && dungeonState(character, 1).cleared)) return t("city.lockedDungeons");
+  return "";
+}
+
 export function renderCity(character) {
+  for (const el of document.querySelectorAll("#loc-list .loc")) el.classList.toggle("locked", !!lockReason(character, el.dataset.loc));
   $("#city-portrait").src = portraitUrl(character.classId, character.raceId, character.colorIdx, true);
   $("#city-name").textContent = character.name;
   $("#city-level").textContent = t("city.level", { level: character.level });
@@ -499,12 +508,10 @@ export function initGame({ show, onMenu, onSave }) {
     else if (ch && loc.dataset.loc === "tavern") places.openTavern(ch);
     else if (ch && loc.dataset.loc === "dungeons") dungeons.open(ch);
     else if (ch && loc.dataset.loc === "arena") arena.open(ch);
+    else if (ch && lockReason(ch, loc.dataset.loc)) toast(lockReason(ch, loc.dataset.loc));
     else if (ch && loc.dataset.loc === "blacksmith") smith.open(ch);
     else if (ch && loc.dataset.loc === "witch") witch.open(ch);
-    else if (ch && loc.dataset.loc === "empire") {
-      if (ch.level < EMPIRE_LEVEL && !isTestMode()) toast(t("city.locked", { n: EMPIRE_LEVEL }));
-      else empire.open(ch);
-    }
+    else if (ch && loc.dataset.loc === "empire") empire.open(ch);
     else toast(t("city.soon"));
   });
 
