@@ -1,10 +1,10 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701021544";
-import { playSound } from "./audio.js?v=202701021544";
-import { isTestMode } from "./settings.js?v=202701021544";
-import { addXp } from "./activities.js?v=202701021544";
-import { timeLeft } from "./witch.js?v=202701021544";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021544";
+import { t } from "./i18n.js?v=202701021555";
+import { playSound } from "./audio.js?v=202701021555";
+import { isTestMode } from "./settings.js?v=202701021555";
+import { addXp } from "./activities.js?v=202701021555";
+import { timeLeft } from "./witch.js?v=202701021555";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021555";
 
 const $ = (sel) => document.querySelector(sel);
 const SVG = "http://www.w3.org/2000/svg";
@@ -20,12 +20,12 @@ const layerProducers = (layer) => LAYER_BUILDINGS[layer].filter((id) => PRODUCER
 // plate = where the name card sits on the building; hit = the area of the building.
 const MAPS = {
   portrait: {
-    src: "assets/ui/empire/map1_portrait.webp", size: [1449, 2576],
+    src: "assets/ui/empire/map1_portrait_cut.webp", size: [1449, 2576],
     plate: { citadel: [830, 700], academy: [1015, 1100], lumber: [425, 1385], quarry: [1095, 1545], goldpit: [300, 1840], vault: [790, 2210] },
     hit: { citadel: [475, 200, 1215, 950], academy: [780, 750, 1280, 1210], lumber: [30, 1150, 800, 1540], quarry: [620, 1320, 1420, 1800], goldpit: [0, 1630, 700, 2050], vault: [470, 1930, 1280, 2340] }
   },
   landscape: {
-    src: "assets/ui/empire/map1_landscape.webp", size: [2576, 1449],
+    src: "assets/ui/empire/map1_landscape_cut.webp", size: [2576, 1449],
     plate: { academy: [860, 580], citadel: [1540, 665], lumber: [750, 855], quarry: [1835, 990], goldpit: [420, 1145], vault: [1095, 1285] },
     hit: { academy: [690, 220, 1075, 620], citadel: [1175, 110, 1930, 700], lumber: [380, 630, 1100, 930], quarry: [1460, 700, 2300, 1150], goldpit: [200, 900, 760, 1200], vault: [820, 1010, 1360, 1360] }
   }
