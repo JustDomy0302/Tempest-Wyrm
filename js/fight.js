@@ -1,15 +1,15 @@
 // Fight screen: plays a fight from js/combat.js as an animation (rings, HP bars, floating numbers,
 // projectiles), with SKIP, then the WIN / DEFEAT result and the REWARDS panel. The background is the
 // area the player travelled to.
-import { pickEnemy, pickFightClass, enemyImg } from "./enemies.js?v=202701021106";
-import { t } from "./i18n.js?v=202701021106";
-import { fight, fighterFromCharacter, makeEnemy } from "./combat.js?v=202701021106";
-import { getClass, CLASS_IDS } from "./classes.js?v=202701021106";
-import { computeStats } from "./stats.js?v=202701021106";
-import { portraitUrl, RACES } from "./races.js?v=202701021106";
-import { projectileFor } from "./items.js?v=202701021106";
+import { pickEnemy, pickFightClass, enemyImg } from "./enemies.js?v=202701021121";
+import { t } from "./i18n.js?v=202701021121";
+import { fight, fighterFromCharacter, makeEnemy } from "./combat.js?v=202701021121";
+import { getClass, CLASS_IDS } from "./classes.js?v=202701021121";
+import { computeStats } from "./stats.js?v=202701021121";
+import { portraitUrl, RACES } from "./races.js?v=202701021121";
+import { projectileFor } from "./items.js?v=202701021121";
 
-import { playSound } from "./audio.js?v=202701021106";
+import { playSound } from "./audio.js?v=202701021121";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -130,15 +130,18 @@ async function shoot(side, classId, fast, art) {
 }
 
 // opts: { character, title, bg, enemy: { name, img, classId }, rewards: { xp, gold, loot } }  ->  Promise<{ won }>
+// A fight that is already decided (the Pet Arena) passes duel: { me, foe, log, won, color } instead of character
+// and enemy; me / foe are { img, classId, maxHp, damage, critPct, critMult } and rewards: { icon, label, wins }.
 async function play(opts) {
-  const ch = opts.character, cls = getClass(ch.classId);
-  const me = fighterFromCharacter(ch, cls, computeStats(ch, cls));
-  const foe = makeEnemy(opts.enemy.classId, opts.enemy.level ?? ch.level, opts.enemy.power ?? 0.75);
-  if (opts.enemy.critPct != null) foe.critPct = opts.enemy.critPct;       // dungeon enemies hit critically more often / harder
-  if (opts.enemy.critDmgPct != null) foe.critMult = 1 + opts.enemy.critDmgPct / 100;
-  const log = [];
-  const res = fight(me, foe, Math.random, log);
-  const won = res.winner === "a";
+  const duel = opts.duel;
+  const ch = opts.character, cls = duel ? null : getClass(ch.classId);
+  const me = duel ? duel.me : fighterFromCharacter(ch, cls, computeStats(ch, cls));
+  const foe = duel ? duel.foe : makeEnemy(opts.enemy.classId, opts.enemy.level ?? ch.level, opts.enemy.power ?? 0.75);
+  if (opts.enemy?.critPct != null) foe.critPct = opts.enemy.critPct;       // dungeon enemies hit critically more often / harder
+  if (opts.enemy?.critDmgPct != null) foe.critMult = 1 + opts.enemy.critDmgPct / 100;
+  const log = duel ? duel.log : [];
+  const res = duel ? duel.log[duel.log.length - 1] : fight(me, foe, Math.random, log);
+  const won = duel ? duel.won : res.winner === "a";
 
   // Background: the area's own picture (assets/ui/fight/bg_<areaId>.webp) if it exists, else the default one.
   const bgs = [opts.bgUrl ? `url("${opts.bgUrl}")` : null, AREA_BGS.has(opts.areaId) ? `url("assets/ui/fight/bg_${opts.areaId}.webp")` : null, 'url("assets/ui/fight/bg_default.webp")'].filter(Boolean);
@@ -146,9 +149,10 @@ async function play(opts) {
   $("#fight-title").textContent = opts.title;
   $("#fight-titlebar").hidden = false;
   $("#fight-center").classList.remove("won");
-  $("#fight-img-a").src = portraitUrl(ch.classId, ch.raceId, ch.colorIdx);
-  $("#fight-img-b").src = opts.enemy.img;
-  { const m = /enemies\/([a-z]+)_/.exec(opts.enemy.img || ""); $("#ring-b").dataset.color = opts.enemy.color || (m ? m[1] : "blue"); } // portrait backdrop follows the enemy colour
+  $("#fight").classList.toggle("pets", !!duel);
+  $("#fight-img-a").src = duel ? me.img : portraitUrl(ch.classId, ch.raceId, ch.colorIdx);
+  $("#fight-img-b").src = duel ? foe.img : opts.enemy.img;
+  { const m = /enemies\/([a-z]+)_/.exec(opts.enemy?.img || ""); $("#ring-b").dataset.color = duel?.color || opts.enemy?.color || (m ? m[1] : "blue"); } // portrait backdrop follows the enemy colour
   $("#fstats-a").innerHTML = statsHtml(me);
   $("#fstats-b").innerHTML = statsHtml(foe);
   for (const r of ["#ring-a", "#ring-b"]) $(r).classList.remove("dead");
@@ -160,8 +164,8 @@ async function play(opts) {
   claim.setAttribute("aria-label", t("fight.claim"));
   setHp("a", me.maxHp, me.maxHp); setHp("b", foe.maxHp, foe.maxHp);
   showFn("fight");
-  const myArt = ch.equipped && ch.equipped.weapon && ch.equipped.weapon.art ? ch.equipped.weapon.art : weaponKey(ch.classId, 0);
-  const foeArt = weaponKey(opts.enemy.classId, opts.enemy.weaponNo || 0);
+  const myArt = duel ? weaponKey(me.classId, 0) : ch.equipped?.weapon?.art || weaponKey(ch.classId, 0);
+  const foeArt = weaponKey(foe.classId, duel ? 0 : opts.enemy.weaponNo || 0);
   requestAnimationFrame(() => { placeWeapon("a", myArt); placeWeapon("b", foeArt); });
 
   let skipped = false, ended = false;
@@ -182,7 +186,15 @@ async function play(opts) {
     const rw = opts.rewards;
     const panel = $("#fight-rewards");
     const slot = (el, icon, label) => { el.innerHTML = icon ? `<img src="${icon}" alt=""><span>${label}</span>` : ""; };
-    if (won) {
+    if (won && duel) {
+      slot($("#rw-gold"), rw.icon, rw.label);
+      slot($("#rw-xp"), me.img, rw.wins);
+      panel.classList.add("nb");
+      $(".rw-bg", panel).src = "assets/ui/fight/rewards_nobonus.webp";
+      panel.hidden = false;
+      $("#fight-center").classList.add("won");
+      btn.hidden = true;
+    } else if (won) {
       slot($("#rw-gold"), "assets/ui/fight/icon_gold.webp", `+${nf.format(rw.gold)}`);
       slot($("#rw-xp"), "assets/ui/fight/icon_xp.webp", `+${nf.format(rw.xp)} XP`);
       panel.classList.toggle("nb", !rw.loot);

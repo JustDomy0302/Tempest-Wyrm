@@ -1387,19 +1387,9 @@ form .btn { margin-top: 14px; }
 .em-modal[data-arena] .em-text > :not(h3):not(.em-duel) { display: none; }
 .em-art[hidden] { display: none; }
 .em-duel { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
-.em-duel[hidden], .em-stage[hidden], .em-champ[hidden] { display: none; }
+.em-duel[hidden], .em-champ[hidden] { display: none; }
 .em-wins { font-size: .86rem; color: #a9bdd2; }
 .em-result { min-height: 1.3em; font-weight: 700; color: #ffd27a; }
-.em-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
-.em-stage figure { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; }
-.em-stage img { width: 100%; aspect-ratio: 1; object-fit: contain; }
-.em-stage .foe img { transform: scaleX(-1); }
-.em-stage .down img { filter: grayscale(1) brightness(.45); }
-.em-stage .hp { display: block; width: 100%; height: 9px; background: #2a1418; border: 1px solid #4c6582; border-radius: 6px; overflow: hidden; }
-.em-stage .hp i { display: block; height: 100%; background: linear-gradient(#7dfcae, #22a862); transition: width .3s; }
-.em-stage .foe .hp i { background: linear-gradient(#ff9c8f, #c23b32); }
-.em-stage figcaption { font-size: .74rem; color: #a9bdd2; }
-.em-stage .dmg { position: absolute; top: 8px; left: 0; right: 0; color: #fff; font-size: 1.25rem; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 .em-champs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
 .em-champ { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 4px; min-height: 0; color: #eaf6ff; background: rgba(9, 17, 30, .9); border: 1px solid #4c6582; border-radius: 10px; }
 .em-champ .face { width: 100%; aspect-ratio: 1; object-fit: contain; }
@@ -1410,5 +1400,8 @@ form .btn { margin-top: 14px; }
 .em-screen[data-layout="landscape"] .em-modal[data-arena] .em-card { flex-direction: column; width: min(470px, 100%); gap: 8px; }
 .em-screen[data-layout="landscape"] .em-modal[data-arena] .em-text { width: 100%; }
 .em-screen[data-layout="landscape"] .em-modal[data-arena] .em-art { width: 60%; max-height: 30vh; }
-.em-screen[data-layout="landscape"] .em-modal[data-arena] .em-art[hidden] { display: none; }
 .em-modal[data-arena] .em-card > * { flex-shrink: 0; }
+/* pets on the fight screen: the whole animal inside the ring, yours turned to face the enemy */
+.fight.pets .ring .rportrait img { width: 90%; height: 90%; margin: 5%; object-fit: contain; object-position: 50% 50%; }
+.fight.pets #ring-a .rportrait img { transform: scaleX(-1); }
+.fight.pets .ring .rportrait { background: radial-gradient(circle at 50% 45%, #56708f, #1a2638 82%); }

@@ -1,10 +1,10 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701021106";
-import { playSound } from "./audio.js?v=202701021106";
-import { isTestMode } from "./settings.js?v=202701021106";
-import { addXp } from "./activities.js?v=202701021106";
-import { timeLeft } from "./witch.js?v=202701021106";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021106";
+import { t } from "./i18n.js?v=202701021121";
+import { playSound } from "./audio.js?v=202701021121";
+import { isTestMode } from "./settings.js?v=202701021121";
+import { addXp } from "./activities.js?v=202701021121";
+import { timeLeft } from "./witch.js?v=202701021121";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021121";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -75,15 +75,13 @@ function image(src, cls) {
 }
 const amount = (n) => (n >= 10000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1)}k` : nf.format(Math.floor(n)));
 
-export function initEmpire({ show, onSave, onClose }) {
+export function initEmpire({ show, play, onSave, onClose }) {
   let ch = null;
   let mode = "";
   let layer = 1;
   let picked = ""; // building shown in the panel
   let pet = ""; // pet previewed in the Zoo Sanctuary, "colour_name"
   let busy = false;
-  let fight = null; // the Pet Arena duel on screen: petFight's result and the hits shown so far
-  let fightClock = 0;
   let timer = 0;
   let clock = 0;
   const screen = $("#screen-empire");
@@ -300,7 +298,6 @@ export function initEmpire({ show, onSave, onClose }) {
         champs.append(button);
       }
     }
-    const running = !!fight && fight.step < fight.log.length;
     for (const button of champs.children) {
       const mine = champion(ch, button.dataset.colour);
       button.hidden = !mine;
@@ -309,51 +306,31 @@ export function initEmpire({ show, onSave, onClose }) {
       const face = button.querySelector(".face");
       if (face.getAttribute("src") !== src) face.src = src;
       button.querySelector("b").textContent = `Lv ${mine.level}`;
-      button.disabled = running || wins >= ARENA_WINS;
+      button.disabled = busy || wins >= ARENA_WINS;
       button.setAttribute("aria-label", `${t("duel.fight")}: ${t(`pet.${mine.key}`)}`);
     }
-    const stage = $("#em-stage");
-    stage.hidden = !fight;
-    $("#em-art").hidden = !!fight;
-    if (!fight) { $("#em-result").textContent = wins >= ARENA_WINS ? t("duel.done") : petsUnlocked(ch.level) ? t("duel.pick") : ""; return; }
-    const hit = fight.step ? fight.log[fight.step - 1] : null;
-    [fight.mine, fight.foe].forEach((p, side) => {
-      const box = stage.children[side];
-      const src = `assets/pets/${p.key}.webp`;
-      const picture = box.querySelector("img");
-      if (picture.getAttribute("src") !== src) picture.src = src;
-      const hp = hit ? hit.hp[side] : fight.full[side];
-      box.querySelector("i").style.width = `${(hp / fight.full[side]) * 100}%`;
-      box.querySelector("figcaption").textContent = `${t(side ? "duel.wild" : "duel.yours")} · Lv ${p.level}`;
-      box.querySelector(".dmg").textContent = hit && hit.side !== side ? `-${hit.damage}${hit.crit ? "!" : ""}` : "";
-      box.classList.toggle("down", hp <= 0);
-    });
-    $("#em-result").textContent = running ? "" : fight.win ? t("duel.win", { n: ARENA_FRUIT, fruit: t(`empire.res.${fight.colour}`) }) : t("duel.lose");
+    $("#em-result").textContent = wins >= ARENA_WINS ? t("duel.done") : petsUnlocked(ch.level) ? t("duel.pick") : "";
   }
 
-  function stopFight() {
-    clearInterval(fightClock);
-    fight = null;
-    $("#em-art").hidden = false;
-  }
-
+  // The fight itself is played on the same fight screen the hero uses.
   async function startFight(colour) {
-    if (busy || (fight && fight.step < fight.log.length)) return;
+    if (busy) return;
     busy = true;
     try {
       const before = snapshot();
       const result = petFight(ch, colour);
-      if (!result) return;
-      if (!(await save(before))) return;
-      if (picked !== "petarena") return;
-      clearInterval(fightClock);
-      fight = { ...result, step: 0 };
-      fightClock = setInterval(() => {
-        fight.step++;
-        playSound("hit");
-        if (fight.step >= fight.log.length) clearInterval(fightClock);
-        paintPanel();
-      }, 420);
+      if (!result || !(await save(before))) return;
+      const wins = arenaWins(ch);
+      await play({
+        duel: result,
+        title: t("empire.petarena"),
+        areaId: "firearena",
+        rewards: { icon: ICON[colour], label: `+${ARENA_FRUIT}`, wins: `${wins}/${ARENA_WINS}` }
+      });
+      show("empire");
+      fit();
+      clearInterval(clock);
+      clock = setInterval(tick, 1000); // it stops itself while another screen is shown
     } finally {
       busy = false;
       paint();
@@ -504,7 +481,7 @@ export function initEmpire({ show, onSave, onClose }) {
     paint();
   }
 
-  const openPanel = (id) => { stopFight(); picked = id; pet = ""; paint(); };
+  const openPanel = (id) => { picked = id; pet = ""; paint(); };
   $("#em-map").addEventListener("click", (event) => {
     const bubble = event.target.closest("[data-collect]");
     if (bubble) return take([bubble.dataset.collect]);
@@ -522,7 +499,6 @@ export function initEmpire({ show, onSave, onClose }) {
     $("#em-layers").hidden = true;
     if (next === layer) return;
     layer = next;
-    stopFight();
     picked = "";
     build();
     paint();
@@ -542,7 +518,6 @@ export function initEmpire({ show, onSave, onClose }) {
   return {
     open(character) {
       ch = character;
-      stopFight();
       picked = "";
       layer = 1;
       $("#em-toast").hidden = true;
