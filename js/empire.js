@@ -1,10 +1,10 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701021040";
-import { playSound } from "./audio.js?v=202701021040";
-import { isTestMode } from "./settings.js?v=202701021040";
-import { addXp } from "./activities.js?v=202701021040";
-import { timeLeft } from "./witch.js?v=202701021040";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ensureEmpire, settle, ratePerHour, capacity, oreCapacity, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021040";
+import { t } from "./i18n.js?v=202701021057";
+import { playSound } from "./audio.js?v=202701021057";
+import { isTestMode } from "./settings.js?v=202701021057";
+import { addXp } from "./activities.js?v=202701021057";
+import { timeLeft } from "./witch.js?v=202701021057";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021057";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -12,13 +12,6 @@ const ICON = { wood: "assets/ui/empire/res_wood.webp", stone: "assets/ui/empire/
 for (const c of ["green", "blue", "red", "purple"]) ICON[c] = `assets/ui/witch/fruit_${c}.webp`;
 for (const c of ORES) ICON[c] = `assets/ui/empire/res_${c}.webp`;
 const BAR = { 1: ["wood", "stone", "gold"], 2: ["green", "blue", "red", "purple", "gold"], 3: ["crystal", "iron", "goldbar", "gold"] };
-// The pets drawn so far, by the fruit colour they belong to; shown in the Zoo Sanctuary.
-const PETS = {
-  red: ["scorpion", "lion", "fox", "serpent", "phoenix"],
-  purple: ["hydra", "dragon", "seahorse", "moth", "axolotl"],
-  green: ["turtle", "deer", "toad", "imp", "panther"],
-  blue: ["stingray", "beetle", "angler", "dragon", "phoenix"]
-};
 const layerProducers = (layer) => LAYER_BUILDINGS[layer].filter((id) => PRODUCERS[id]);
 
 // Positions are pixels on a stage of the given size. Layer 1 is one drawing (its mountain belongs to it);
@@ -212,10 +205,10 @@ export function initEmpire({ show, onSave, onClose }) {
     for (const plate of screen.querySelectorAll(".em-plate")) {
       const id = plate.dataset.id;
       if (!BUILDINGS.includes(id)) { plate.replaceChildren(node("span", "", t(`empire.${id}`))); continue; }
-      const building = e.build?.id === id;
+      const building = buildOf(id)?.id === id;
       plate.classList.toggle("building", building);
       plate.classList.toggle("can", !upgradeProblem(ch, id));
-      plate.replaceChildren(node("span", "", t(`empire.${id}`)), node("b", "", building ? timeLeft(e.build.until) : `Lv ${e.levels[id]}`));
+      plate.replaceChildren(node("span", "", t(`empire.${id}`)), node("b", "", building ? timeLeft(buildOf(id).until) : `Lv ${e.levels[id]}`));
     }
     for (const bubble of screen.querySelectorAll(".em-bubble")) {
       const n = ready(ch, bubble.dataset.collect);
@@ -231,27 +224,63 @@ export function initEmpire({ show, onSave, onClose }) {
     return el;
   }
 
-  // A preview of the collection: tapping a pet shows it large, with its name.
+  const buildOf = (id) => ch.empire.builds[layerOf(id)];
+  const percent = (x) => `+${Math.round(x * 1000) / 10}%`;
+
+  // The pet collection: locked ones are grey with the hero level that opens them; tapping one opens its page.
   function paintPets(show) {
     const box = $("#em-pets");
     box.hidden = !show;
-    if (!show || box.childElementCount) return;
-    for (const [colour, names] of Object.entries(PETS)) {
-      for (const name of names) {
-        const button = node("button", "em-pet");
-        button.type = "button";
-        button.setAttribute("aria-label", t(`pet.${colour}_${name}`));
-        const src = `assets/pets/${colour}_${name}.webp`;
-        const picture = image(src);
-        picture.loading = "lazy";
-        button.append(picture);
-        button.addEventListener("click", () => {
-          pet = `${colour}_${name}`;
-          paintPanel();
+    if (!show) return;
+    if (!box.childElementCount) {
+      for (const [colour, names] of Object.entries(PETS)) {
+        names.forEach((name, index) => {
+          const button = node("button", "em-pet");
+          button.type = "button";
+          button.dataset.pet = `${colour}_${name}`;
+          button.dataset.index = index;
+          button.setAttribute("aria-label", t(`pet.${colour}_${name}`));
+          const picture = image(`assets/pets/${colour}_${name}.webp`);
+          picture.loading = "lazy";
+          button.append(picture, node("b"));
+          button.addEventListener("click", () => {
+            pet = pet === button.dataset.pet ? "" : button.dataset.pet;
+            paintPanel();
+          });
+          box.append(button);
         });
-        box.append(button);
       }
     }
+    const open = petsUnlocked(ch.level);
+    for (const button of box.children) {
+      const index = Number(button.dataset.index);
+      const locked = index >= open;
+      button.classList.toggle("locked", locked);
+      button.classList.toggle("on", button.dataset.pet === pet);
+      button.querySelector("b").textContent = locked ? `🔒${petUnlockLevel(index)}` : petLevel(ch, button.dataset.pet);
+    }
+  }
+
+  function paintPet() {
+    const [colour, name] = pet.split("_");
+    const problem = feedProblem(ch, pet);
+    const level = petLevel(ch, pet);
+    const locked = problem === "locked";
+    $("#em-name").textContent = t(`pet.${pet}`);
+    $("#em-level").textContent = locked ? t("pet.unlock", { n: petUnlockLevel(PETS[colour].indexOf(name)) }) : `Lv ${level} / ${MAX_PET}`;
+    $("#em-info").textContent = t("pet.bonus", { fruit: t(`empire.res.${colour}`), n: percent(petBonus(ch, colour)) });
+    $("#em-desc").textContent = "";
+    $("#em-collect").hidden = true;
+    const costs = $("#em-costs");
+    costs.hidden = locked || problem === "max";
+    if (!costs.hidden) costs.replaceChildren(costChip(colour, petFood(level), ch.empire[colour]), node("span", "em-have", t("pet.have", { n: amount(ch.empire[colour]) })));
+    for (const [sel, label] of [["#em-upgrade", "pet.feed"], ["#em-feed10", "pet.feed10"]]) {
+      const button = $(sel);
+      button.hidden = locked || problem === "max";
+      button.disabled = !!problem;
+      button.textContent = t(label);
+    }
+    $("#em-why").textContent = problem === "noFruit" ? t(`empire.problem.no${colour[0].toUpperCase()}${colour.slice(1)}`) : "";
   }
 
   function paintPanel() {
@@ -260,31 +289,40 @@ export function initEmpire({ show, onSave, onClose }) {
     if (!picked) return;
     const id = picked;
     const soon = !BUILDINGS.includes(id);
-    panel.toggleAttribute("data-soon", soon);
     const shown = id === "sanctuary" && pet;
+    panel.toggleAttribute("data-soon", soon);
+    panel.toggleAttribute("data-zoo", id === "sanctuary");
     const art = shown ? `assets/pets/${pet}.webp` : `assets/ui/empire/${id}.webp`;
     if ($("#em-art").getAttribute("src") !== art) $("#em-art").src = art;
     $("#em-name").textContent = t(`empire.${id}`);
     paintPets(id === "sanctuary");
-    if (soon) { $("#em-level").textContent = shown ? `${t(`pet.${pet}`)} · ${t("city.soon")}` : t("city.soon"); return; }
+    $("#em-feed10").hidden = true;
+    if (soon) { $("#em-level").textContent = t("city.soon"); return; }
+    if (shown) return paintPet();
     const e = ch.empire;
     const level = e.levels[id];
     const problem = upgradeProblem(ch, id);
-    const building = e.build?.id === id;
-    const maxed = problem === "max";
-    $("#em-level").textContent = maxed ? `Lv ${level} · ${t("smith.max")}` : `Lv ${level} → ${level + 1}`;
+    const build = buildOf(id);
+    const building = build?.id === id;
+    const orchard = ORCHARDS.includes(id);
+    const maxed = level >= MAX_BUILDING;
+    $("#em-level").textContent = maxed ? `Lv ${level} · ${t("smith.max")}` : orchard ? `Lv ${level}` : `Lv ${level} → ${level + 1}`;
     $("#em-desc").textContent = t(`empire.desc.${id}`);
 
     const kind = PRODUCERS[id];
     const info = $("#em-info");
-    const line = (now, next) => `${now}${maxed ? "" : `  →  ${next}`}`;
+    const line = (now, next) => `${now}${maxed || orchard ? "" : `  →  ${next}`}`;
     if (kind) {
       const per = kind === "wood" || kind === "stone" ? 1 : 24;
-      const rate = (l) => `${amount(Math.round(ratePerHour(id, l, ch.level) * per))} ${t(`empire.res.${kind}`)} / ${t(per === 1 ? "empire.hour" : "empire.day")}`;
+      const rate = (l) => `${amount(Math.round(rateOf(ch, id, l) * per))} ${t(`empire.res.${kind}`)} / ${t(per === 1 ? "empire.hour" : "empire.day")}`;
       info.textContent = line(rate(level), rate(level + 1));
+      if (orchard) info.textContent += `\n${t("pet.bonusShort", { n: percent(petBonus(ch, kind)) })}`;
     } else if (id === "vault" || id === "deepvault") {
       const cap = id === "vault" ? capacity : oreCapacity;
       info.textContent = line(`${t("empire.capacity")} ${amount(cap(level))}`, amount(cap(level + 1)));
+    } else if (id === "sanctuary") {
+      const rate = (l) => amount(Math.round(ratePerHour("apple", l, ch.level) * 24));
+      info.textContent = t("empire.zooInfo", { n: line(rate(level), rate(level + 1)) });
     } else info.textContent = t(id === "hub" ? "empire.hubInfo" : "empire.citadelInfo", { n: level });
 
     const take = $("#em-collect");
@@ -296,16 +334,16 @@ export function initEmpire({ show, onSave, onClose }) {
     }
 
     const costs = $("#em-costs");
-    costs.hidden = maxed || building;
+    costs.hidden = orchard || maxed || building;
     if (!costs.hidden) {
       const cost = upgradeCost(ch, id);
       costs.replaceChildren(...Object.entries(cost).map(([k, n]) => costChip(k, n, k === "gold" ? ch.gold || 0 : e[k])), node("span", "em-time", `⏳ ${isTestMode() ? "0m" : timeLeft(Date.now() + buildMinutes(level) * 60000)}`));
     }
     const go = $("#em-upgrade");
+    go.hidden = orchard;
     go.disabled = !!problem;
-    go.textContent = building ? t("empire.building", { time: timeLeft(e.build.until) }) : t("empire.upgrade");
-    const why = $("#em-why");
-    why.textContent = building || !problem ? "" : t(`empire.problem.${problem}`, { name: e.build ? t(`empire.${e.build.id}`) : "" });
+    go.textContent = building ? t("empire.building", { time: timeLeft(build.until) }) : t("empire.upgrade");
+    $("#em-why").textContent = orchard ? t("empire.problem.zoo") : building || !problem ? "" : t(`empire.problem.${problem}`, { name: build ? t(`empire.${build.id}`) : "" });
   }
 
   function paint() {
@@ -339,7 +377,23 @@ export function initEmpire({ show, onSave, onClose }) {
     }
   }
 
+  async function feed(times) {
+    if (busy || !pet) return;
+    busy = true;
+    try {
+      const before = snapshot();
+      if (!feedPet(ch, pet, times)) return;
+      if (!(await save(before))) return;
+      playSound("hit");
+      toast(t("pet.levelUp", { name: t(`pet.${pet}`), n: petLevel(ch, pet) }));
+    } finally {
+      busy = false;
+      paint();
+    }
+  }
+
   async function upgrade() {
+    if (picked === "sanctuary" && pet) return feed(1);
     if (busy || !picked) return;
     busy = true;
     try {
@@ -349,19 +403,21 @@ export function initEmpire({ show, onSave, onClose }) {
       if (problem) return;
       if (!(await save(before))) return;
       playSound("hit");
-      toast(t(ch.empire.build ? "empire.started" : "empire.done", { name: t(`empire.${id}`) }));
+      toast(t(buildOf(id) ? "empire.started" : "empire.done", { name: t(`empire.${id}`) }));
     } finally {
       busy = false;
       paint();
     }
   }
 
+  const doneText = (ids) => ids.map((id) => t("empire.done", { name: t(`empire.${id}`) })).join(" · ");
+
   function tick() {
     if (screen.hidden) { clearInterval(clock); clock = 0; return; }
     if (busy) return;
     const done = settle(ch);
-    if (done) {
-      toast(t("empire.done", { name: t(`empire.${done}`) }));
+    if (done.length) {
+      toast(doneText(done));
       onSave(ch).catch(() => toast(t("error.save")));
     }
     paint();
@@ -377,6 +433,7 @@ export function initEmpire({ show, onSave, onClose }) {
   $("#em-bar").addEventListener("click", (event) => { if (event.target.closest("#em-all")) take(layerProducers(layer)); });
   $("#em-collect").addEventListener("click", () => take([picked]));
   $("#em-upgrade").addEventListener("click", upgrade);
+  $("#em-feed10").addEventListener("click", () => feed(10));
   $("#em-panel").addEventListener("click", (event) => { if (event.target.id === "em-panel" || event.target.closest("#em-panel-close")) openPanel(""); });
   $("#em-close").addEventListener("click", () => { if (!busy) { clearInterval(clock); clock = 0; onClose(); } });
 
@@ -407,17 +464,17 @@ export function initEmpire({ show, onSave, onClose }) {
       layer = 1;
       $("#em-toast").hidden = true;
       $("#em-layers").hidden = true;
-      const fresh = !ch.empire?.at?.apple; // also an empire from before the orchards and mines
+      const fresh = !ch.empire?.at?.apple || !ch.empire.levels.sanctuary; // also an empire saved by an older version
       ensureEmpire(ch);
       const done = settle(ch);
       // a new empire starts producing now, so it has to be stored
-      if (fresh || done) onSave(ch).catch(() => toast(t("error.save")));
+      if (fresh || done.length) onSave(ch).catch(() => toast(t("error.save")));
       show("empire");
       mode = "";
       paint();
       fit();
       fit(); // the resource bar has its height only after the first painting
-      if (done) toast(t("empire.done", { name: t(`empire.${done}`) }));
+      if (done.length) toast(doneText(done));
       clearInterval(clock);
       clock = setInterval(tick, 1000);
     }

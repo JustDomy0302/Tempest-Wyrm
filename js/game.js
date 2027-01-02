@@ -1,21 +1,22 @@
 // City screen (main game screen) and the character info screen.
 // The web layout comes first, the phone (portrait) layout is derived from it in css/style.css.
-import { t } from "./i18n.js?v=202701021040";
-import { getClass } from "./classes.js?v=202701021040";
-import { portraitUrl } from "./races.js?v=202701021040";
-import { computeStats, xpForLevel } from "./stats.js?v=202701021040";
-import { initShop } from "./shop.js?v=202701021040";
-import { initPlaces } from "./places.js?v=202701021040";
-import { openSettings } from "./settings.js?v=202701021040";
-import { initDungeons } from "./dungeons.js?v=202701021040";
-import { initWitch, timeLeft, potionLine } from "./witch.js?v=202701021040";
-import { initEmpire } from "./empire.js?v=202701021040";
-import { activePotions, potionById } from "./witch_rules.js?v=202701021040";
-import { initSmith } from "./smith.js?v=202701021040";
-import { upgradedName, upgradeLevel } from "./upgrade.js?v=202701021040";
-import { initArena } from "./arena.js?v=202701021040";
-import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202701021040";
-import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202701021040";
+import { t } from "./i18n.js?v=202701021057";
+import { getClass } from "./classes.js?v=202701021057";
+import { portraitUrl } from "./races.js?v=202701021057";
+import { computeStats, xpForLevel } from "./stats.js?v=202701021057";
+import { initShop } from "./shop.js?v=202701021057";
+import { initPlaces } from "./places.js?v=202701021057";
+import { openSettings, isTestMode } from "./settings.js?v=202701021057";
+import { initDungeons } from "./dungeons.js?v=202701021057";
+import { initWitch, timeLeft, potionLine } from "./witch.js?v=202701021057";
+import { EMPIRE_LEVEL } from "./empire_rules.js?v=202701021057";
+import { initEmpire } from "./empire.js?v=202701021057";
+import { activePotions, potionById } from "./witch_rules.js?v=202701021057";
+import { initSmith } from "./smith.js?v=202701021057";
+import { upgradedName, upgradeLevel } from "./upgrade.js?v=202701021057";
+import { initArena } from "./arena.js?v=202701021057";
+import { BAG_SIZE, bagCount, rarityOf } from "./items.js?v=202701021057";
+import { ensureGear, equipProblem, equipFromBag, unequip, applyEnchant } from "./equip.js?v=202701021057";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const nf = new Intl.NumberFormat("en-US");
@@ -500,7 +501,10 @@ export function initGame({ show, onMenu, onSave }) {
     else if (ch && loc.dataset.loc === "arena") arena.open(ch);
     else if (ch && loc.dataset.loc === "blacksmith") smith.open(ch);
     else if (ch && loc.dataset.loc === "witch") witch.open(ch);
-    else if (ch && loc.dataset.loc === "empire") empire.open(ch);
+    else if (ch && loc.dataset.loc === "empire") {
+      if (ch.level < EMPIRE_LEVEL && !isTestMode()) toast(t("city.locked", { n: EMPIRE_LEVEL }));
+      else empire.open(ch);
+    }
     else toast(t("city.soon"));
   });
 

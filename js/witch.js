@@ -1,9 +1,9 @@
 // Witch screen: Scroll Fusion and Brew Blessing.
-import { t } from "./i18n.js?v=202701021040";
-import { playSound } from "./audio.js?v=202701021040";
-import { FUSE_COUNT, POTIONS, potionById, activePotions, potionCost, POTION_FRUIT, brewProblem, brew, fuse, fuseKey, scrollValue, fusedValue } from "./witch_rules.js?v=202701021040";
-import { ensureEmpire } from "./empire_rules.js?v=202701021040";
-import { BAG_SIZE } from "./items.js?v=202701021040";
+import { t } from "./i18n.js?v=202701021057";
+import { playSound } from "./audio.js?v=202701021057";
+import { FUSE_COUNT, POTIONS, potionById, activePotions, potionCost, POTION_FRUIT, brewProblem, brew, fuse, fuseKey, scrollValue, fusedValue } from "./witch_rules.js?v=202701021057";
+import { ensureEmpire } from "./empire_rules.js?v=202701021057";
+import { BAG_SIZE } from "./items.js?v=202701021057";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");

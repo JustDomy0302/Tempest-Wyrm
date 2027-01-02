@@ -1,9 +1,10 @@
-// Empire: Layer 1 economy, Layer 2 orchards, Layer 3 mines; production over real time, one construction at a time. Pure logic, no UI.
-import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202701021040";
+// Empire: Layer 1 economy, Layer 2 zoo and orchards, Layer 3 mines; production over real time. Every layer has its own
+// main building, materials and builders. Pure logic, no UI.
+import { goldPerStamina, xpPerStamina, niceRound } from "./economy.js?v=202701021057";
 
 export const LAYER_BUILDINGS = {
   1: ["citadel", "academy", "lumber", "quarry", "goldpit", "vault"],
-  2: ["apple", "blueberry", "crimson", "plum"],
+  2: ["sanctuary", "apple", "blueberry", "crimson", "plum"],
   3: ["hub", "crystalvein", "goldvein", "metalvein", "deepvault"]
 };
 export const BUILDINGS = Object.values(LAYER_BUILDINGS).flat();
@@ -14,6 +15,19 @@ export const PRODUCERS = {
 };
 export const FRUITS = ["green", "blue", "red", "purple"];
 export const ORES = ["crystal", "iron", "goldbar"];
+export const ORCHARDS = ["apple", "blueberry", "crimson", "plum"]; // they grow with the Zoo Sanctuary
+export const MAIN_BUILDING = { 1: "citadel", 2: "sanctuary", 3: "hub" };
+export const layerOf = (id) => Number(Object.keys(LAYER_BUILDINGS).find((l) => LAYER_BUILDINGS[l].includes(id)));
+// Pets by the fruit colour they eat, in unlocking order: a later one is the stronger one.
+export const PETS = {
+  red: ["scorpion", "lion", "fox", "serpent", "phoenix"],
+  purple: ["hydra", "dragon", "seahorse", "moth", "axolotl"],
+  green: ["turtle", "deer", "toad", "imp", "panther"],
+  blue: ["stingray", "beetle", "angler", "dragon", "phoenix"]
+};
+export const MAX_PET = 100;
+export const EMPIRE_LEVEL = 20; // hero level that opens the Empire, with the first two pets of every colour
+const PET_BONUS = 0.002; // extra orchard production per pet level of that colour
 export const MAX_BUILDING = 15;
 export const BUFFER_HOURS = 24; // producers stop after a day without collecting
 export const START_STOCK = { wood: 200, stone: 160, green: 10, blue: 10, red: 10, purple: 10, crystal: 0, iron: 0, goldbar: 0 };
@@ -24,17 +38,58 @@ const HOUR = 3600000;
 export function ensureEmpire(ch, now = Date.now()) {
   const e = (ch.empire ||= {});
   e.levels ||= {};
+  // saves from before the Zoo: it starts at the best orchard the player already had
+  e.levels.sanctuary ||= Math.max(1, ...ORCHARDS.map((id) => e.levels[id] || 1));
   for (const id of BUILDINGS) e.levels[id] ||= 1;
+  for (const id of ORCHARDS) e.levels[id] = e.levels.sanctuary;
+  e.pets ||= {};
   for (const kind in START_STOCK) e[kind] ??= START_STOCK[kind];
   e.buf ||= {};
   e.at ||= {};
   for (const id of Object.keys(PRODUCERS)) { e.buf[id] ??= 0; e.at[id] ??= now; }
-  e.build ??= null;
+  e.builds ||= {};
+  if (e.build) { // one shared builder before: move it to its own layer
+    const id = ORCHARDS.includes(e.build.id) ? "sanctuary" : e.build.id;
+    e.builds[layerOf(id)] = { id, until: e.build.until };
+  }
+  delete e.build;
   return e;
 }
 
-// The building whose level no other may pass: the Hub leads the mines, the Citadel everything else.
-export const leaderOf = (id) => (id === "citadel" ? "" : id !== "hub" && LAYER_BUILDINGS[3].includes(id) ? "hub" : "citadel");
+// The main building of the layer: no other building there may pass its level.
+export const leaderOf = (id) => (id === MAIN_BUILDING[layerOf(id)] ? "" : MAIN_BUILDING[layerOf(id)]);
+
+export const petsUnlocked = (chLevel) => (chLevel < EMPIRE_LEVEL ? 0 : Math.min(5, 2 + Math.floor((chLevel - EMPIRE_LEVEL) / 10)));
+export const petUnlockLevel = (index) => EMPIRE_LEVEL + Math.max(0, index - 1) * 10;
+export const petLevel = (ch, key) => ensureEmpire(ch).pets[key] || 1;
+export const petFood = (level) => Math.round(2 + level * 0.4); // fruit for the next level
+export function petBonus(ch, colour) {
+  const names = PETS[colour].slice(0, petsUnlocked(ch.level));
+  return names.reduce((sum, name) => sum + petLevel(ch, `${colour}_${name}`), 0) * PET_BONUS;
+}
+
+// Why a pet can not be fed: "", "locked", "max" or "noFruit".
+export function feedProblem(ch, key) {
+  const [colour, name] = key.split("_");
+  if (PETS[colour].indexOf(name) >= petsUnlocked(ch.level)) return "locked";
+  const level = petLevel(ch, key);
+  if (level >= MAX_PET) return "max";
+  return ensureEmpire(ch)[colour] < petFood(level) ? "noFruit" : "";
+}
+
+// Feeds up to "times" levels into a pet and returns how many it gained.
+export function feedPet(ch, key, times = 1, now = Date.now()) {
+  settle(ch, now); // what has grown so far grew with the old bonus
+  const colour = key.split("_")[0];
+  let gained = 0;
+  while (gained < times && !feedProblem(ch, key)) {
+    const level = petLevel(ch, key);
+    ch.empire[colour] -= petFood(level);
+    ch.empire.pets[key] = level + 1;
+    gained++;
+  }
+  return gained;
+}
 
 export function ratePerHour(id, level, chLevel) {
   if (id === "lumber") return 20 * Math.pow(level, 1.2);
@@ -48,10 +103,17 @@ export function ratePerHour(id, level, chLevel) {
 export const oreCapacity = (vaultLevel) => niceRound(100 * Math.pow(vaultLevel, 1.5));
 export const capacity = (vaultLevel) => niceRound(500 * Math.pow(vaultLevel, 1.5));
 
-function produce(e, chLevel, until) {
+// Production per hour of a building at a level, with the pets' help for the orchards.
+export function rateOf(ch, id, level) {
+  const rate = ratePerHour(id, level, ch.level);
+  return ORCHARDS.includes(id) ? rate * (1 + petBonus(ch, PRODUCERS[id])) : rate;
+}
+
+function produce(ch, until) {
+  const e = ch.empire;
   for (const id of Object.keys(PRODUCERS)) {
     const hours = Math.max(0, until - e.at[id]) / HOUR;
-    const rate = ratePerHour(id, e.levels[id], chLevel);
+    const rate = rateOf(ch, id, e.levels[id]);
     const cap = rate * BUFFER_HOURS;
     // an amount above the cap (from a faster rate before) is never taken away
     if (e.buf[id] < cap) e.buf[id] = Math.min(cap, e.buf[id] + rate * hours);
@@ -59,32 +121,34 @@ function produce(e, chLevel, until) {
   }
 }
 
-// Brings production and construction up to "now". Returns the id of a building that just finished, or "".
+// Brings production and construction up to "now". Returns the ids of the buildings that just finished.
 export function settle(ch, now = Date.now()) {
   const e = ensureEmpire(ch, now);
-  let done = "";
-  if (e.build && e.build.until <= now) {
-    produce(e, ch.level, e.build.until);
-    done = e.build.id;
-    e.levels[done] += 1;
-    e.build = null;
+  const done = [];
+  for (const [layer, build] of Object.entries(e.builds).sort((a, b) => a[1].until - b[1].until)) {
+    if (build.until > now) continue;
+    produce(ch, build.until);
+    e.levels[build.id] += 1;
+    delete e.builds[layer];
+    ensureEmpire(ch, now); // the orchards follow the Zoo
+    done.push(build.id);
   }
-  produce(e, ch.level, now);
+  produce(ch, now);
   return done;
 }
 
 // Each layer is paid with its own materials (plus the hero's gold): wood and stone on Layer 1,
-// an orchard's own fruit on Layer 2, the three ores on Layer 3.
+// the same amount of all four fruits on Layer 2, the three ores on Layer 3.
 const ORE_COST = { crystal: 12, iron: 20, goldbar: 4 }; // at level 1, about two days of mining
-const FRUIT_COST = 16; // at level 1, two days of that orchard
+const FRUIT_COST = 16; // of each fruit at level 1, two days of an orchard
 
 export function upgradeCost(ch, id) {
   const level = ensureEmpire(ch).levels[id];
   const grow = Math.pow(level, 1.8);
   const mult = id === "citadel" ? 1.5 : id === "hub" ? 1.2 : id === "vault" || id === "deepvault" ? 0.8 : 1;
   const cost = {};
-  if (LAYER_BUILDINGS[2].includes(id)) cost[PRODUCERS[id]] = niceRound(FRUIT_COST * grow);
-  else if (LAYER_BUILDINGS[3].includes(id)) for (const kind of ORES) cost[kind] = niceRound(ORE_COST[kind] * grow * mult);
+  if (layerOf(id) === 2) for (const kind of FRUITS) cost[kind] = niceRound(FRUIT_COST * grow);
+  else if (layerOf(id) === 3) for (const kind of ORES) cost[kind] = niceRound(ORE_COST[kind] * grow * mult);
   else {
     cost.wood = niceRound(150 * grow * mult);
     cost.stone = niceRound(120 * grow * mult);
@@ -95,14 +159,15 @@ export function upgradeCost(ch, id) {
 
 export const buildMinutes = (level) => Math.round(5 * Math.pow(level, 2.2));
 
-// Why a building can not be upgraded: "", "max", "citadel", "hub", "busy", "vault", "deepvault" or "no" + the missing resource.
+// Why a building can not be upgraded: "", "zoo", "max", "citadel", "sanctuary", "hub", "busy", "vault", "deepvault" or "no" + the missing resource.
 export function upgradeProblem(ch, id) {
   const e = ensureEmpire(ch);
   const level = e.levels[id];
+  if (ORCHARDS.includes(id)) return "zoo";
   if (level >= MAX_BUILDING) return "max";
   const leader = leaderOf(id);
   if (leader && level >= e.levels[leader]) return leader;
-  if (e.build) return "busy";
+  if (e.builds[layerOf(id)]) return "busy";
   const cost = upgradeCost(ch, id);
   const short = Object.keys(cost).filter((kind) => kind !== "gold" && e[kind] < cost[kind]);
   // a price the store can not even hold asks for a bigger store first
@@ -123,7 +188,7 @@ export function startUpgrade(ch, id, now = Date.now(), instant = false) {
     if (kind === "gold") ch.gold -= n;
     else e[kind] -= n;
   }
-  e.build = { id, until: instant ? now : now + buildMinutes(e.levels[id]) * 60000 };
+  e.builds[layerOf(id)] = { id, until: instant ? now : now + buildMinutes(e.levels[id]) * 60000 };
   if (instant) settle(ch, now);
   return "";
 }
