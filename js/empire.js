@@ -1,12 +1,13 @@
 // Empire screen: the three layer maps, the building panel and the layer chooser.
-import { t } from "./i18n.js?v=202701021221";
-import { playSound } from "./audio.js?v=202701021221";
-import { isTestMode } from "./settings.js?v=202701021221";
-import { addXp } from "./activities.js?v=202701021221";
-import { timeLeft } from "./witch.js?v=202701021221";
-import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021221";
+import { t } from "./i18n.js?v=202701021537";
+import { playSound } from "./audio.js?v=202701021537";
+import { isTestMode } from "./settings.js?v=202701021537";
+import { addXp } from "./activities.js?v=202701021537";
+import { timeLeft } from "./witch.js?v=202701021537";
+import { LAYER_BUILDINGS, BUILDINGS, PRODUCERS, ORES, ORCHARDS, FRUITS, PETS, MAX_PET, layerOf, ensureEmpire, settle, rateOf, ratePerHour, petsUnlocked, petUnlockLevel, petLevel, petFood, petBonus, feedProblem, feedPet, capacity, oreCapacity, MAX_BUILDING, ARENA_WINS, ARENA_FRUIT, champion, arenaWins, petFight, upgradeCost, upgradeProblem, startUpgrade, buildMinutes, ready, collect } from "./empire_rules.js?v=202701021537";
 
 const $ = (sel) => document.querySelector(sel);
+const SVG = "http://www.w3.org/2000/svg";
 const nf = new Intl.NumberFormat("en-US");
 const ICON = { wood: "assets/ui/empire/res_wood.webp", stone: "assets/ui/empire/res_stone.webp", gold: "assets/ui/icons/coin_gold.webp", xp: "assets/ui/empire/icon_xp.svg" };
 for (const c of ["green", "blue", "red", "purple"]) ICON[c] = `assets/ui/witch/fruit_${c}.webp`;
@@ -32,31 +33,62 @@ const MAPS = {
 
 // height / width of the island pictures
 const SHAPE = { petarena: 578 / 600, sanctuary: 618 / 600, apple: 537 / 600, blueberry: 541 / 600, crimson: 520 / 600, plum: 554 / 600, hub: 721 / 600, crystalvein: 574 / 600, goldvein: 520 / 600, metalvein: 586 / 600, deepvault: 626 / 600 };
-// islands: [centre x, centre y, width]; bridges: [picture, centre x, centre y, width, mirrored]
+// islands: [centre x, centre y, width]. bridges: [picture, island, point, island, point]; a point is where the deck
+// ends on that island, as parts of the island picture's width and height (the island is drawn over the end).
 function composed(size, islands, bridges) {
-  const map = { size, islands, bridges, plate: {}, hit: {} };
+  const map = { size, islands, bridges: [], plate: {}, hit: {} };
   for (const [id, [x, y, w]] of Object.entries(islands)) {
     const h = w * SHAPE[id];
     map.hit[id] = [x - w / 2, y - h / 2, x + w / 2, y + h / 2].map(Math.round);
     map.plate[id] = [x, Math.round(y + h * 0.2)];
   }
+  const point = (id, [u, v]) => {
+    const [x, y, w] = islands[id];
+    return [x + (u - 0.5) * w, y + (v - 0.5) * w * SHAPE[id]];
+  };
+  map.bridges = bridges.map(([name, a, at, b, bt]) => [name, bridgeMatrix(name, point(a, at), point(b, bt))]);
   return map;
+}
+// Both deck ends of each bridge picture (600 px wide), and its height.
+const BRIDGE = {
+  rope: [[46, 336], [553, 114], 469], lava: [[51, 315], [552, 90], 452], stone: [[40, 114], [566, 346], 494],
+  snow: [[38, 362], [565, 134], 503], crystal: [[36, 343], [568, 111], 449], icerail: [[35, 312], [567, 40], 428],
+  rail: [[39, 327], [576, 69], 440], wood: [[49, 364], [565, 131], 506]
+};
+// Puts the two deck ends exactly on the two points. The picture is mirrored when needed and sheared up or down,
+// never rotated, so posts and lamps stay upright.
+function bridgeMatrix(name, one, two) {
+  const [from, to] = BRIDGE[name];
+  const rises = to[1] < from[1]; // the picture's first end is its lower one
+  const [p, q] = (one[1] > two[1]) === rises ? [one, two] : [two, one];
+  const sx = (q[0] - p[0]) / (to[0] - from[0]);
+  const sy = Math.min(0.62, Math.max(0.4, Math.abs(sx)));
+  const shear = (q[1] - p[1] - sy * (to[1] - from[1])) / (to[0] - from[0]);
+  return [sx, shear, 0, sy, p[0] - sx * from[0], p[1] - shear * from[0] - sy * from[1]];
 }
 const MAPS2 = {
   portrait: composed([1100, 1956],
     { petarena: [270, 420, 430], sanctuary: [765, 590, 620], apple: [285, 945, 470], blueberry: [805, 1150, 500], crimson: [300, 1455, 480], plum: [780, 1670, 490] },
-    [["stone", 500, 530, 270, false], ["rope", 470, 800, 300, false], ["snow", 880, 880, 250, true], ["rope", 545, 1080, 280, true], ["lava", 545, 1300, 300, false], ["crystal", 540, 1590, 270, true]]),
+    [["stone", "petarena", [0.7, 0.68], "sanctuary", [0.2, 0.52]], ["rope", "sanctuary", [0.27, 0.72], "apple", [0.74, 0.38]],
+      ["snow", "apple", [0.72, 0.62], "blueberry", [0.2, 0.42]], ["lava", "blueberry", [0.28, 0.66], "crimson", [0.76, 0.36]],
+      ["crystal", "crimson", [0.7, 0.66], "plum", [0.2, 0.44]]]),
   landscape: composed([1920, 1080],
     { petarena: [500, 310, 330], sanctuary: [975, 400, 500], apple: [365, 690, 390], blueberry: [1545, 545, 420], crimson: [800, 815, 400], plum: [1285, 825, 400] },
-    [["stone", 710, 340, 230, false], ["rope", 625, 570, 300, false], ["snow", 1260, 500, 260, true], ["rope", 560, 790, 230, true], ["lava", 900, 630, 250, false], ["crystal", 1040, 850, 230, true]])
+    [["stone", "petarena", [0.78, 0.6], "sanctuary", [0.18, 0.5]], ["snow", "sanctuary", [0.82, 0.58], "blueberry", [0.16, 0.48]],
+      ["rope", "sanctuary", [0.18, 0.66], "apple", [0.76, 0.4]], ["lava", "apple", [0.76, 0.66], "crimson", [0.2, 0.45]],
+      ["crystal", "crimson", [0.8, 0.55], "plum", [0.2, 0.55]]])
 };
 const MAPS3 = {
   portrait: composed([1100, 1956],
     { hub: [550, 500, 540], crystalvein: [285, 1000, 490], deepvault: [820, 1040, 470], goldvein: [295, 1510, 500], metalvein: [805, 1600, 500] },
-    [["icerail", 380, 760, 300, false], ["rail", 745, 780, 280, true], ["icerail", 555, 1060, 280, true], ["wood", 555, 1570, 300, true], ["wood", 420, 1250, 250, false]]),
+    [["icerail", "hub", [0.3, 0.72], "crystalvein", [0.38, 0.4]], ["rail", "hub", [0.7, 0.72], "deepvault", [0.62, 0.4]],
+      ["icerail", "crystalvein", [0.8, 0.6], "deepvault", [0.2, 0.6]], ["wood", "deepvault", [0.3, 0.72], "goldvein", [0.74, 0.36]],
+      ["wood", "goldvein", [0.76, 0.62], "metalvein", [0.2, 0.52]]]),
   landscape: composed([1920, 1080],
     { hub: [960, 390, 500], crystalvein: [400, 400, 430], deepvault: [1520, 420, 410], goldvein: [610, 800, 440], metalvein: [1315, 810, 440] },
-    [["icerail", 665, 480, 300, true], ["rail", 1250, 480, 300, false], ["wood", 765, 620, 260, false], ["wood", 1160, 625, 260, true], ["rail", 965, 850, 330, false]])
+    [["icerail", "crystalvein", [0.8, 0.58], "hub", [0.18, 0.66]], ["rail", "hub", [0.82, 0.65], "deepvault", [0.18, 0.56]],
+      ["wood", "hub", [0.3, 0.74], "goldvein", [0.68, 0.36]], ["wood", "hub", [0.7, 0.74], "metalvein", [0.32, 0.36]],
+      ["rail", "goldvein", [0.8, 0.62], "metalvein", [0.2, 0.6]]])
 };
 const LAYERS = { 1: MAPS, 2: MAPS2, 3: MAPS3 };
 const CHOOSER = { 1: "layers", 2: "layers2", 3: "layers3" }; // the chooser picture with that layer ticked
@@ -124,14 +156,21 @@ export function initEmpire({ show, play, onSave, onClose }) {
     const picture = $("#em-map-img");
     picture.hidden = !map.src;
     if (map.src) picture.src = map.src;
-    box.querySelectorAll(".em-hit, .em-plate, .em-bubble, .em-isle, .em-bridge").forEach((el) => el.remove());
+    box.querySelectorAll(".em-hit, .em-plate, .em-bubble, .em-isle, .em-bridges").forEach((el) => el.remove());
     // bridges first, so the islands cover their ends
-    for (const [name, x, y, w, mirrored] of map.bridges || []) {
-      const img = image(`assets/ui/empire/br_${name}.webp`, `em-bridge${mirrored ? " mirrored" : ""}`);
-      img.style.left = `${(x / map.size[0]) * 100}%`;
-      img.style.top = `${(y / map.size[1]) * 100}%`;
-      img.style.width = `${(w / map.size[0]) * 100}%`;
-      box.append(img);
+    if (map.bridges) {
+      const svg = document.createElementNS(SVG, "svg");
+      svg.setAttribute("class", "em-bridges");
+      svg.setAttribute("viewBox", `0 0 ${map.size[0]} ${map.size[1]}`);
+      for (const [name, matrix] of map.bridges) {
+        const picture = document.createElementNS(SVG, "image");
+        picture.setAttribute("href", `assets/ui/empire/br_${name}.webp`);
+        picture.setAttribute("width", "600");
+        picture.setAttribute("height", String(BRIDGE[name][2]));
+        picture.setAttribute("transform", `matrix(${matrix.map((n) => n.toFixed(4)).join(" ")})`);
+        svg.append(picture);
+      }
+      box.append(svg);
     }
     for (const id of Object.keys(map.islands || {})) {
       const img = image(`assets/ui/empire/${id}.webp`, "em-isle");

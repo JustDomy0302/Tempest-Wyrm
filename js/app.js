@@ -1,13 +1,13 @@
-import { createAuth, errorKey } from "./auth.js?v=202701021221";
-import { migrateGold } from "./economy.js?v=202701021221";
-import { createStorage } from "./storage.js?v=202701021221";
-import { CLASSES, getClass } from "./classes.js?v=202701021221";
-import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js?v=202701021221";
-import { initAudio } from "./audio.js?v=202701021221";
-import { initPwa } from "./pwa.js?v=202701021221";
-import { initGame } from "./game.js?v=202701021221";
-import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js?v=202701021221";
-import { t, has, setLanguage, applyStatic } from "./i18n.js?v=202701021221";
+import { createAuth, errorKey } from "./auth.js?v=202701021537";
+import { migrateGold } from "./economy.js?v=202701021537";
+import { createStorage } from "./storage.js?v=202701021537";
+import { CLASSES, getClass } from "./classes.js?v=202701021537";
+import { RACES, getRace, RACE_COLORS, COLOR_COUNT, portraitUrl } from "./races.js?v=202701021537";
+import { initAudio } from "./audio.js?v=202701021537";
+import { initPwa } from "./pwa.js?v=202701021537";
+import { initGame } from "./game.js?v=202701021537";
+import { createCharacter, validateName, MAX_CHARACTERS, NAME_MIN, NAME_MAX } from "./character.js?v=202701021537";
+import { t, has, setLanguage, applyStatic } from "./i18n.js?v=202701021537";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 

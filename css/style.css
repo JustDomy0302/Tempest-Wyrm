@@ -1375,10 +1375,9 @@ form .btn { margin-top: 14px; }
 .sm-mats b.poor { color: #ff7a6e; }
 
 .em-map-img[hidden] { display: none; }
-.em-isle, .em-bridge { position: absolute; display: block; pointer-events: none; }
+.em-isle, .em-bridges { position: absolute; display: block; pointer-events: none; }
+.em-bridges { inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5)); }
 .em-isle { object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55)); }
-.em-bridge { height: auto; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5)); }
-.em-bridge.mirrored { transform: translate(-50%, -50%) scaleX(-1); }
 .em-layerbtn { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; width: 148px; height: 48px; margin: 0; padding: 0; min-height: 0; color: #e8f6ff; font-family: var(--serif) !important; font-size: 1.15rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: linear-gradient(#233044, #0d141f); border: 2px solid #6d8aa8; border-radius: 10px; box-shadow: inset 0 0 0 2px #0a111d, inset 0 0 10px rgba(110, 220, 255, .35), 0 3px 10px rgba(0, 0, 0, .7); }
 .em-layerbtn i { font-style: normal; color: #7fe6ff; }
 .em-screen[data-layout="landscape"]:not([data-layer="1"]) .em-bar { top: 14px; }
