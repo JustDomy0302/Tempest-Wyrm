@@ -1369,7 +1369,7 @@ form .btn { margin-top: 14px; }
 .wt-fruitneed img { width: 22px; height: 22px; object-fit: contain; }
 .wt-fruitneed b.poor { color: #ff7a6e; }
 .em-screen .toast { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); width: max-content; max-width: 90vw; text-align: center; z-index: 6; }
-.sm-mats { display: flex; justify-content: center; gap: 22px; margin: 0; font-size: .85rem; }
+.sm-mats { display: flex; justify-content: center; gap: 16px; margin: 0; font-size: .85rem; }
 .sm-mats span { display: flex; align-items: center; gap: 5px; }
 .sm-mats img { width: 26px; height: 26px; object-fit: contain; }
 .sm-mats b.poor { color: #ff7a6e; }

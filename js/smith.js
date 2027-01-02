@@ -1,11 +1,11 @@
 // Blacksmith screen: pick a worn piece, pick a stat, pay gold for +1.
-import { t } from "./i18n.js?v=202701021121";
-import { getClass } from "./classes.js?v=202701021121";
-import { computeStats } from "./stats.js?v=202701021121";
-import { GEAR_SLOTS } from "./items.js?v=202701021121";
-import { playSound } from "./audio.js?v=202701021121";
-import { ensureEmpire } from "./empire_rules.js?v=202701021121";
-import { MAX_UPGRADE, UPGRADE_STATS, upgradeLevel, upgradedName, upgradeCost, upgradeMaterials, withUpgrade, applyUpgrade } from "./upgrade.js?v=202701021121";
+import { t } from "./i18n.js?v=202701021221";
+import { getClass } from "./classes.js?v=202701021221";
+import { computeStats } from "./stats.js?v=202701021221";
+import { GEAR_SLOTS } from "./items.js?v=202701021221";
+import { playSound } from "./audio.js?v=202701021221";
+import { ensureEmpire } from "./empire_rules.js?v=202701021221";
+import { MAX_UPGRADE, UPGRADE_STATS, upgradeLevel, upgradedName, upgradeCost, upgradeMaterials, UPGRADE_MATERIALS, withUpgrade, applyUpgrade } from "./upgrade.js?v=202701021221";
 
 const $ = (sel) => document.querySelector(sel);
 const nf = new Intl.NumberFormat("en-US");
@@ -131,7 +131,7 @@ export function initSmith({ show, onSave, onClose }) {
     const need = item && !maxed ? upgradeMaterials(item) : null;
     const stock = ensureEmpire(ch);
     let poor = false;
-    for (const id of ["wood", "stone"]) {
+    for (const id of UPGRADE_MATERIALS) {
       const el = $(`#sm-${id}`);
       el.textContent = need ? `${nf.format(need[id])} / ${nf.format(Math.floor(stock[id]))}` : "—";
       el.classList.toggle("poor", !!need && stock[id] < need[id]);
@@ -146,7 +146,7 @@ export function initSmith({ show, onSave, onClose }) {
     try {
       const before = { gold: ch.gold, item: ch.equipped?.[slot], empire: structuredClone(ch.empire) };
       const problem = applyUpgrade(ch, slot, stat);
-      if (problem) return toast(t(problem === "noGold" ? "shop.noGold" : problem === "noWood" || problem === "noStone" ? `empire.problem.${problem}` : "smith.max"));
+      if (problem) return toast(t(problem === "noGold" ? "shop.noGold" : problem.startsWith("no") && problem !== "none" ? `empire.problem.${problem}` : "smith.max"));
       try {
         await onSave(ch);
       } catch {

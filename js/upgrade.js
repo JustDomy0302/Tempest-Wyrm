@@ -1,6 +1,6 @@
 // Blacksmith rules: a worn piece can be raised to +15, one chosen stat per level. Pure logic, no UI.
-import { ensureEmpire } from "./empire_rules.js?v=202701021121";
-import { weaponPrice, niceRound } from "./economy.js?v=202701021121";
+import { ensureEmpire } from "./empire_rules.js?v=202701021221";
+import { weaponPrice, niceRound } from "./economy.js?v=202701021221";
 
 export const MAX_UPGRADE = 15;
 export const UPGRADE_STATS = ["attack", "stamina", "critPct", "critDmgPct"];
@@ -24,11 +24,13 @@ export function upgradeCost(item) {
   return niceRound(Math.max(100, weaponPrice(item.reqLevel || 1)) * 0.1 * (upgradeLevel(item) + 1));
 }
 
-// Wood and stone for the next level (made by the Empire).
+// Crystal, iron and gold bars for the next level (dug by the Layer 3 mines, roughly in the mines' own proportions).
+export const UPGRADE_MATERIALS = ["crystal", "iron", "goldbar"];
 export function upgradeMaterials(item) {
   const lv = item.reqLevel || 1;
   const step = upgradeLevel(item) + 1;
-  return { wood: niceRound((10 + lv * 0.6) * step), stone: niceRound((8 + lv * 0.45) * step) };
+  const amount = (base, perLevel) => Math.max(1, Math.round((base + lv * perLevel) * step));
+  return { crystal: amount(1, 0.07), iron: amount(2, 0.1), goldbar: amount(0.4, 0.03) };
 }
 
 export function withUpgrade(item, key) {
@@ -38,7 +40,7 @@ export function withUpgrade(item, key) {
   return { ...item, upgrade: { ...old, level: old.level + 1, stats: { ...old.stats, [key]: (old.stats[key] || 0) + upgradeGain(item, key) }, spentGold: old.spentGold + upgradeCost(item), materials } };
 }
 
-// Upgrades the worn piece. Returns "" or the reason: "none", "max", "noGold", "noWood", "noStone".
+// Upgrades the worn piece. Returns "" or the reason: "none", "max", "noGold", "noCrystal", "noIron", "noGoldbar".
 export function applyUpgrade(ch, slot, key) {
   const item = ch.equipped?.[slot];
   if (!item || !UPGRADE_STATS.includes(key)) return "none";
@@ -47,16 +49,15 @@ export function applyUpgrade(ch, slot, key) {
   if ((ch.gold || 0) < cost) return "noGold";
   const need = upgradeMaterials(item);
   const stock = ensureEmpire(ch);
-  if (stock.wood < need.wood) return "noWood";
-  if (stock.stone < need.stone) return "noStone";
-  stock.wood -= need.wood;
-  stock.stone -= need.stone;
+  const short = UPGRADE_MATERIALS.find((id) => stock[id] < need[id]);
+  if (short) return "no" + short[0].toUpperCase() + short.slice(1);
+  for (const id of UPGRADE_MATERIALS) stock[id] -= need[id];
   ch.gold -= cost;
   ch.equipped[slot] = withUpgrade(item, key);
   return "";
 }
 
-// Gives back the materials of a sold item (this may go over the vault's capacity).
+// Gives back the materials of a sold item, also wood and stone spent before (this may go over the vault's capacity).
 export function refundMaterials(ch, item) {
   const spent = Object.entries(item.upgrade?.materials || {});
   if (!spent.length) return;

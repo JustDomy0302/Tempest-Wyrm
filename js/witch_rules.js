@@ -1,6 +1,6 @@
 // Witch rules: scroll fusion (3 identical scrolls -> 1 stronger) and potions. Pure logic, no UI.
-import { ensureEmpire } from "./empire_rules.js?v=202701021121";
-import { goldPerStamina, niceRound } from "./economy.js?v=202701021121";
+import { ensureEmpire } from "./empire_rules.js?v=202701021221";
+import { goldPerStamina, niceRound } from "./economy.js?v=202701021221";
 
 export const FUSE_COUNT = 3;
 export const FUSE_BONUS = 1.35; // value of the fused scroll compared with one of the three
